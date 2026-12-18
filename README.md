@@ -4,7 +4,8 @@ A native macOS menu bar utility that gently moves the pointer at an interval you
 your Mac awake, but only while you're away. Built with Swift 6, SwiftUI, and Swift Concurrency.
 
 - **Gentle movement.** Subtle, circular, horizontal, or vertical, every 15 s, 30 s, 1 min, 5 min, or a
-  custom interval. The pointer returns to where it was.
+  custom interval. The pointer returns to where it was. The panel illustrates the path without moving it;
+  "Test real pointer" moves it once on purpose.
 - **Out of your way.** "Only when idle" (on by default) never moves the pointer while you use the mouse,
   trackpad, or keyboard. Nudge resumes after the idle time you choose.
 - **Keep awake.** Optional IOKit power assertions prevent idle system sleep and, if you want, display sleep.
@@ -34,7 +35,7 @@ Command line:
 
 ```sh
 xcodebuild -project Nudge.xcodeproj -scheme Nudge build
-xcodebuild -project Nudge.xcodeproj -scheme Nudge test     # all 190 unit tests
+xcodebuild -project Nudge.xcodeproj -scheme Nudge test     # all package tests
 Scripts/test.sh                                            # same tests via SwiftPM
 ```
 
@@ -148,17 +149,19 @@ Nudge/
 ├── NudgeApp/            NudgeApp.swift, Application/, DependencyInjection/, Resources/
 ├── Packages/            NudgeCore, NudgeServices, NudgeDesignSystem, MenuBarFeature, SettingsFeature, OnboardingFeature
 ├── Tools/SnapshotRenderer   renders every screen for design review
-├── Scripts/             test.sh, snapshots.sh, generate_icon.swift
-└── Docs/QA-Checklist.md
+├── Scripts/             test.sh, snapshots.sh
+└── Docs/                QA-Checklist.md, Design-Context.md, Brand/ (icon and menu bar mark vector masters)
 ```
 
 ## Testing
 
-190 Swift Testing tests across all packages, deterministic and permission-free: a `ManualClock` drives
+231 Swift Testing tests across all packages, deterministic and permission-free: a `ManualClock` drives
 time and every system service is mocked. They cover the state machine, pause/resume and expiry
 accounting, drift-free scheduling and no-burst wake handling, task cancellation, idle attribution,
 automatic pausing, permission loss and recovery, path planning on single and multiple displays,
-validation, preferences persistence and migration, power-source parsing, view models, and onboarding.
+validation, preferences persistence and migration, power-source parsing, view models (including which
+controls each state shows), every live-session presentation, the movement illustration's geometry, and
+onboarding.
 
 `Scripts/snapshots.sh <dir>` renders every popover state, Settings pane, and onboarding step in light and
 dark mode, plus a design-system gallery. Liquid Glass is composited by the window server and doesn't

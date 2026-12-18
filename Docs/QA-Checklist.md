@@ -18,26 +18,42 @@ tccutil reset Accessibility com.joglika.nudge
 - [ ] Turning Nudge on brings the welcome window back to the front, showing "Access granted" within ~1 s.
 - [ ] **Skip for Now** reaches the last step; **Get Started** closes the window; relaunching doesn't show it again.
 - [ ] Closing the welcome window with the close button also counts as finished.
-- [ ] With access off, Start in Move or Both mode shows **Needs access** and **Allow Access…**.
-      Granting access returns to Ready within ~2 s (or immediately when the panel reopens).
+- [ ] With access off, opening the panel in Move or Both mode shows **Pointer access needed** and
+      **Allow Access…** before you press anything. Starting from the global shortcut shows the same.
+      Granting access returns to **Start session** within ~2 s (or immediately when the panel reopens).
 - [ ] With access off, Start in **Awake** mode works.
-- [ ] Revoke access during a running session: the next nudge pauses the session with **Needs access**;
-      re-granting resumes it automatically.
+- [ ] Revoke access during a running session: the next nudge pauses the session with **Needs access** in the
+      header and **Access needed** on the dial; re-granting resumes it automatically.
 
 ## Menu bar panel
 
 - [ ] Clicking the icon opens the panel under it; clicking elsewhere closes it; the session keeps running.
-- [ ] Return triggers the main button; ⌘, opens Settings in front of other apps; ⌘Q quits.
-- [ ] The countdown ticks once a second, exactly on second boundaries, with a smooth ring sweep.
-- [ ] Interval presets and Custom work; the custom stepper stays within 5 s – 60 min.
-- [ ] Duration presets, Custom (stepper), Until a time (time field), and Until stopped work.
-- [ ] Duration and Mode are disabled during a session; interval, style, distance, and idle stay editable
-      and apply to the next nudge.
-- [ ] Distance is disabled for Subtle; movement controls are disabled in Awake mode.
-- [ ] Preview moves the pointer once and returns it; with access off it asks for access.
-- [ ] Everything fits on a 13" MacBook at its default resolution and at "More Space".
-- [ ] macOS 26+: main and stop buttons show Liquid Glass with the teal tint.
-      macOS 14–15: filled teal main button and soft stop button.
+- [ ] Return triggers the main button, except in the custom interval field, where it finishes editing.
+      ⌘, opens Settings in front of other apps; ⌘Q quits while the panel is open.
+- [ ] More (…) offers Settings…, Keyboard Shortcut… (opens Shortcuts), About Nudge (opens About), and Quit Nudge.
+- [ ] Move, Awake and Both show only their own controls. Switching modes keeps the hidden values.
+- [ ] The illustration shows the chosen path. Changing the style plays it once; replay plays it again; releasing
+      the distance slider plays it once. The real pointer never moves. With Reduce Motion it shows the final
+      frame and no replay button.
+- [ ] Edit path opens the pattern picker, distance (hidden for Subtle, with the reason) and Test real pointer,
+      which moves the pointer once and returns it; with access off the callout explains instead.
+- [ ] Move every: presets and Custom…; Custom opens the seconds field (5–3600, invalid input explained), Done
+      closes it and "Edit interval" reopens it. A preset hides both.
+- [ ] Duration: presets, Custom length… (stepper 1 min–24 hr), Until a time… (time field), Until stopped.
+- [ ] Only when idle hides and restores Start after, keeping its value. Keep display on appears in Awake and Both;
+      turning it off leaves the Mac awake.
+- [ ] With access off, a Move or Both setup shows the "Pointer access needed" callout and Allow Access…; "Use
+      Awake instead" switches mode and Start works.
+- [ ] While a session runs: the dial, a labeled clock (Next nudge in / Session ends in / Time remaining / Awake
+      for), Session, Movement and Duration rows, Pause or Resume and Stop. Waiting shows "Waiting for idle"
+      without a countdown. Automatic pauses name the reason. "Adjust session" edits path, interval, idle rules
+      and display; mode and duration stay fixed.
+- [ ] A timed session ends on "Session complete" with Start again and Back to setup; closing the panel returns
+      to setup.
+- [ ] Everything fits on a 13" MacBook at its default resolution and at "More Space". On a short display the
+      setup scrolls and the action row stays visible.
+- [ ] The main button uses the peach-to-rose-to-lilac gradient, slides it on hover and dips on press. Stop keeps
+      its width when Pause becomes Resume.
 
 ## Movement
 
@@ -63,7 +79,7 @@ tccutil reset Accessibility com.joglika.nudge
 - [ ] Awake or Both mode: `pmset -g assertions` lists *Nudge is keeping your Mac awake*
       (PreventUserIdleSystemSleep, plus PreventUserIdleDisplaySleep if enabled).
 - [ ] The assertions disappear on pause, stop, completion, and quit.
-- [ ] Settings → Power won't allow both keep-awake options to be off.
+- [ ] Settings → Power won't allow both keep-awake options to be off, and says why.
 - [ ] With a 1-minute display sleep setting, "Prevent display sleep" keeps the screen on.
 - [ ] Apple menu → Sleep and closing the lid still sleep the Mac.
 
@@ -93,18 +109,25 @@ tccutil reset Accessibility com.joglika.nudge
 - [ ] Record a new shortcut in Settings → Shortcuts. Pressing the current shortcut while recording records it
       instead of toggling. Esc cancels; Delete removes it; a plain letter asks for a modifier.
 - [ ] A shortcut owned by another app shows the conflict message and keeps the previous shortcut.
-- [ ] Restore Default works; the panel footer and the welcome window show the active shortcut.
+- [ ] Restore default appears only when the shortcut differs from ⌃⌥⌘N; Clear only when one is set. The Start
+      button and the welcome window show the active shortcut.
 
 ## Appearance and accessibility
 
 - [ ] System / Light / Dark apply to the panel, Settings, and the welcome window immediately.
-- [ ] Menu bar icon styles (Cursor, Mouse, Dot) change the icon in every state.
+- [ ] The app icon is the Orbit mark in Finder, the About page, the Settings sidebar and the panel header; it
+      stays legible at 16 pt in Finder's list view.
+- [ ] Menu bar icon styles (Cursor, Mouse, Dot) change the icon in every state; Cursor is the Orbit template mark
+      and tints correctly in light and dark menu bars and over a colorful wallpaper.
 - [ ] Menu bar countdown (Next nudge, Session time) ticks without the menu bar item changing width.
-- [ ] VoiceOver reads the status, the countdown ("Next nudge, in 42 seconds"), the segmented controls as
-      pickers, and every icon-only button.
-- [ ] Full Keyboard Access: every control in the panel and Settings is reachable with Tab.
-- [ ] Reduce Motion: no ring sweep, page slide, or digit roll; changes apply instantly.
-- [ ] Increase Contrast: panel outlines become clearly visible.
+- [ ] Settings: the window controls sit on the sidebar; ⌘1–⌘6 switch pages; the selection slides between items.
+- [ ] VoiceOver reads the status, the meter ("Next nudge in, 42 seconds") without announcing every tick, the mode
+      and pattern selectors and theme and icon tiles as pickers, every switch as a switch, and every symbol-only
+      button. Keycaps read as words ("Control Option Command N").
+- [ ] Full Keyboard Access: every control in the panel and Settings is reachable with Tab and shows a focus ring.
+- [ ] Reduce Motion: no ring sweep, gradient slide, page rise, digit roll or path demonstration; changes apply
+      instantly.
+- [ ] Increase Contrast: hairlines, secondary text and selected segments and sidebar items become clearly visible.
 
 ## Performance
 

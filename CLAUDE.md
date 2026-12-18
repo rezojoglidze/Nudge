@@ -28,7 +28,6 @@ xcodebuild -project Nudge.xcodeproj -scheme Nudge test                  # all pa
 Scripts/test.sh                                                         # same, via SwiftPM (fast)
 xcrun swift test --package-path Packages/NudgeCore                      # one package
 Scripts/snapshots.sh /tmp/nudge-snapshots                               # render every screen, light + dark
-xcrun swift Scripts/generate_icon.swift NudgeApp/Resources/Assets.xcassets/AppIcon.appiconset
 ```
 
 ## Architecture
@@ -67,6 +66,9 @@ Key types:
 - Verify SF Symbols exist on macOS 14 before using them (`DesignSystemTests` checks menu bar glyphs).
 
 ## Design system rules
+
+Current screens, tokens, states, and redesign constraints are in `Docs/Design-Context.md`.
+Read it before changing layout, color, type, or components.
 
 - No literal colors, spacing, radii, or font sizes in feature views: use `Palette`, `Spacing`,
   `Radius`, `Metrics`, `Typography`, `Motion`. Add a token rather than a one-off value.
