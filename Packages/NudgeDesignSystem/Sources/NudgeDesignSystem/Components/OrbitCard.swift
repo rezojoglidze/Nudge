@@ -27,19 +27,25 @@ public struct OrbitBackdrop: View {
 /// Eighteen tilted ellipses, peach near the center and lilac further out.
 struct OrbitContours: View {
     private static let viewBox = CGSize(width: 210, height: 140)
-    private static let center = CGPoint(x: 123, y: 70)
     private static let count = 18
+
+    /// Both layers hug the trailing edge. Locate the trace midpoint in the contour canvas,
+    /// independent of the aspect-fill scale used to draw the rings.
+    static func center(in size: CGSize) -> CGPoint {
+        let traceWidth = size.width * Metrics.orbitTraceShare / Metrics.orbitLinesShare
+        return CGPoint(x: size.width - traceWidth / 2, y: size.height / 2)
+    }
 
     var body: some View {
         Canvas { context, size in
             let scale = max(size.width / Self.viewBox.width, size.height / Self.viewBox.height)
-            context.translateBy(x: (size.width - Self.viewBox.width * scale) / 2, y: (size.height - Self.viewBox.height * scale) / 2)
+            let center = Self.center(in: size)
+            context.translateBy(x: center.x, y: center.y)
             context.scaleBy(x: scale, y: scale)
             for index in 0..<Self.count {
                 let step = CGFloat(index)
                 let size = CGSize(width: (62 + step * 3.8) * 2, height: (33 + step * 2.2) * 2)
                 var ring = context
-                ring.translateBy(x: Self.center.x, y: Self.center.y)
                 ring.rotate(by: .degrees(-32 + Double(index) * 2))
                 let ellipse = Path(ellipseIn: CGRect(origin: CGPoint(x: -size.width / 2, y: -size.height / 2), size: size))
                 let color = index < 10 ? Palette.Orbit.peachLine : Palette.Orbit.lilacLine
