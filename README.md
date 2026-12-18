@@ -28,7 +28,10 @@ open Nudge.xcodeproj
 1. Select the **Nudge** target → *Signing & Capabilities* and choose your team. Signing with a real
    development team keeps the Accessibility permission valid across rebuilds; ad-hoc ("Sign to Run
    Locally") builds lose it after every rebuild.
-2. Run the **Nudge** scheme. Nudge appears in the menu bar (no Dock icon) and shows a short welcome.
+2. Run the **Nudge** scheme. Nudge appears in the menu bar (no Dock icon) and shows a short welcome;
+   when you finish or close it, the panel opens once under the icon with a note that Nudge lives there.
+   If another copy of Nudge is already running, the new one hands over to it and quits, so quit the
+   other copy first when running from Xcode.
 3. Allow Accessibility access when asked. Keep-awake works without it.
 
 Command line:
@@ -89,6 +92,21 @@ Moving the pointer is not assumed to prevent sleep. "Keep awake" holds
 They are released immediately on pause, stop, completion, failure, and quit (and by the kernel if the
 process ever exits unexpectedly). Explicit sleep, closing the lid, and locking the screen still work.
 
+### Lifecycle
+
+- Nudge is a menu bar utility (`LSUIElement`): no Dock icon, no main window, and exactly one status item
+  for as long as it runs.
+- Closing Settings or the welcome window (the close button or ⌘W) never quits it, and nothing about a
+  session, its timers or its power assertions depends on a window being open. Only **Quit Nudge** in the
+  panel's More menu, or ⌘Q, quits.
+- Opening Nudge again from Finder, Spotlight or Launchpad reaches the running copy, which shows its panel.
+  A second copy started some other way (another build, `open -n`) hands activation to the first one,
+  asks it to show its panel through a local distributed notification, and quits before it creates an
+  icon, a global shortcut or any timer.
+- Quitting stops the scheduler, releases power assertions, unregisters the global shortcut and removes
+  the status item. Launch at login only changes when you turn it on in Settings.
+- With the panel closed and no session running, Nudge does no periodic work.
+
 ### Session timing
 
 - All scheduling uses a monotonic clock that keeps counting while the Mac sleeps (`ContinuousClock`),
@@ -133,10 +151,12 @@ MVVM with local Swift packages and protocol-based dependency injection. Arrows p
 | `OnboardingFeature` | Welcome, Accessibility, and ready steps: `OnboardingViewModel`, views. |
 
 Notes:
-- **Menu bar:** `MenuBarExtra` with the window style gives the native arrowless panel (and Liquid Glass on
-  macOS 26). The panel reports its visibility through window occlusion, so the countdown ticks only
-  while it's open. The status item image is rendered with monospaced digits so a menu bar countdown
-  never changes width.
+- **Menu bar:** `MenuBarPanelController` owns one `NSStatusItem` and a borderless, non-activating panel
+  that hosts `MenuBarView`. SwiftUI's `MenuBarExtra` can't be opened from code, which first launch and
+  reopening need. The panel follows its content's ideal size with its top edge pinned under the menu
+  bar, and closes on a click elsewhere, Escape or ⌘W. It reports its visibility through window
+  occlusion, so the countdown ticks only while it's open. The status item image is rendered with
+  monospaced digits so a menu bar countdown never changes width.
 - **Settings:** the native `Settings` scene. **Onboarding:** an AppKit-hosted window, so it can appear at
   first launch without a main window.
 - **Future features** fit the existing seams: presets are stored `SessionConfiguration` values; schedules
@@ -155,7 +175,7 @@ Nudge/
 
 ## Testing
 
-231 Swift Testing tests across all packages, deterministic and permission-free: a `ManualClock` drives
+241 Swift Testing tests across all packages, deterministic and permission-free: a `ManualClock` drives
 time and every system service is mocked. They cover the state machine, pause/resume and expiry
 accounting, drift-free scheduling and no-burst wake handling, task cancellation, idle attribution,
 automatic pausing, permission loss and recovery, path planning on single and multiple displays,
@@ -192,7 +212,8 @@ The Hardened Runtime is enabled, and no entitlements are required.
   widely used but not formally documented. Fast user switching is detected with public APIs.
 - Pausing on low battery checks the internal battery only. UPS units are ignored.
 - On recent macOS versions the menu bar item is hosted by the system and can be hidden in
-  System Settings → Menu Bar. If the icon doesn't appear, check that setting.
+  System Settings → Menu Bar. If the icon doesn't appear, check that setting; opening Nudge from Finder
+  or Spotlight still shows the panel at the top right of the screen.
 - The app icon is a classic asset-catalog icon. macOS 26's layered Liquid Glass icons need an Icon
   Composer `.icon` file, which wasn't created here.
 - English only. Strings are plain Swift literals, ready to move into a string catalog.

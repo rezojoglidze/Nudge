@@ -25,6 +25,23 @@ tccutil reset Accessibility com.joglika.nudge
 - [ ] Revoke access during a running session: the next nudge pauses the session with **Needs access** in the
       header and **Access needed** on the dial; re-granting resumes it automatically.
 
+## Lifecycle
+
+- [ ] First launch: the icon appears in the menu bar and the welcome window opens. No Dock icon.
+- [ ] Finishing the welcome (Get Started) or closing it opens the panel under the icon with "Nudge stays in
+      your menu bar…". Closing the panel or "Got it" retires the note; it never comes back.
+- [ ] Closing Settings or the welcome window with the close button or ⌘W leaves Nudge running, with its icon,
+      and a running session keeps running (check `pmset -g assertions` in Awake or Both).
+- [ ] Clicking the icon opens the panel immediately; clicking it again, clicking elsewhere, Escape or ⌘W
+      closes it. None of these quit Nudge.
+- [ ] Opening Nudge from Finder, Spotlight or Launchpad while it runs shows its panel; there is still one
+      icon. With the welcome still open, it brings the welcome back instead.
+- [ ] Starting a second copy (`open -n`, or another build) leaves one copy, one icon, and shows the first copy's panel.
+- [ ] Quit Nudge in the More menu and ⌘Q quit; assertions disappear from `pmset -g assertions`, the icon goes,
+      and the global shortcut is free.
+- [ ] Launch at login stays off until you turn it on; logging in with it on starts Nudge quietly in the menu bar.
+- [ ] With the panel closed and no session, Activity Monitor shows ~0.0% CPU.
+
 ## Menu bar panel
 
 - [ ] Clicking the icon opens the panel under it; clicking elsewhere closes it; the session keeps running.

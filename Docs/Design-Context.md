@@ -11,7 +11,7 @@ The design direction is **Orbit**: deep plum and graphite surfaces, a warm peach
 
 | Surface | Size | Host | Entry |
 |---|---|---|---|
-| Menu bar panel | 358 pt wide, 18 pt inset, height follows content up to the screen | `MenuBarExtra` window style | Click the status item |
+| Menu bar panel | 358 pt wide, 18 pt inset, 24 pt corners, height follows content up to the screen | `MenuBarPanelController`: one `NSStatusItem` and a borderless, non-activating panel 6 pt under the menu bar | Click the status item, open Nudge from Finder or Spotlight, or finish the first-run welcome |
 | Settings | 680 × 560, sidebar 170 pt, pages scroll if they must | SwiftUI `Settings` scene; transparent title bar so the window controls sit on the sidebar (`SettingsWindowChrome`) | ⌘, or the gear in the panel, or the More menu |
 | Onboarding | 500 × 580 | AppKit window, hidden title, transparent titlebar | First launch, until finished or closed |
 
@@ -77,6 +77,10 @@ Top to bottom: header (icon, "Nudge", status while a session exists, gear ⌘,, 
 **Live.** The dial and either a labeled clock ("Next nudge in", "Session ends in", "Time remaining", "Awake for") or a state title with what happens next ("Waiting for idle", "Paused", "Screen locked", "Battery low", "On battery power", "Access needed"). Then Session, Movement and Duration rows ("12:30 left", "Ends at 5:30 PM"). "Adjust session" reveals what still applies immediately: path, distance, interval, idle rules, display. Actions: Pause or Resume (or Allow Access…) and Stop at a fixed 38% width.
 
 **Completed.** Check, "Session complete", what it did, "Back to setup", and Start again.
+
+**First run.** After the welcome window, the panel opens once with an information callout: "Nudge stays in your menu bar. Click its icon anytime to manage your sessions." and "Got it". It retires when dismissed or when that panel closes, and never appears for people who onboarded before it existed.
+
+**Closing.** A click elsewhere, Escape or ⌘W closes the panel; none of them quit Nudge or touch a session.
 
 **Hidden, not disabled.** Stop without a session. Movement controls in Awake. Keep display on in Move. Start after while Only when idle is off. The seconds field unless Custom is chosen and being edited. The custom length or end time unless chosen. Distance for Subtle, replaced by an explanation. Test real pointer while access is missing. Hidden values are kept.
 
