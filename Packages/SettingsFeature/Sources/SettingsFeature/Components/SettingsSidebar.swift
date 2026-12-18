@@ -10,7 +10,6 @@ struct SettingsSidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xSmall - 1) {
             BrandMark(iconSize: Metrics.sidebarIconSize, font: Typography.sidebarBrand, caption: "Settings")
-                .padding(.horizontal, Spacing.small - 2)
                 .padding(.top, Metrics.sidebarTopInset)
                 .padding(.bottom, Spacing.xLarge)
             ForEach(Array(SettingsViewModel.Pane.allCases.enumerated()), id: \.element) { index, pane in
@@ -43,11 +42,11 @@ private struct SidebarItem: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.small, style: .continuous)
         Button(action: action) {
-            HStack(spacing: Spacing.small + 2) {
+            HStack(spacing: Spacing.small) {
                 Image(systemName: pane.symbolName)
                     .font(Typography.navigationSymbol)
                     .foregroundStyle(isSelected ? Palette.accent : Palette.secondaryText)
-                    .frame(width: Metrics.rowIconWidth)
+                    .frame(width: Metrics.brandArtworkSide(for: Metrics.sidebarIconSize))
                 Text(pane.title)
                     .font(Typography.navigation)
                     .fontWeight(isSelected ? .semibold : .regular)
@@ -55,7 +54,7 @@ private struct SidebarItem: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
-            .padding(.horizontal, Spacing.small + 2)
+            .padding(.trailing, Spacing.small + 2)
             .frame(maxWidth: .infinity, minHeight: Metrics.sidebarItemHeight, alignment: .leading)
             .background {
                 if isSelected {

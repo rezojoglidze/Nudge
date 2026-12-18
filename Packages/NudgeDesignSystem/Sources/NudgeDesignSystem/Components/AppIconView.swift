@@ -31,9 +31,10 @@ public struct BrandMark: View {
     }
 
     public var body: some View {
-        HStack(spacing: Spacing.small - 1) {
+        let side = Metrics.brandArtworkSide(for: iconSize)
+        HStack(alignment: .center, spacing: Spacing.small) {
             AppIconView(size: iconSize)
-                .padding(Metrics.headerIconInset)
+                .frame(width: side, height: side)
                 .shadow(color: Palette.shadow, radius: 1, y: 1)
             VStack(alignment: .leading, spacing: 0) {
                 Text("Nudge")
@@ -47,7 +48,6 @@ public struct BrandMark: View {
                 }
             }
         }
-        .padding(.leading, -Metrics.headerIconInset)
         .accessibilityElement(children: .combine)
     }
 }

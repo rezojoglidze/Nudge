@@ -107,6 +107,54 @@ struct OrbitPresentationTests {
     }
 }
 
+@Suite("Orbit alignment")
+@MainActor
+struct OrbitAlignmentTests {
+    @Test func brandFramesExcludeCanvasMargins() {
+        #expect(Metrics.brandArtworkSide(for: Metrics.headerIconSize) == 34)
+        #expect(Metrics.brandArtworkSide(for: Metrics.sidebarIconSize) == Metrics.sidebarItemHeight)
+    }
+
+    @Test func glyphsFitAndStayCentered() {
+        let side = Metrics.menuBarGlyphSize
+        for size in [CGSize(width: 10, height: 15), CGSize(width: 18, height: 18), CGSize(width: 24, height: 16)] {
+            let rect = MenuBarIconRenderer.glyphRect(for: size, height: side)
+            #expect(rect.midX == side / 2)
+            #expect(rect.midY == side / 2)
+            #expect(rect.width <= side && rect.height <= side)
+            #expect(rect.width * size.height == rect.height * size.width)
+        }
+    }
+
+    @Test func statusChangesKeepTheSameIconSlot() {
+        let side = Metrics.menuBarGlyphSize
+        let ready = MenuBarIconRenderer.image(symbolName: "cursorarrow", text: "1:42")
+        for style in MenuBarIconStyle.allCases {
+            for phase in [SessionPhase.ready, .running, .waitingForIdle, .paused(.user), .permissionRequired, .completed] {
+                let name = style.symbolName(for: phase, mode: .moveCursor)
+                let bare = MenuBarIconRenderer.image(symbolName: name, text: nil)
+                let timed = MenuBarIconRenderer.image(symbolName: name, text: "1:42")
+                #expect(bare.size == CGSize(width: side, height: side))
+                #expect(timed.size == ready.size)
+                #expect(bare.isTemplate && timed.isTemplate)
+            }
+        }
+    }
+
+    @Test func contoursAndPointerShareACenter() {
+        let panelWidth = Metrics.popoverWidth - 2 * Metrics.panelInset
+        let paneWidth = Metrics.settingsWindow.width - Metrics.sidebarWidth - Metrics.hairline
+            - 2 * (Metrics.settingsContentInset - Spacing.xxSmall)
+        for width in [panelWidth, paneWidth] {
+            let lines = CGSize(width: width * Metrics.orbitLinesShare, height: Metrics.orbitHeight)
+            let center = OrbitContours.center(in: lines)
+            let offsetFromRight = lines.width - center.x
+            #expect(abs(offsetFromRight - width * Metrics.orbitTraceShare / 2) < 0.001)
+            #expect(center.y == lines.height / 2)
+        }
+    }
+}
+
 @Suite("Orbit path geometry")
 struct OrbitPathGeometryTests {
     @Test("Every demonstration ends where it rests", arguments: MovementStyle.allCases)

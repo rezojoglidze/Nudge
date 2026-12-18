@@ -3,25 +3,33 @@ import AppKit
 /// Settings and the actual menu extra use identical, template-only artwork.
 public enum MenuBarIconRenderer {
     public static func image(symbolName: String, text: String?) -> NSImage {
-        let symbol = makeSymbol(symbolName)
-        guard let text, !text.isEmpty else {
-            symbol.isTemplate = true
-            return symbol
-        }
-        let symbolSize = symbol.size
-        let textSize = makeText(text).size()
-        let height = max(symbolSize.height, ceil(textSize.height))
-        let size = NSSize(width: ceil(symbolSize.width + Spacing.xSmall + textSize.width), height: height)
-        let image = NSImage(size: size, flipped: false) { _ in
-            makeSymbol(symbolName).draw(in: NSRect(
-                x: 0, y: (height - symbolSize.height) / 2,
-                width: symbolSize.width, height: symbolSize.height
-            ))
-            makeText(text).draw(at: NSPoint(x: symbolSize.width + Spacing.xSmall, y: (height - textSize.height) / 2))
+        let side = Metrics.menuBarGlyphSize
+        let label = text.flatMap { $0.isEmpty ? nil : $0 }
+        let textSize = label.map { makeText($0).size() } ?? .zero
+        let textX = side + Spacing.xSmall
+        let width = label == nil ? side : textX + ceil(textSize.width)
+        let height = max(side, ceil(textSize.height))
+        let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
+            let symbol = makeSymbol(symbolName)
+            let rect = glyphRect(for: symbol.size, height: height)
+            symbol.draw(in: rect)
+            if let label {
+                makeText(label).draw(at: NSPoint(x: textX, y: (height - textSize.height) / 2))
+            }
             return true
         }
         image.isTemplate = true
         return image
+    }
+
+    /// Keep a stable slot when the state changes from the Orbit mark to an SF Symbol.
+    static func glyphRect(for size: CGSize, height: CGFloat) -> CGRect {
+        let side = Metrics.menuBarGlyphSize
+        guard size.width > 0, size.height > 0 else { return .zero }
+        let scale = min(1, side / max(size.width, size.height))
+        let width = size.width * scale
+        let drawnHeight = size.height * scale
+        return CGRect(x: (side - width) / 2, y: (height - drawnHeight) / 2, width: width, height: drawnHeight)
     }
 
     private static func makeSymbol(_ name: String) -> NSImage {
@@ -35,7 +43,7 @@ public enum MenuBarIconRenderer {
     /// The Orbit template mark, drawn from its 20-point vector master: a folded pointer and, while a
     /// session moves it, the orbit arc beneath.
     private static func mark(moving: Bool) -> NSImage {
-        let side: CGFloat = 18
+        let side = Metrics.menuBarGlyphSize
         return NSImage(size: NSSize(width: side, height: side), flipped: true) { _ in
             let scale = side / 20
             NSColor.black.setFill()
@@ -100,6 +108,7 @@ private final class MarkPath {
     }
 
     private func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-        CGPoint(x: x * scale, y: y * scale)
+        // Same optical center as Docs/Brand/NudgeTemplate.svg, with or without the arc.
+        CGPoint(x: (x - 0.075) * scale, y: (y + 0.6) * scale)
     }
 }

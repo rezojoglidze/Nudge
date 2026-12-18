@@ -39,9 +39,15 @@ public enum Metrics {
     public static let panelGap: CGFloat = 6
     public static let rowHeight: CGFloat = 40
     public static let compactRowHeight: CGFloat = 35
-    public static let headerIconSize: CGFloat = 38
-    /// The icon artwork is inset inside its canvas; pull the brand text closer.
-    public static let headerIconInset: CGFloat = -4
+    public static let headerIconSize: CGFloat = 42
+    public static let menuBarGlyphSize: CGFloat = 18
+
+    /// The Orbit tile occupies 832 of the master’s 1024 units. Reserve just the visible
+    /// tile beside the brand name, leaving the transparent canvas and shadow free to draw.
+    public static func brandArtworkSide(for canvas: CGFloat) -> CGFloat {
+        (canvas * 832 / 1024).rounded()
+    }
+
     public static let toolButtonSize: CGFloat = 30
     public static let modeHeight: CGFloat = 34
     public static let orbitHeight: CGFloat = 130
