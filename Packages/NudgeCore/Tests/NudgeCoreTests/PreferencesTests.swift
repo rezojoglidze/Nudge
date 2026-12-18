@@ -50,6 +50,17 @@ struct PreferencesCodingTests {
         #expect(decoded.configuration.movement.distance.points == 12)
         #expect(decoded.hasCompletedOnboarding)
     }
+
+    @Test func theMenuBarTipIsNewOnlyForPeopleWhoHaventOnboarded() throws {
+        let returning = try JSONDecoder().decode(NudgePreferences.self, from: Data(#"{ "hasCompletedOnboarding": true }"#.utf8))
+        #expect(returning.hasSeenMenuBarTip)
+        let fresh = try JSONDecoder().decode(NudgePreferences.self, from: Data(#"{ "hasCompletedOnboarding": false }"#.utf8))
+        #expect(!fresh.hasSeenMenuBarTip)
+
+        var seen = NudgePreferences.default
+        seen.hasSeenMenuBarTip = true
+        #expect(try roundTrip(seen).hasSeenMenuBarTip)
+    }
 }
 
 @Suite("Preferences controller")
