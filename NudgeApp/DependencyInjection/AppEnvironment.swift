@@ -163,7 +163,12 @@ final class AppEnvironment {
     }
 
     private func showOnboarding() {
-        let viewModel = OnboardingViewModel(permissions: permissions, shortcuts: shortcuts, clock: clock) { [weak self] in
+        let viewModel = OnboardingViewModel(
+            permissions: permissions,
+            shortcuts: shortcuts,
+            clock: clock,
+            iconStyle: { [preferences] in preferences.preferences.appearance.menuBarIcon }
+        ) { [weak self] in
             self?.onboardingWindow.dismiss()
             self?.completeOnboarding()
         }

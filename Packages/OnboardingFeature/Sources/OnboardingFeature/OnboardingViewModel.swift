@@ -24,6 +24,7 @@ public final class OnboardingViewModel {
     private let permissions: any AccessibilityPermissionProviding
     private let shortcuts: any GlobalShortcutRegistering
     private let clock: any SessionClock
+    private let iconStyle: @MainActor () -> MenuBarIconStyle
     private let onFinish: @MainActor () -> Void
     @ObservationIgnored private var isVisible = false
     @ObservationIgnored private var pollTask: Task<Void, Never>?
@@ -32,15 +33,18 @@ public final class OnboardingViewModel {
         permissions: any AccessibilityPermissionProviding,
         shortcuts: any GlobalShortcutRegistering,
         clock: any SessionClock,
+        iconStyle: @escaping @MainActor () -> MenuBarIconStyle = { AppearancePreferences.default.menuBarIcon },
         onFinish: @escaping @MainActor () -> Void
     ) {
         self.permissions = permissions
         self.shortcuts = shortcuts
         self.clock = clock
+        self.iconStyle = iconStyle
         self.onFinish = onFinish
         isPermissionGranted = permissions.isTrusted
     }
 
+    var menuBarIcon: MenuBarIconStyle { iconStyle() }
     public var shortcutText: String? { shortcuts.activeShortcut?.displayString }
     public var isPolling: Bool { pollTask != nil }
     public var canGoBack: Bool { step != .welcome }

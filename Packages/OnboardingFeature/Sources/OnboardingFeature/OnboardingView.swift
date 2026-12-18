@@ -15,7 +15,7 @@ public struct OnboardingView: View {
                 switch viewModel.step {
                 case .welcome: WelcomeStep()
                 case .permission: PermissionStep(viewModel: viewModel)
-                case .ready: ReadyStep(shortcutText: viewModel.shortcutText)
+                case .ready: ReadyStep(shortcutText: viewModel.shortcutText, iconStyle: viewModel.menuBarIcon)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

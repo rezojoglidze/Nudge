@@ -1,8 +1,10 @@
+import NudgeCore
 import NudgeDesignSystem
 import SwiftUI
 
 struct ReadyStep: View {
     let shortcutText: String?
+    let iconStyle: MenuBarIconStyle
 
     var body: some View {
         VStack(spacing: Spacing.xxLarge) {
@@ -19,7 +21,7 @@ struct ReadyStep: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            MenuBarIllustration()
+            MenuBarIllustration(iconStyle: iconStyle)
             if let shortcutText {
                 HStack(spacing: Spacing.small) {
                     Text("Press")
@@ -36,13 +38,18 @@ struct ReadyStep: View {
 
 /// A stylized menu bar with Nudge's icon highlighted.
 private struct MenuBarIllustration: View {
+    let iconStyle: MenuBarIconStyle
     private static let height: CGFloat = 30
 
     var body: some View {
         HStack(spacing: Spacing.large) {
             Image(systemName: "wifi")
             Image(systemName: "battery.75percent")
-            Image(systemName: "cursorarrow.motionlines")
+            Image(nsImage: MenuBarIconRenderer.image(
+                symbolName: iconStyle.symbolName(for: .ready, mode: nil),
+                text: nil
+            ))
+                .renderingMode(.template)
                 .foregroundStyle(Palette.accent)
                 .padding(.horizontal, Spacing.small)
                 .padding(.vertical, Spacing.xSmall)

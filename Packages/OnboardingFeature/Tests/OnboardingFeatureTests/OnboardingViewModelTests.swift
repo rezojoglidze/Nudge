@@ -37,6 +37,18 @@ struct OnboardingViewModelTests {
         }
     }
 
+    @Test func readyIllustrationUsesTheChosenStyle() {
+        let model = OnboardingViewModel(
+            permissions: MockPermissions(),
+            shortcuts: MockShortcutRegistrar(),
+            clock: ManualClock(),
+            iconStyle: { .mouse },
+            onFinish: {}
+        )
+        #expect(model.menuBarIcon == .mouse)
+        #expect(Fixture().viewModel.menuBarIcon == AppearancePreferences.default.menuBarIcon)
+    }
+
     @Test func walksThroughEveryStep() {
         let fixture = Fixture()
         let viewModel = fixture.viewModel
