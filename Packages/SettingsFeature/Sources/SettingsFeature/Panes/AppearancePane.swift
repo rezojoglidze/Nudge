@@ -9,10 +9,12 @@ struct AppearancePane: View {
         VStack(alignment: .leading, spacing: SettingsLayout.sectionSpacing) {
             VStack(alignment: .leading, spacing: Spacing.large) {
                 SettingsSection("Theme") {
-                    ChoiceRow(title: "Theme", options: AppearanceMode.allCases, selection: $viewModel.theme, label: \.title) { theme, _ in
+                    ChoiceRow(title: "Theme", options: AppearanceMode.allCases, selection: $viewModel.theme, label: \.title) { theme, selected in
                         VStack(spacing: Spacing.small - 1) {
                             ThemeMiniature(theme: theme)
-                            Text(theme.title)
+                            ChoiceCaption(isSelected: selected) {
+                                Text(theme.title)
+                            }
                         }
                         .padding(Spacing.xSmall)
                         .padding(.bottom, Spacing.xxSmall)
@@ -24,13 +26,15 @@ struct AppearancePane: View {
                 ))
             }
             SettingsSection("Menu bar icon") {
-                ChoiceRow(title: "Menu bar icon", options: MenuBarIconStyle.allCases, selection: $viewModel.menuBarIcon, label: \.title) { style, _ in
-                    HStack(spacing: Spacing.small) {
-                        Image(nsImage: MenuBarIconRenderer.image(symbolName: style.symbolName(for: .ready, mode: nil), text: nil))
-                            .renderingMode(.template)
-                        Text(style.title)
+                ChoiceRow(title: "Menu bar icon", options: MenuBarIconStyle.allCases, selection: $viewModel.menuBarIcon, label: \.title) { style, selected in
+                    ChoiceCaption(isSelected: selected) {
+                        HStack(spacing: Spacing.small) {
+                            Image(nsImage: MenuBarIconRenderer.image(symbolName: style.symbolName(for: .ready, mode: nil), text: nil))
+                                .renderingMode(.template)
+                            Text(style.title)
+                        }
                     }
-                    .frame(maxWidth: .infinity, minHeight: Metrics.choiceHeight)
+                    .frame(minHeight: Metrics.choiceHeight)
                 }
             }
             SettingsSection("Countdown") {
@@ -87,15 +91,6 @@ private struct ChoiceTile<Content: View>: View {
                 .font(Typography.label)
                 .foregroundStyle(isSelected ? Palette.accent : Palette.titleText)
                 .frame(maxWidth: .infinity)
-                .overlay(alignment: .topTrailing) {
-                    if isSelected {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(Typography.supportingEmphasized)
-                            .foregroundStyle(Palette.accent)
-                            .padding(Spacing.small - 2)
-                            .transition(.scale.combined(with: .opacity))
-                    }
-                }
                 .background(shape.fill(isSelected ? Palette.accentWash : isHovered ? Palette.press : Palette.card))
                 .overlay(shape.strokeBorder(isSelected ? Palette.accent : Palette.line, lineWidth: isSelected ? 1.5 : Metrics.hairline))
                 .contentShape(shape)
@@ -103,6 +98,27 @@ private struct ChoiceTile<Content: View>: View {
         .buttonStyle(PressScaleButtonStyle())
         .onHover { isHovered = $0 }
         .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.press), value: isHovered)
+    }
+}
+
+/// The check belongs to the caption. Its overlay never shifts the title or covers the preview.
+private struct ChoiceCaption<Content: View>: View {
+    let isSelected: Bool
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        content()
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .trailing) {
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(Typography.supportingEmphasized)
+                        .foregroundStyle(Palette.accent)
+                        .padding(.trailing, Spacing.small)
+                        .accessibilityHidden(true)
+                        .transition(.opacity)
+                }
+            }
     }
 }
 
