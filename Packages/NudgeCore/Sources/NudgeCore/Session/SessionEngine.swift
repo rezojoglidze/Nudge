@@ -188,6 +188,9 @@ public final class SessionEngine {
     }
 
     public func preferencesDidChange(from old: NudgePreferences, to new: NudgePreferences) {
+        if case .permissionRequired = machine.state, !new.configuration.mode.movesCursor {
+            transition { machine in machine.reset() }
+        }
         let now = dependencies.clock.now
         let oldMovement = old.configuration.movement
         let newMovement = new.configuration.movement

@@ -49,6 +49,19 @@ struct SessionEngineTests {
         #expect(env.engine.phase == .ready)
     }
 
+    @Test func switchingAwayFromMovementClearsAnInactivePermissionGate() {
+        let env = environment(mode: .moveCursor)
+        env.permissions.isTrusted = false
+        env.engine.start()
+        #expect(env.engine.phase == .permissionRequired)
+
+        env.updateConfiguration { $0.mode = .keepAwake }
+
+        #expect(env.engine.phase == .ready)
+        env.engine.start()
+        #expect(env.engine.phase == .running)
+    }
+
     @Test func keepAwakeOnlyNeedsNoPermission() {
         let env = environment(mode: .keepAwake)
         env.permissions.isTrusted = false
