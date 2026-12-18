@@ -48,15 +48,7 @@ final class AppEnvironment {
         self.shortcuts = shortcuts
         self.preferences = preferences
         self.engine = engine
-        menuBarViewModel = MenuBarViewModel(
-            engine: engine,
-            preferences: preferences,
-            permissions: permissions,
-            shortcuts: shortcuts,
-            onQuit: { NSApplication.shared.terminate(nil) }
-        )
-        statusItemModel = StatusItemModel(engine: engine, preferences: preferences, clock: clock)
-        settingsViewModel = SettingsViewModel(
+        let settingsViewModel = SettingsViewModel(
             preferences: preferences,
             engine: engine,
             launchAtLogin: LoginItemService(),
@@ -65,6 +57,19 @@ final class AppEnvironment {
             notifier: notifier,
             appInfo: .fromMainBundle()
         )
+        self.settingsViewModel = settingsViewModel
+        menuBarViewModel = MenuBarViewModel(
+            engine: engine,
+            preferences: preferences,
+            permissions: permissions,
+            shortcuts: shortcuts,
+            onQuit: { NSApplication.shared.terminate(nil) },
+            onOpenSettings: { [weak settingsViewModel] destination in
+                guard let settingsViewModel, let pane = Self.pane(for: destination) else { return }
+                settingsViewModel.selectedPane = pane
+            }
+        )
+        statusItemModel = StatusItemModel(engine: engine, preferences: preferences, clock: clock)
         preferences.onChange = { [weak self] old, new in
             self?.preferencesDidChange(from: old, to: new)
         }
@@ -96,6 +101,15 @@ final class AppEnvironment {
         }
         onboardingWindow.show(viewModel: viewModel) { [weak self] in
             self?.completeOnboarding()
+        }
+    }
+
+    /// `nil` keeps the pane Settings last showed.
+    private static func pane(for destination: MenuBarViewModel.SettingsDestination) -> SettingsViewModel.Pane? {
+        switch destination {
+        case .lastViewed: nil
+        case .shortcuts: .shortcuts
+        case .about: .about
         }
     }
 

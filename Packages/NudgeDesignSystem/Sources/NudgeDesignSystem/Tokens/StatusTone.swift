@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Semantic colors for state.
+/// Semantic colors for state. A tone is always paired with text or a symbol, never color alone.
 public enum StatusTone: Sendable {
     case neutral
     case active

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PermissionStep: View {
     let viewModel: OnboardingViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: Spacing.xLarge) {
@@ -11,7 +12,7 @@ struct PermissionStep: View {
                     .font(Typography.displayTitle)
                 Text("macOS requires Accessibility access for apps that move the pointer. Nudge uses it only to post pointer movement. It never reads your screen or what you type.")
                     .font(Typography.displaySubtitle)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -20,7 +21,7 @@ struct PermissionStep: View {
 
             if viewModel.isPermissionGranted {
                 Label("Access granted", systemImage: "checkmark.circle.fill")
-                    .font(Typography.featureTitle)
+                    .font(Typography.labelEmphasized)
                     .foregroundStyle(Palette.accent)
                     .transition(.opacity)
             } else {
@@ -38,7 +39,7 @@ struct PermissionStep: View {
                 }
             }
         }
-        .animation(Motion.smooth, value: viewModel.isPermissionGranted)
+        .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.reveal), value: viewModel.isPermissionGranted)
     }
 }
 
@@ -54,7 +55,7 @@ private struct SettingsRowIllustration: View {
             HStack(spacing: Spacing.medium) {
                 AppIconView(size: Self.iconSize)
                 Text("Nudge")
-                    .font(Typography.title)
+                    .font(Typography.labelEmphasized)
                 Spacer()
                 Toggle("Nudge", isOn: .constant(isOn))
                     .toggleStyle(.switch)
@@ -78,12 +79,12 @@ private struct InstructionRow: View {
     var body: some View {
         HStack(spacing: Spacing.medium) {
             Text("\(number)")
-                .font(Typography.captionEmphasized)
+                .font(Typography.supportingEmphasized)
                 .foregroundStyle(Palette.accent)
                 .frame(width: Self.badgeSize, height: Self.badgeSize)
                 .background(Circle().fill(Palette.accentWash))
             Text(text)
-                .font(Typography.body)
+                .font(Typography.label)
         }
         .accessibilityElement(children: .combine)
     }

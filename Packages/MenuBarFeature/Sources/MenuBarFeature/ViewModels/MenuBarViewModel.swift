@@ -18,12 +18,12 @@ public final class MenuBarViewModel {
 
         public var title: String {
             switch self {
-            case .start: "Start"
+            case .start: "Start session"
             case .pause: "Pause"
             case .resume: "Resume"
             case .grantAccess: "Allow Access…"
-            case .startAgain: "Start Again"
-            case .retry: "Try Again"
+            case .startAgain: "Start again"
+            case .retry: "Try again"
             }
         }
 
@@ -36,6 +36,20 @@ public final class MenuBarViewModel {
             case .retry: "arrow.clockwise"
             }
         }
+    }
+
+    /// Setup and a live session are different tasks, so the panel shows one of them.
+    public enum Content: Equatable, Sendable {
+        case setup
+        case live
+        case completed
+    }
+
+    /// Where Settings should open. The composition root maps these to its panes.
+    public enum SettingsDestination: Equatable, Sendable {
+        case lastViewed
+        case shortcuts
+        case about
     }
 
     public enum IntervalOption: Hashable, Sendable {
@@ -58,24 +72,35 @@ public final class MenuBarViewModel {
     private let permissions: any AccessibilityPermissionProviding
     private let shortcuts: any GlobalShortcutRegistering
     private let onQuit: @MainActor () -> Void
+    private let onOpenSettings: @MainActor (SettingsDestination) -> Void
 
     public private(set) var isPresented = false
-    private var prefersCustomInterval: Bool
+    /// The path editor under the illustration.
+    public private(set) var isEditingPath = false
+    /// The inline seconds field for a custom interval.
+    public private(set) var isEditingInterval = false
+    /// The editors a live session still allows: movement, timing and display.
+    public private(set) var isAdjustingSession = false
+    public private(set) var isAccessibilityTrusted: Bool
+    public private(set) var pointerTestMessage: String?
     private var prefersCustomDuration: Bool
+    private var invalidIntervalText: String?
 
     public init(
         engine: SessionEngine,
         preferences: PreferencesController,
         permissions: any AccessibilityPermissionProviding,
         shortcuts: any GlobalShortcutRegistering,
-        onQuit: @escaping @MainActor () -> Void
+        onQuit: @escaping @MainActor () -> Void,
+        onOpenSettings: @escaping @MainActor (SettingsDestination) -> Void = { _ in }
     ) {
         self.engine = engine
         self.preferences = preferences
         self.permissions = permissions
         self.shortcuts = shortcuts
         self.onQuit = onQuit
-        prefersCustomInterval = !preferences.configuration.movement.interval.isPreset
+        self.onOpenSettings = onOpenSettings
+        isAccessibilityTrusted = permissions.isTrusted
         if case .length(let length) = preferences.configuration.duration {
             prefersCustomDuration = !length.isPreset
         } else {
@@ -87,21 +112,45 @@ public final class MenuBarViewModel {
 
     public var phase: SessionPhase { engine.phase }
 
-    /// Mode and duration are fixed for the lifetime of a session.
-    public var isSessionLocked: Bool { engine.activeSession != nil }
+    public var content: Content {
+        if engine.activeSession != nil { return .live }
+        return phase == .completed ? .completed : .setup
+    }
+
     public var canStop: Bool { engine.activeSession != nil }
     public var isMoving: Bool { engine.isMoving }
     public var shortcutText: String? { shortcuts.activeShortcut?.displayString }
 
+    /// The header shows a status only while a session exists; setup explains itself.
+    public var headerStatus: (title: String, tone: StatusTone)? {
+        guard engine.activeSession != nil else { return nil }
+        return (phase.title, phase.tone)
+    }
+
+    /// Pointer access is missing for a session that would move the pointer. Awake doesn't need it.
+    public var needsAccess: Bool {
+        guard engine.activeSession == nil, configuration.mode.movesCursor else { return false }
+        return phase == .permissionRequired || !isAccessibilityTrusted
+    }
+
+    public var failureMessage: String? {
+        if case .failed(let failure) = phase { failure.message } else { nil }
+    }
+
     public var primaryAction: PrimaryAction {
         switch phase {
-        case .ready: .start
+        case .ready: needsAccess ? .grantAccess : .start
         case .running, .waitingForIdle: .pause
         case .paused: .resume
-        case .permissionRequired: .grantAccess
+        case .permissionRequired: engine.activeSession != nil || configuration.mode.movesCursor ? .grantAccess : .start
         case .completed: .startAgain
-        case .failed: .retry
+        case .failed: needsAccess ? .grantAccess : .retry
         }
+    }
+
+    /// The global shortcut starts a session too, so Start shows it.
+    public var primaryShortcutHint: String? {
+        primaryAction == .start || primaryAction == .startAgain ? shortcutText : nil
     }
 
     /// Whether the countdown needs to tick: only while the panel is visible and time is moving.
@@ -110,7 +159,7 @@ public final class MenuBarViewModel {
     /// A moment the countdown's second boundaries align to.
     public var countdownAnchor: Date? {
         guard let timing = engine.timing() else { return nil }
-        let reference = timing.untilNextMovement ?? timing.sessionRemaining
+        let reference = Self.displayedDeadline(timing)
         return reference.map { Date().addingTimeInterval($0.timeInterval) }
     }
 
@@ -119,9 +168,12 @@ public final class MenuBarViewModel {
             phase: phase,
             configuration: configuration,
             session: engine.activeSession,
-            timing: engine.timing(),
-            summary: engine.completedSummary
+            timing: engine.timing()
         ))
+    }
+
+    public var completionSummary: String {
+        engine.completedSummary.map(HeroPresenter.summaryText) ?? "Your session has ended."
     }
 
     // MARK: - Configuration
@@ -134,51 +186,145 @@ public final class MenuBarViewModel {
 
     public var distanceEnabled: Bool { movementControlsEnabled && style.usesDistance }
 
-    public var intervalOptions: [IntervalOption] {
-        MovementInterval.presets.map(IntervalOption.preset) + [.custom]
+    public var mode: ActivityMode {
+        get { engine.activeSession?.mode ?? configuration.mode }
+        set {
+            guard engine.activeSession == nil, newValue != configuration.mode else { return }
+            isEditingPath = false
+            isEditingInterval = false
+            pointerTestMessage = nil
+            updateConfiguration { $0.mode = newValue }
+        }
     }
+
+    public func useAwake() {
+        mode = .keepAwake
+    }
+
+    public var sessionModeTitle: String { mode.title }
+
+    // MARK: Path
+
+    public var style: MovementStyle {
+        get { configuration.movement.style }
+        set {
+            pointerTestMessage = nil
+            updateMovement { $0.style = newValue }
+        }
+    }
+
+    public var distance: Double {
+        get { Double(configuration.movement.distance.points) }
+        set {
+            pointerTestMessage = nil
+            updateMovement { $0.distance = .clamped(points: Int(newValue.rounded())) }
+        }
+    }
+
+    public var distancePoints: Int { configuration.movement.distance.points }
+
+    public var distanceRange: ClosedRange<Double> {
+        Double(MovementDistance.range.lowerBound)...Double(MovementDistance.range.upperBound)
+    }
+
+    public var distanceLabel: String { "\(configuration.movement.distance.points) pt" }
+
+    /// What the illustration says the pointer travels: Subtle always moves one point.
+    public var travelLabel: String { style.distanceLabel(configuration.movement.distance) }
+
+    public var movementSummary: String {
+        [style.title, travelLabel, "every \(configuration.movement.interval.shortLabel)"].joined(separator: " · ")
+    }
+
+    public func toggleEditingPath() {
+        isEditingPath.toggle()
+        if !isEditingPath { pointerTestMessage = nil }
+    }
+
+    public func toggleAdjustingSession() {
+        isAdjustingSession.toggle()
+        if !isAdjustingSession {
+            finishEditingInterval()
+            pointerTestMessage = nil
+        }
+    }
+
+    // MARK: Interval
 
     public var intervalSelection: IntervalOption {
         get {
             let interval = configuration.movement.interval
-            return prefersCustomInterval || !interval.isPreset ? .custom : .preset(interval)
+            return preferences.prefersCustomInterval || !interval.isPreset ? .custom : .preset(interval)
         }
         set {
+            invalidIntervalText = nil
             switch newValue {
             case .preset(let interval):
-                prefersCustomInterval = false
+                isEditingInterval = false
+                preferences.prefersCustomInterval = false
                 updateMovement { $0.interval = interval }
             case .custom:
-                prefersCustomInterval = true
+                isEditingInterval = true
+                preferences.prefersCustomInterval = true
             }
         }
     }
 
-    public var customIntervalLabel: String { configuration.movement.interval.shortLabel }
+    public var intervalValueLabel: String { configuration.movement.interval.valueLabel }
 
-    public func label(for option: IntervalOption) -> String {
-        switch option {
-        case .preset(let interval): interval.shortLabel
-        case .custom: "Custom"
+    public var showsCustomIntervalEditor: Bool { intervalSelection == .custom && isEditingInterval }
+    public var showsEditIntervalLink: Bool { intervalSelection == .custom && !isEditingInterval }
+
+    public func editCustomInterval() {
+        isEditingInterval = true
+    }
+
+    public func finishEditingInterval() {
+        invalidIntervalText = nil
+        isEditingInterval = false
+    }
+
+    public var customIntervalText: String {
+        get { invalidIntervalText ?? String(configuration.movement.interval.seconds) }
+        set {
+            guard let seconds = Int(newValue), let interval = try? MovementInterval(seconds: seconds) else {
+                invalidIntervalText = newValue
+                return
+            }
+            invalidIntervalText = nil
+            preferences.prefersCustomInterval = true
+            updateMovement { $0.interval = interval }
         }
     }
 
-    public func accessibilityName(for option: IntervalOption) -> String {
+    public var intervalError: String? {
+        guard intervalSelection == .custom, invalidIntervalText != nil else { return nil }
+        let range = MovementInterval.range
+        return "Enter a whole number from \(range.lowerBound) to \(range.upperBound) seconds."
+    }
+
+    public func label(for option: IntervalOption) -> String {
         switch option {
-        case .preset(let interval): DurationText.spoken(interval.duration)
-        case .custom: "Custom"
+        case .preset(let interval): interval.valueLabel
+        case .custom: "Custom…"
         }
     }
 
     public func incrementCustomInterval() {
+        invalidIntervalText = nil
+        preferences.prefersCustomInterval = true
         let seconds = configuration.movement.interval.seconds
         updateMovement { $0.interval = .clamped(seconds: seconds + Self.intervalStep(above: seconds)) }
     }
 
     public func decrementCustomInterval() {
+        invalidIntervalText = nil
+        preferences.prefersCustomInterval = true
         let seconds = configuration.movement.interval.seconds
         updateMovement { $0.interval = .clamped(seconds: seconds - Self.intervalStep(below: seconds)) }
     }
+
+    // MARK: Duration
 
     public var durationSelection: DurationOption {
         get {
@@ -205,6 +351,8 @@ public final class MenuBarViewModel {
             }
         }
     }
+
+    public var durationValueLabel: String { configuration.duration.label }
 
     public var customDurationLabel: String {
         guard case .length(let length) = configuration.duration else { return "" }
@@ -233,30 +381,51 @@ public final class MenuBarViewModel {
         }
     }
 
-    public var mode: ActivityMode {
-        get { engine.activeSession?.mode ?? configuration.mode }
-        set { updateConfiguration { $0.mode = newValue } }
-    }
-
-    public var style: MovementStyle {
-        get { configuration.movement.style }
-        set { updateMovement { $0.style = newValue } }
-    }
-
-    public var distance: Double {
-        get { Double(configuration.movement.distance.points) }
-        set { updateMovement { $0.distance = .clamped(points: Int(newValue.rounded())) } }
-    }
-
-    public var distanceRange: ClosedRange<Double> {
-        Double(MovementDistance.range.lowerBound)...Double(MovementDistance.range.upperBound)
-    }
-
-    public var distanceLabel: String { "\(configuration.movement.distance.points) pt" }
+    // MARK: Idle
 
     public var onlyWhenIdle: Bool {
         get { configuration.movement.onlyWhenIdle }
         set { updateMovement { $0.onlyWhenIdle = newValue } }
+    }
+
+    public var idleThreshold: IdleThreshold {
+        get { configuration.movement.idleThreshold }
+        set { updateMovement { $0.idleThreshold = newValue } }
+    }
+
+    public var idleThresholdOptions: [IdleThreshold] {
+        let configured = idleThreshold
+        return IdleThreshold.presets.contains(configured) ? IdleThreshold.presets : (IdleThreshold.presets + [configured]).sorted()
+    }
+
+    public var idleThresholdLabel: String { DurationText.spoken(idleThreshold.duration) }
+
+    // MARK: Sleep
+
+    public var showsSleepControls: Bool { mode.keepsAwake }
+
+    /// "Keep display on" in the panel. Turning it off always leaves the Mac itself awake.
+    public var keepsDisplayOn: Bool {
+        get { preferences.preferences.keepAwake.preventDisplaySleep }
+        set {
+            preferences.update {
+                $0.keepAwake = newValue
+                    ? $0.keepAwake.settingPreventDisplaySleep(true)
+                    : KeepAwakeOptions(preventSystemSleep: true, preventDisplaySleep: false)
+            }
+        }
+    }
+
+    public var awakeDetail: String {
+        keepsDisplayOn ? "Your Mac and its display stay awake." : "Your Mac stays awake. The display can sleep."
+    }
+
+    /// The sooner real deadline. A session can end before the next nudge is due.
+    static func displayedDeadline(_ timing: SessionTiming) -> Duration? {
+        if let untilNext = timing.untilNextMovement, let remaining = timing.sessionRemaining, remaining <= untilNext {
+            return remaining
+        }
+        return timing.untilNextMovement ?? timing.sessionRemaining
     }
 
     // MARK: - Intents
@@ -265,18 +434,39 @@ public final class MenuBarViewModel {
         if primaryAction == .grantAccess {
             requestAccessibility()
         } else {
+            isEditingPath = false
+            isEditingInterval = false
             engine.performPrimaryAction()
         }
     }
 
     public func stop() {
+        isAdjustingSession = false
         engine.stop()
     }
 
+    /// "Back to setup" after a completed session.
+    public func acknowledgeCompletion() {
+        engine.acknowledgeCompletion()
+    }
+
+    public func dismissFailure() {
+        engine.stop()
+    }
+
+    /// Moves the real pointer once. The illustration never does.
     public func previewMovement() async {
-        if await engine.previewMovement() == .permissionRequired {
+        pointerTestMessage = nil
+        let result = await engine.previewMovement()
+        if result == .permissionRequired {
+            isAccessibilityTrusted = false
             requestAccessibility()
         }
+        pointerTestMessage = result.failureMessage
+    }
+
+    public func openSettings(_ destination: SettingsDestination) {
+        onOpenSettings(destination)
     }
 
     public func quit() {
@@ -287,8 +477,10 @@ public final class MenuBarViewModel {
         guard presented != isPresented else { return }
         isPresented = presented
         if presented {
+            isAccessibilityTrusted = permissions.isTrusted
             engine.refreshPermissionStatus()
         } else {
+            pointerTestMessage = nil
             engine.acknowledgeCompletion()
         }
     }

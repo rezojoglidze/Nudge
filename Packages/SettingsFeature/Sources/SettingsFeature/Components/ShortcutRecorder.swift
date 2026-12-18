@@ -41,92 +41,80 @@ enum ShortcutCapture {
 @MainActor
 @Observable
 final class ShortcutRecorderModel {
-    private(set) var isRecording = false
     private(set) var hint: String?
     @ObservationIgnored private var monitor: Any?
+    @ObservationIgnored private weak var target: SettingsViewModel?
 
-    func start(onCapture: @escaping @MainActor (GlobalShortcut?) -> Void) {
-        stop()
-        isRecording = true
+    func start(for viewModel: SettingsViewModel) {
+        guard monitor == nil else { return }
+        viewModel.shortcutRecordingDidChange(isRecording: true)
+        guard viewModel.isRecordingShortcut else { return }
+        target = viewModel
         hint = nil
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            MainActor.assumeIsolated {
-                self?.handle(event, onCapture: onCapture)
-            }
-            return nil
+            guard let self else { return event }
+            let outcome = ShortcutCapture.interpret(
+                keyCode: event.keyCode,
+                modifiers: ShortcutCapture.modifiers(from: event.modifierFlags),
+                characters: event.charactersIgnoringModifiers
+            )
+            let captured = MainActor.assumeIsolated { self.handle(outcome) }
+            return captured ? nil : event
+        }
+        if monitor == nil {
+            stop()
+            hint = "Couldn’t start recording. Try again."
         }
     }
 
+    private func handle(_ outcome: ShortcutCapture.Outcome) -> Bool {
+        guard let target else { return false }
+        switch outcome {
+        case .needsModifier:
+            hint = "Include Command, Option or Control, or use a function key on its own."
+            return true
+        case .cancel: break
+        case .clear: target.setShortcut(nil)
+        case .record(let shortcut): target.setShortcut(shortcut)
+        }
+        stop()
+        return true
+    }
+
+    /// A disappearing view may never get another SwiftUI change notification.
     func stop() {
         if let monitor {
             NSEvent.removeMonitor(monitor)
         }
         monitor = nil
-        isRecording = false
-    }
-
-    private func handle(_ event: NSEvent, onCapture: @MainActor (GlobalShortcut?) -> Void) {
-        let outcome = ShortcutCapture.interpret(
-            keyCode: event.keyCode,
-            modifiers: ShortcutCapture.modifiers(from: event.modifierFlags),
-            characters: event.charactersIgnoringModifiers
-        )
-        switch outcome {
-        case .cancel:
-            stop()
-        case .clear:
-            stop()
-            onCapture(nil)
-        case .record(let shortcut):
-            stop()
-            onCapture(shortcut)
-        case .needsModifier:
-            hint = "Include ⌘, ⌥, or ⌃"
-        }
+        hint = nil
+        target?.shortcutRecordingDidChange(isRecording: false)
+        target = nil
     }
 }
 
-struct ShortcutRecorder: View {
-    let shortcut: GlobalShortcut?
-    let onChange: @MainActor (GlobalShortcut?) -> Void
-    let onRecordingChange: @MainActor (Bool) -> Void
-    @State private var model = ShortcutRecorderModel()
-
-    private static let fieldWidth: CGFloat = 140
+/// Record, change or clear the global shortcut. Clear appears only when there's one to clear.
+struct ShortcutRecorderControls: View {
+    let viewModel: SettingsViewModel
+    let model: ShortcutRecorderModel
 
     var body: some View {
-        HStack(spacing: Spacing.small) {
-            if let hint = model.hint, model.isRecording {
-                Text(hint)
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.caution)
-            }
-            Button {
-                model.isRecording ? model.stop() : model.start(onCapture: onChange)
-            } label: {
-                Text(model.isRecording ? "Type shortcut…" : shortcut?.displayString ?? "Record Shortcut")
-                    .font(model.isRecording || shortcut == nil ? Typography.body : Typography.keycap)
-                    .foregroundStyle(model.isRecording ? Palette.accent : .primary)
-                    .frame(width: Self.fieldWidth)
-            }
-            .accessibilityLabel(model.isRecording ? "Recording shortcut" : "Shortcut")
-            .accessibilityValue(shortcut?.displayString ?? "None")
-            .accessibilityHint("Press to record a new shortcut")
-            if shortcut != nil, !model.isRecording {
-                Button {
-                    onChange(nil)
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
+        HStack(spacing: Spacing.xSmall) {
+            if viewModel.isRecordingShortcut {
+                Button("Cancel", action: model.stop)
+                    .buttonStyle(MicroButtonStyle())
+            } else {
+                Button(viewModel.shortcut == nil ? "Record Shortcut…" : "Change…") {
+                    model.start(for: viewModel)
                 }
-                .buttonStyle(.plain)
-                .help("Remove shortcut")
-                .accessibilityLabel("Remove shortcut")
+                .buttonStyle(MicroButtonStyle())
+                .accessibilityLabel(viewModel.shortcut == nil ? "Record shortcut" : "Change shortcut")
+                if viewModel.shortcut != nil {
+                    Button("Clear") { viewModel.setShortcut(nil) }
+                        .buttonStyle(TextActionButtonStyle())
+                        .accessibilityLabel("Clear shortcut")
+                }
             }
         }
-        .onChange(of: model.isRecording) { _, isRecording in
-            onRecordingChange(isRecording)
-        }
-        .onDisappear { model.stop() }
     }
 }

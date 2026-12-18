@@ -15,17 +15,22 @@ struct MenuBarViewModelTests {
         var quitCount: Int { quitCounter.value }
         let quitCounter: Counter
 
+        let destinations: Destinations
+
         init(preferences: NudgePreferences = .default) {
             env = TestEnvironment(preferences: preferences)
             shortcuts = MockShortcutRegistrar()
             let counter = Counter()
+            let destinations = Destinations()
             quitCounter = counter
+            self.destinations = destinations
             viewModel = MenuBarViewModel(
                 engine: env.engine,
                 preferences: env.preferences,
                 permissions: env.permissions,
                 shortcuts: shortcuts,
-                onQuit: { counter.value += 1 }
+                onQuit: { counter.value += 1 },
+                onOpenSettings: { destinations.opened.append($0) }
             )
         }
     }
@@ -33,6 +38,19 @@ struct MenuBarViewModelTests {
     @MainActor
     final class Counter {
         var value = 0
+    }
+
+    @MainActor
+    final class Destinations {
+        var opened: [MenuBarViewModel.SettingsDestination] = []
+    }
+
+    private static func moveCircle() -> NudgePreferences {
+        var preferences = NudgePreferences.default
+        preferences.configuration.mode = .moveCursor
+        preferences.configuration.movement.style = .circular
+        preferences.configuration.movement.distance = .clamped(points: 64)
+        return preferences
     }
 
     @Test func primaryActionFollowsThePhase() {
@@ -45,6 +63,36 @@ struct MenuBarViewModelTests {
         #expect(viewModel.primaryAction == .resume)
         viewModel.stop()
         #expect(viewModel.primaryAction == .start)
+    }
+
+    @Test func displayedDeadlinePrefersASessionThatEndsFirst() {
+        let endingFirst = SessionTiming(
+            activeTime: .zero, untilNextMovement: .seconds(50), movementInterval: .seconds(60),
+            sessionRemaining: .seconds(10), sessionLength: .seconds(60), sessionEndDate: nil
+        )
+        let endingTogether = SessionTiming(
+            activeTime: .zero, untilNextMovement: .seconds(10), movementInterval: .seconds(60),
+            sessionRemaining: .seconds(10), sessionLength: .seconds(60), sessionEndDate: nil
+        )
+        #expect(MenuBarViewModel.displayedDeadline(endingFirst) == .seconds(10))
+        #expect(MenuBarViewModel.displayedDeadline(endingTogether) == .seconds(10))
+    }
+
+    @Test func awakeRemainsAvailableWhenPointerAccessIsMissing() {
+        let fixture = Fixture()
+        fixture.env.permissions.isTrusted = false
+        fixture.viewModel.performPrimaryAction()
+        #expect(fixture.viewModel.primaryAction == .grantAccess)
+
+        fixture.viewModel.mode = .keepAwake
+
+        #expect(fixture.viewModel.phase == .ready)
+        #expect(fixture.viewModel.primaryAction == .start)
+        #expect(fixture.env.preferences.configuration.movement.interval == .default)
+        fixture.viewModel.performPrimaryAction()
+        #expect(fixture.viewModel.phase == .running)
+        #expect(!fixture.viewModel.movementControlsEnabled)
+        #expect(fixture.viewModel.showsSleepControls)
     }
 
     @Test func missingPermissionOffersToGrantAccess() {
@@ -73,6 +121,7 @@ struct MenuBarViewModelTests {
 
         fixture.viewModel.incrementCustomInterval()
         #expect(fixture.env.preferences.configuration.movement.interval.seconds == 75)
+        #expect(fixture.viewModel.intervalValueLabel == "1 min 15 sec")
 
         for _ in 0..<200 { fixture.viewModel.decrementCustomInterval() }
         #expect(fixture.env.preferences.configuration.movement.interval.seconds == MovementInterval.range.lowerBound)
@@ -83,7 +132,7 @@ struct MenuBarViewModelTests {
         preferences.configuration.movement.interval = try MovementInterval(seconds: 45)
         let fixture = Fixture(preferences: preferences)
         #expect(fixture.viewModel.intervalSelection == .custom)
-        #expect(fixture.viewModel.customIntervalLabel == "45s")
+        #expect(fixture.viewModel.intervalValueLabel == "45 sec")
     }
 
     @Test func durationOptionsMapToSessionDurations() {
@@ -110,9 +159,9 @@ struct MenuBarViewModelTests {
 
     @Test func modeAndDurationLockDuringASession() {
         let fixture = Fixture()
-        #expect(!fixture.viewModel.isSessionLocked)
+        #expect(fixture.viewModel.content == .setup)
         fixture.viewModel.performPrimaryAction()
-        #expect(fixture.viewModel.isSessionLocked)
+        #expect(fixture.viewModel.content == .live)
         #expect(fixture.viewModel.canStop)
     }
 
@@ -194,5 +243,192 @@ struct MenuBarViewModelTests {
         let fixture = Fixture()
         fixture.viewModel.quit()
         #expect(fixture.quitCount == 1)
+    }
+
+    @Test func contentFollowsTheSessionFromSetupToCompletion() async {
+        var preferences = NudgePreferences.default
+        preferences.configuration.duration = .length(.clamped(minutes: 1))
+        let fixture = Fixture(preferences: preferences)
+        #expect(fixture.viewModel.content == .setup)
+        #expect(fixture.viewModel.headerStatus == nil)
+
+        fixture.viewModel.performPrimaryAction()
+        #expect(fixture.viewModel.content == .live)
+        #expect(fixture.viewModel.headerStatus?.title == "Running")
+
+        await fixture.env.settle()
+        fixture.env.clock.advance(by: .seconds(60))
+        await fixture.env.settle()
+        #expect(fixture.viewModel.content == .completed)
+        #expect(fixture.viewModel.primaryAction == .startAgain)
+        #expect(fixture.viewModel.completionSummary.contains("Active for"))
+
+        fixture.viewModel.acknowledgeCompletion()
+        #expect(fixture.viewModel.content == .setup)
+    }
+
+    @Test func missingAccessIsExplainedBeforeStartingAndAwakeIsOffered() {
+        let fixture = Fixture(preferences: Self.moveCircle())
+        fixture.env.permissions.isTrusted = false
+        fixture.viewModel.setPresented(true)
+
+        #expect(fixture.viewModel.needsAccess)
+        #expect(fixture.viewModel.primaryAction == .grantAccess)
+        #expect(fixture.viewModel.phase == .ready)
+
+        fixture.viewModel.useAwake()
+
+        #expect(fixture.viewModel.mode == .keepAwake)
+        #expect(!fixture.viewModel.needsAccess)
+        #expect(fixture.viewModel.primaryAction == .start)
+        #expect(fixture.env.permissions.requestCount == 0)
+    }
+
+    @Test func revokedAccessDuringASessionStaysLive() async {
+        let fixture = Fixture()
+        fixture.viewModel.performPrimaryAction()
+        fixture.env.permissions.isTrusted = false
+        fixture.env.clock.advance(by: .seconds(60))
+        await fixture.env.settle()
+
+        #expect(fixture.viewModel.phase == .permissionRequired)
+        #expect(fixture.viewModel.content == .live)
+        #expect(fixture.viewModel.primaryAction == .grantAccess)
+        #expect(fixture.viewModel.canStop)
+        #expect(!fixture.viewModel.needsAccess)
+    }
+
+    @Test func choosingCustomOpensTheIntervalEditorAndPresetsHideIt() {
+        let fixture = Fixture()
+        let viewModel = fixture.viewModel
+        #expect(!viewModel.showsCustomIntervalEditor)
+        #expect(!viewModel.showsEditIntervalLink)
+
+        viewModel.intervalSelection = .custom
+        #expect(viewModel.showsCustomIntervalEditor)
+
+        viewModel.customIntervalText = "2"
+        #expect(viewModel.intervalError != nil)
+        viewModel.finishEditingInterval()
+        #expect(viewModel.intervalError == nil)
+        #expect(viewModel.showsEditIntervalLink)
+        #expect(!viewModel.showsCustomIntervalEditor)
+
+        viewModel.editCustomInterval()
+        #expect(viewModel.showsCustomIntervalEditor)
+
+        viewModel.intervalSelection = .preset(MovementInterval.presets[0])
+        #expect(!viewModel.showsCustomIntervalEditor)
+        #expect(!viewModel.showsEditIntervalLink)
+        #expect(viewModel.intervalValueLabel == "15 sec")
+    }
+
+    @Test func changingModeClosesEditorsButKeepsHiddenValues() throws {
+        let fixture = Fixture(preferences: Self.moveCircle())
+        let viewModel = fixture.viewModel
+        viewModel.toggleEditingPath()
+        viewModel.intervalSelection = .custom
+        viewModel.idleThreshold = try IdleThreshold(seconds: 120)
+        viewModel.onlyWhenIdle = false
+        #expect(viewModel.isEditingPath)
+
+        viewModel.mode = .keepAwake
+        #expect(!viewModel.isEditingPath)
+        #expect(!viewModel.showsCustomIntervalEditor)
+        #expect(!viewModel.movementControlsEnabled)
+
+        viewModel.mode = .both
+        viewModel.onlyWhenIdle = true
+        #expect(viewModel.style == .circular)
+        #expect(viewModel.idleThreshold.seconds == 120)
+    }
+
+    @Test func turningTheDisplayOffAlwaysLeavesTheMacAwake() {
+        var preferences = NudgePreferences.default
+        preferences.keepAwake = KeepAwakeOptions(preventSystemSleep: false, preventDisplaySleep: true)
+        let fixture = Fixture(preferences: preferences)
+        #expect(fixture.viewModel.keepsDisplayOn)
+
+        fixture.viewModel.keepsDisplayOn = false
+
+        let options = fixture.env.preferences.preferences.keepAwake
+        #expect(options.preventSystemSleep)
+        #expect(!options.preventDisplaySleep)
+        #expect(fixture.viewModel.awakeDetail.contains("display can sleep"))
+
+        fixture.viewModel.keepsDisplayOn = true
+        #expect(fixture.env.preferences.preferences.keepAwake.preventDisplaySleep)
+    }
+
+    @Test func subtleReportsOnePointAndKeepsTheSavedDistance() {
+        let fixture = Fixture(preferences: Self.moveCircle())
+        let viewModel = fixture.viewModel
+        #expect(viewModel.travelLabel == "64 pt")
+        viewModel.style = .subtle
+        #expect(viewModel.travelLabel == "1 pt")
+        #expect(viewModel.distanceLabel == "64 pt")
+        #expect(viewModel.movementSummary == "Subtle · 1 pt · every 1m")
+    }
+
+    @Test func failuresAreExplainedAndCanBeRetriedOrDismissed() {
+        let fixture = Fixture()
+        fixture.env.sleepPreventer.failure = SleepPreventionError(code: -1)
+        fixture.viewModel.performPrimaryAction()
+
+        #expect(fixture.viewModel.content == .setup)
+        #expect(fixture.viewModel.failureMessage == SessionFailure.sleepPreventionUnavailable.message)
+        #expect(fixture.viewModel.primaryAction == .retry)
+
+        fixture.viewModel.dismissFailure()
+        #expect(fixture.viewModel.failureMessage == nil)
+        #expect(fixture.viewModel.phase == .ready)
+    }
+
+    @Test func pointerTestFailuresAreReportedUntilTheEditorCloses() async {
+        let fixture = Fixture(preferences: Self.moveCircle())
+        fixture.viewModel.toggleEditingPath()
+        fixture.env.cursor.result = .interrupted
+
+        await fixture.viewModel.previewMovement()
+        #expect(fixture.viewModel.pointerTestMessage != nil)
+
+        fixture.viewModel.toggleEditingPath()
+        #expect(fixture.viewModel.pointerTestMessage == nil)
+
+        fixture.env.cursor.result = .completed
+        await fixture.viewModel.previewMovement()
+        #expect(fixture.viewModel.pointerTestMessage == nil)
+        #expect(fixture.env.cursor.moveCount == 2)
+    }
+
+    @Test func startShowsTheGlobalShortcutButLiveActionsDoNot() throws {
+        let fixture = Fixture()
+        try fixture.shortcuts.register(.default)
+        #expect(fixture.viewModel.primaryShortcutHint == "⌃⌥⌘N")
+        fixture.viewModel.performPrimaryAction()
+        #expect(fixture.viewModel.primaryShortcutHint == nil)
+    }
+
+    @Test func adjustingALiveSessionAndStoppingClosesTheEditors() {
+        let fixture = Fixture()
+        fixture.viewModel.performPrimaryAction()
+        fixture.viewModel.toggleAdjustingSession()
+        fixture.viewModel.intervalSelection = .custom
+        #expect(fixture.viewModel.isAdjustingSession)
+
+        fixture.viewModel.toggleAdjustingSession()
+        #expect(!fixture.viewModel.showsCustomIntervalEditor)
+
+        fixture.viewModel.toggleAdjustingSession()
+        fixture.viewModel.stop()
+        #expect(!fixture.viewModel.isAdjustingSession)
+        #expect(fixture.viewModel.content == .setup)
+    }
+
+    @Test func settingsDestinationsAreForwarded() {
+        let fixture = Fixture()
+        fixture.viewModel.openSettings(.about)
+        fixture.viewModel.openSettings(.shortcuts)
+        #expect(fixture.destinations.opened == [.about, .shortcuts])
     }
 }

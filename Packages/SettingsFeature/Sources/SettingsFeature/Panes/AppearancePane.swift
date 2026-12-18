@@ -6,65 +6,183 @@ struct AppearancePane: View {
     @Bindable var viewModel: SettingsViewModel
 
     var body: some View {
-        SettingsForm {
-            Section {
-                Picker("Appearance", selection: $viewModel.theme) {
-                    ForEach(AppearanceMode.allCases, id: \.self) { mode in
-                        Text(mode.title).tag(mode)
-                    }
-                }
-                .pickerStyle(.segmented)
-            }
-            Section("Menu Bar") {
-                LabeledContent("Icon") {
-                    HStack(spacing: Spacing.small) {
-                        ForEach(MenuBarIconStyle.allCases, id: \.self) { style in
-                            IconStyleTile(style: style, isSelected: viewModel.menuBarIcon == style) {
-                                viewModel.menuBarIcon = style
-                            }
+        VStack(alignment: .leading, spacing: SettingsLayout.sectionSpacing) {
+            VStack(alignment: .leading, spacing: Spacing.large) {
+                SettingsSection("Theme") {
+                    ChoiceRow(title: "Theme", options: AppearanceMode.allCases, selection: $viewModel.theme, label: \.title) { theme, _ in
+                        VStack(spacing: Spacing.small - 1) {
+                            ThemeMiniature(theme: theme)
+                            Text(theme.title)
                         }
+                        .padding(Spacing.xSmall)
+                        .padding(.bottom, Spacing.xxSmall)
                     }
                 }
-                Picker("Countdown", selection: $viewModel.menuBarCountdown) {
-                    ForEach(MenuBarCountdown.allCases, id: \.self) { countdown in
-                        Text(countdown.title).tag(countdown)
+                MenuBarPreview(image: MenuBarIconRenderer.image(
+                    symbolName: viewModel.menuBarIcon.previewSymbolName,
+                    text: viewModel.menuBarPreviewText
+                ))
+            }
+            SettingsSection("Menu bar icon") {
+                ChoiceRow(title: "Menu bar icon", options: MenuBarIconStyle.allCases, selection: $viewModel.menuBarIcon, label: \.title) { style, _ in
+                    HStack(spacing: Spacing.small) {
+                        Image(nsImage: MenuBarIconRenderer.image(symbolName: style.symbolName(for: .ready, mode: nil), text: nil))
+                            .renderingMode(.template)
+                        Text(style.title)
                     }
+                    .frame(maxWidth: .infinity, minHeight: Metrics.choiceHeight)
+                }
+            }
+            SettingsSection("Countdown") {
+                SegmentedPicker("Countdown", options: MenuBarCountdown.allCases, selection: $viewModel.menuBarCountdown, text: \.title)
+                Footnote("Shown beside the menu bar icon while a session runs.")
+            }
+        }
+    }
+}
+
+/// Tiles that each show an option. The chosen one is outlined, tinted and checked, so it never relies
+/// on color alone. VoiceOver sees a native picker.
+private struct ChoiceRow<Option: Hashable, Tile: View>: View {
+    let title: String
+    let options: [Option]
+    @Binding var selection: Option
+    let label: (Option) -> String
+    @ViewBuilder let tile: (Option, Bool) -> Tile
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: Spacing.small + 2) {
+            ForEach(options, id: \.self) { option in
+                ChoiceTile(isSelected: option == selection) {
+                    withAnimation(Motion.respecting(reduceMotion: reduceMotion, Motion.selection)) {
+                        selection = option
+                    }
+                } content: {
+                    tile(option, option == selection)
+                }
+            }
+        }
+        .accessibilityRepresentation {
+            Picker(title, selection: $selection) {
+                ForEach(options, id: \.self) { option in
+                    Text(label(option)).tag(option)
                 }
             }
         }
     }
 }
 
-private struct IconStyleTile: View {
-    let style: MenuBarIconStyle
+private struct ChoiceTile<Content: View>: View {
     let isSelected: Bool
     let action: () -> Void
-
-    private static let size = CGSize(width: 64, height: 52)
+    @ViewBuilder let content: () -> Content
+    @State private var isHovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
         Button(action: action) {
-            VStack(spacing: Spacing.xSmall) {
-                Image(systemName: style.previewSymbolName)
-                    .font(Typography.tileSymbol)
-                    .frame(height: Metrics.tileSymbolHeight)
-                Text(style.title)
-                    .font(Typography.caption)
-            }
-            .foregroundStyle(isSelected ? Palette.accent : .secondary)
-            .frame(width: Self.size.width, height: Self.size.height)
-            .background(
-                RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                    .fill(isSelected ? Palette.accentWash : Palette.surface)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                    .strokeBorder(isSelected ? Palette.accent : Palette.surfaceStroke, lineWidth: isSelected ? 1.5 : Metrics.hairline)
-            )
-            .contentShape(Rectangle())
+            content()
+                .font(Typography.label)
+                .foregroundStyle(isSelected ? Palette.accent : Palette.titleText)
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .topTrailing) {
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(Typography.supportingEmphasized)
+                            .foregroundStyle(Palette.accent)
+                            .padding(Spacing.small - 2)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
+                .background(shape.fill(isSelected ? Palette.accentWash : isHovered ? Palette.press : Palette.card))
+                .overlay(shape.strokeBorder(isSelected ? Palette.accent : Palette.line, lineWidth: isSelected ? 1.5 : Metrics.hairline))
+                .contentShape(shape)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(style.title) icon")
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        .buttonStyle(PressScaleButtonStyle())
+        .onHover { isHovered = $0 }
+        .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.press), value: isHovered)
+    }
+}
+
+/// A text-free window over an Orbit wallpaper. System is split down the middle.
+private struct ThemeMiniature: View {
+    let theme: AppearanceMode
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.small - 2, style: .continuous)
+        ZStack {
+            OrbitBackdrop()
+            switch theme {
+            case .light: window.environment(\.colorScheme, .light)
+            case .dark: window.environment(\.colorScheme, .dark)
+            case .system:
+                window.environment(\.colorScheme, .dark)
+                    .overlay {
+                        window.environment(\.colorScheme, .light)
+                            .mask(alignment: .leading) {
+                                GeometryReader { geometry in
+                                    Rectangle().frame(width: geometry.size.width / 2)
+                                }
+                            }
+                    }
+            }
+        }
+        .frame(height: Metrics.themePreviewHeight)
+        .clipShape(shape)
+        .accessibilityHidden(true)
+    }
+
+    private var window: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.xSmall, style: .continuous)
+        return VStack(alignment: .leading, spacing: Spacing.small - 2) {
+            Rectangle()
+                .fill(Palette.line)
+                .frame(height: Spacing.medium - 1)
+            VStack(alignment: .leading, spacing: Spacing.small - 2) {
+                Capsule().fill(Palette.ringTrack).frame(height: Spacing.small - 1)
+                Capsule().fill(Palette.action).frame(height: Spacing.small - 1)
+            }
+            .padding(.horizontal, Spacing.medium)
+            Spacer(minLength: 0)
+        }
+        .background(Palette.canvas)
+        .clipShape(shape)
+        .shadow(color: Palette.shadow, radius: 5, y: 3)
+        .padding(.horizontal, Spacing.xLarge + 2)
+        .padding(.vertical, Spacing.small + 2)
+    }
+}
+
+/// The selected icon and countdown as they'd sit in the menu bar.
+private struct MenuBarPreview: View {
+    let image: NSImage
+
+    var body: some View {
+        HStack(spacing: Spacing.medium + 1) {
+            Text("Menu bar preview")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+            Spacer(minLength: Spacing.small)
+            Image(nsImage: image)
+                .renderingMode(.template)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityLabel("Nudge icon preview")
+            Image(systemName: "wifi")
+                .accessibilityHidden(true)
+            Image(systemName: "battery.75percent")
+                .accessibilityHidden(true)
+            Text("9:41")
+                .font(Typography.labelEmphasized)
+                .monospacedDigit()
+                .accessibilityHidden(true)
+        }
+        .font(Typography.label)
+        .foregroundStyle(Palette.primaryText)
+        .padding(.horizontal, Spacing.medium)
+        .frame(height: Metrics.menuBarPreviewHeight)
+        .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(Palette.rail))
+        .accessibilityElement(children: .combine)
     }
 }

@@ -5,55 +5,65 @@ struct AboutPane: View {
     let appInfo: AppInfo
 
     private static let privacyPoints: [(symbol: String, title: String, detail: String)] = [
-        ("network.slash", "Works entirely offline", "No accounts, servers, or network requests."),
-        ("eye.slash", "No analytics or tracking", "Nothing about how you use Nudge is collected."),
-        ("keyboard", "Never reads what you type", "It only checks how long ago you last used the Mac."),
-        ("internaldrive", "Settings stay on this Mac", "Stored locally in your user preferences."),
+        ("wifi.slash", "Works offline", "No accounts or network requests."),
+        ("eye.slash", "No tracking", "Nudge doesn’t collect analytics."),
+        ("keyboard", "Private idle detection", "Only the time since your last input is checked."),
+        ("internaldrive", "Local preferences", "Settings stay on this Mac."),
+    ]
+
+    private let columns = [
+        GridItem(.flexible(), spacing: Spacing.medium, alignment: .topLeading),
+        GridItem(.flexible(), spacing: Spacing.medium, alignment: .topLeading),
     ]
 
     var body: some View {
-        VStack(spacing: Spacing.large) {
+        VStack(alignment: .leading, spacing: SettingsLayout.sectionSpacing + Spacing.xSmall) {
             VStack(spacing: Spacing.small) {
-                AppIconView(size: Metrics.onboardingIconSize)
+                AppIconView(size: Metrics.aboutIconSize)
+                    .shadow(color: Palette.shadow, radius: Metrics.iconShadowRadius / 2, y: Metrics.iconShadowOffset / 2)
                 Text(appInfo.name)
-                    .font(Typography.displayTitle)
-                Text("Version \(appInfo.version) (\(appInfo.build))")
-                    .font(Typography.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.pageTitle)
+                    .tracking(Typography.pageTitleTracking)
+                    .accessibilityAddTraits(.isHeader)
+                Text(appInfo.versionLine)
+                    .font(Typography.supporting)
+                    .foregroundStyle(Palette.secondaryText)
                     .textSelection(.enabled)
-                Text("Keeps your Mac awake and your status active, only while you’re away.")
-                    .font(Typography.body)
-                    .foregroundStyle(.secondary)
+                Text("Gently moves your pointer or keeps your Mac awake from the menu bar.")
+                    .font(Typography.label)
+                    .foregroundStyle(Palette.titleText)
                     .multilineTextAlignment(.center)
+                    .frame(maxWidth: Metrics.settingsReadingWidth)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Spacing.xSmall)
             }
-            Panel {
-                ForEach(Array(Self.privacyPoints.enumerated()), id: \.offset) { index, point in
-                    if index > 0 {
-                        PanelDivider()
-                    }
-                    HStack(alignment: .top, spacing: Spacing.medium) {
-                        Image(systemName: point.symbol)
-                            .font(Typography.inlineSymbol)
-                            .foregroundStyle(Palette.accent)
-                            .frame(width: Metrics.rowIconWidth)
-                        VStack(alignment: .leading, spacing: Spacing.xxSmall) {
-                            Text(point.title)
-                                .font(Typography.title)
-                            Text(point.detail)
-                                .font(Typography.caption)
-                                .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity)
+            SettingsSection("Privacy") {
+                LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.large - 1) {
+                    ForEach(Self.privacyPoints, id: \.title) { point in
+                        HStack(alignment: .top, spacing: Spacing.small + 2) {
+                            Image(systemName: point.symbol)
+                                .font(Typography.rowSymbol)
+                                .foregroundStyle(Palette.accent)
+                                .frame(width: Metrics.rowIconWidth)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: Spacing.xxSmall) {
+                                Text(point.title)
+                                    .font(Typography.labelEmphasized)
+                                Text(point.detail)
+                                    .font(Typography.supporting)
+                                    .foregroundStyle(Palette.secondaryText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
-                        Spacer(minLength: 0)
+                        .accessibilityElement(children: .combine)
                     }
-                    .padding(.horizontal, Spacing.medium)
-                    .padding(.vertical, Spacing.small + 2)
-                    .accessibilityElement(children: .combine)
                 }
+                .padding(.top, Spacing.xSmall)
             }
-            Text(appInfo.copyright)
-                .font(Typography.caption)
-                .foregroundStyle(.tertiary)
+            if !appInfo.copyright.isEmpty {
+                Footnote(appInfo.copyright)
+            }
         }
-        .padding(Spacing.xxLarge)
     }
 }

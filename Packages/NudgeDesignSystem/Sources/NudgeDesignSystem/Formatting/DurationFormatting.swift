@@ -37,15 +37,13 @@ extension MovementInterval {
         return "\(minutes)m"
     }
 
-    /// "Every minute", "Every 15 seconds", "Every 5 minutes", "Every 1m 30s".
-    public var everyLabel: String {
-        switch seconds {
-        case 60: "Every minute"
-        case 3_600: "Every hour"
-        case ..<60: "Every \(seconds) seconds"
-        case _ where seconds % 60 == 0: "Every \(seconds / 60) minutes"
-        default: "Every \(shortLabel)"
-        }
+    /// A chosen value: "5 sec", "1 min", "1 min 30 sec", "1 hr".
+    public var valueLabel: String {
+        let minutes = seconds / 60
+        let remainder = seconds % 60
+        if seconds < 60 { return "\(seconds) sec" }
+        if minutes == 60 { return "1 hr" }
+        return remainder == 0 ? "\(minutes) min" : "\(minutes) min \(remainder) sec"
     }
 }
 

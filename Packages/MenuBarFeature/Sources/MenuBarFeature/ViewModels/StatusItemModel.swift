@@ -39,7 +39,7 @@ public final class StatusItemModel {
         guard engine.phase == .running, let timing = engine.timing() else { return nil }
         switch preferences.preferences.appearance.menuBarCountdown {
         case .hidden: return nil
-        case .nextMovement: return timing.untilNextMovement ?? timing.sessionRemaining
+        case .nextMovement: return MenuBarViewModel.displayedDeadline(timing)
         case .sessionRemaining: return timing.sessionRemaining ?? timing.untilNextMovement
         }
     }

@@ -1,45 +1,73 @@
+import AppKit
 import NudgeCore
 import NudgeDesignSystem
 import SwiftUI
 
-/// The menu bar panel.
+/// The menu bar panel. Setup and a live session are different tasks, so only one is shown. The actions
+/// stay pinned under the content, which scrolls only when the screen is too short for it.
 public struct MenuBarView: View {
     @Bindable private var viewModel: MenuBarViewModel
+    private let screenHeight: CGFloat?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(viewModel: MenuBarViewModel) {
+    /// Header, actions and insets around the scrolling content.
+    private static let chromeAllowance: CGFloat = 150
+
+    /// `screenHeight` overrides the visible height of the main screen, for rendering compact layouts.
+    public init(viewModel: MenuBarViewModel, screenHeight: CGFloat? = nil) {
         self.viewModel = viewModel
+        self.screenHeight = screenHeight
     }
 
     public var body: some View {
-        VStack(spacing: Spacing.large) {
-            MenuBarHeader(phase: viewModel.phase)
-            TimelineView(CountdownSchedule(isActive: viewModel.isCountdownLive, anchor: viewModel.countdownAnchor)) { _ in
-                HeroSection(presentation: viewModel.hero())
+        VStack(spacing: 0) {
+            MenuBarHeader(viewModel: viewModel)
+                .padding(.bottom, Spacing.medium)
+            HeightLimitedScroll(limit: scrollLimit) {
+                content
+                    .frame(maxWidth: .infinity)
+                    .transition(.page(reduceMotion: reduceMotion))
+                    .id(viewModel.content)
             }
-            IntervalSection(viewModel: viewModel)
-            ConfigurationPanel(viewModel: viewModel)
-            ActionBar(viewModel: viewModel)
-            MenuBarFooter(viewModel: viewModel)
+            PanelActions(viewModel: viewModel)
+                .padding(.top, Spacing.medium)
         }
-        .padding(.horizontal, Spacing.large)
-        .padding(.top, Spacing.large)
-        .padding(.bottom, Spacing.medium)
+        .padding(Metrics.panelInset)
         .frame(width: Metrics.popoverWidth)
+        .background(Palette.canvasGradient)
+        .foregroundStyle(Palette.primaryText)
         .tint(Palette.accent)
+        .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.page), value: viewModel.content)
         .background(WindowVisibilityReader { viewModel.setPresented($0) })
+        .background(QuitShortcut(action: viewModel.quit))
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch viewModel.content {
+        case .setup: SetupSection(viewModel: viewModel)
+        case .live: LiveSession(viewModel: viewModel)
+        case .completed: CompletionView(viewModel: viewModel)
+        }
+    }
+
+    private var scrollLimit: CGFloat {
+        let screen = screenHeight ?? NSScreen.main?.visibleFrame.height ?? .greatestFiniteMagnitude
+        return max(Metrics.orbitHeight * 2, screen - Metrics.panelScreenMargin - Self.chromeAllowance)
     }
 }
 
-struct MenuBarHeader: View {
-    let phase: SessionPhase
+/// ⌘Q works while the panel is key, even though Quit lives in the More menu.
+private struct QuitShortcut: View {
+    let action: () -> Void
 
     var body: some View {
-        HStack(spacing: Spacing.small) {
-            AppIconView(size: Metrics.headerIconSize)
-            Text("Nudge")
-                .font(Typography.title)
-            Spacer(minLength: Spacing.small)
-            StatusBadge(title: phase.title, tone: phase.tone)
-        }
+        Button("Quit Nudge", action: action)
+            .keyboardShortcut("q", modifiers: .command)
+            .opacity(0)
+            .frame(width: 0, height: 0)
+            .allowsHitTesting(false)
+            .focusable(false)
+            .accessibilityHidden(true)
     }
 }

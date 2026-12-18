@@ -15,7 +15,7 @@ struct ReadyStep: View {
                     .font(Typography.displayTitle)
                 Text("Nudge lives in your menu bar. Click its icon to choose an interval and start a session.")
                     .font(Typography.displaySubtitle)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -26,8 +26,8 @@ struct ReadyStep: View {
                     KeycapLabel(shortcutText)
                     Text("to start or pause from anywhere.")
                 }
-                .font(Typography.body)
-                .foregroundStyle(.secondary)
+                .font(Typography.label)
+                .foregroundStyle(Palette.secondaryText)
                 .accessibilityElement(children: .combine)
             }
         }
@@ -51,11 +51,11 @@ private struct MenuBarIllustration: View {
                 .monospacedDigit()
         }
         .font(Typography.inlineSymbol)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .padding(.horizontal, Spacing.large)
         .frame(height: Self.height)
-        .background(Capsule().fill(Palette.surface))
-        .overlay(Capsule().strokeBorder(Palette.surfaceStroke, lineWidth: Metrics.hairline))
+        .background(Capsule().fill(Palette.press))
+        .overlay(Capsule().strokeBorder(Palette.line, lineWidth: Metrics.hairline))
         .accessibilityHidden(true)
     }
 }

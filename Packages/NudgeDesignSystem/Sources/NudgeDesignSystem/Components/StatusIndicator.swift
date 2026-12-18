@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// A compact capsule with a colored dot, used for the current state.
-public struct StatusBadge: View {
+/// A colored dot and a short state name, used beside the panel's header actions.
+public struct StatusIndicator: View {
     private let title: String
     private let tone: StatusTone
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(title: String, tone: StatusTone) {
         self.title = title
@@ -11,20 +12,18 @@ public struct StatusBadge: View {
     }
 
     public var body: some View {
-        HStack(spacing: Spacing.xSmall + 1) {
+        HStack(spacing: Spacing.small - 2) {
             Circle()
                 .fill(tone.color)
                 .frame(width: Metrics.statusDotSize, height: Metrics.statusDotSize)
             Text(title)
-                .font(Typography.captionEmphasized)
+                .font(Typography.status)
                 .lineLimit(1)
+                .contentTransition(.opacity)
         }
         .fixedSize()
         .foregroundStyle(tone.color)
-        .padding(.horizontal, Spacing.small)
-        .padding(.vertical, Spacing.xSmall - 1)
-        .background(Capsule().fill(tone.color.opacity(0.14)))
-        .animation(Motion.smooth, value: title)
+        .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.value), value: title)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Status: \(title)"))
     }

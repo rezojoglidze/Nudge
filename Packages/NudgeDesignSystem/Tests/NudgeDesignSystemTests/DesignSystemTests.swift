@@ -27,12 +27,6 @@ struct ValueLabelTests {
         #expect(MovementInterval.clamped(seconds: seconds).shortLabel == expected)
     }
 
-    @Test("Every-labels stay short enough for one line", arguments: [
-        (15, "Every 15 seconds"), (60, "Every minute"), (300, "Every 5 minutes"), (75, "Every 1m 15s"), (3_600, "Every hour"),
-    ])
-    func everyLabels(seconds: Int, expected: String) {
-        #expect(MovementInterval.clamped(seconds: seconds).everyLabel == expected)
-    }
 
     @Test func indefiniteSessionsReadUntilStopped() {
         #expect(SessionDuration.indefinite.label == "Until stopped")
@@ -73,5 +67,77 @@ struct SymbolTests {
         #expect(SessionPhase.paused(.screenLocked).tone == .caution)
         #expect(SessionPhase.failed(.cursorUnavailable).tone == .critical)
         #expect(SessionPhase.ready.tone == .neutral)
+    }
+}
+
+@Suite("Orbit presentation")
+struct OrbitPresentationTests {
+    @Test("Chosen intervals read naturally", arguments: [
+        (5, "5 sec"), (45, "45 sec"), (60, "1 min"), (75, "1 min 15 sec"), (300, "5 min"), (3_600, "1 hr"),
+    ])
+    func intervalValues(seconds: Int, expected: String) {
+        #expect(MovementInterval.clamped(seconds: seconds).valueLabel == expected)
+    }
+
+    @Test func subtleAlwaysTravelsOnePoint() {
+        let distance = MovementDistance.clamped(points: 32)
+        #expect(MovementStyle.subtle.distanceLabel(distance) == "1 pt")
+        #expect(MovementStyle.circular.distanceLabel(distance) == "32 pt")
+    }
+
+    @Test func shortcutsSplitIntoKeysAndReadAsWords() {
+        #expect(ShortcutText.keys("⌃⌥⌘N") == ["⌃", "⌥", "⌘", "N"])
+        #expect(ShortcutText.keys("F5") == ["F5"])
+        #expect(ShortcutText.spoken("⌃⌥⌘N") == "Control Option Command N")
+        #expect(ShortcutText.spoken("⇧⌘Space") == "Shift Command Space")
+    }
+
+    @Test func onlyFailedPointerTestsHaveAMessage() {
+        #expect(PreviewResult.moved.failureMessage == nil)
+        for result in [PreviewResult.permissionRequired, .interrupted, .unavailable, .busy] {
+            #expect(result.failureMessage != nil)
+        }
+    }
+
+    @Test func everyModeHasAnEffectAndASymbol() {
+        for mode in ActivityMode.allCases {
+            #expect(!mode.effect.isEmpty)
+            #expect(NSImage(systemSymbolName: mode.symbolName, accessibilityDescription: nil) != nil, "Missing symbol \(mode.symbolName)")
+        }
+    }
+}
+
+@Suite("Orbit path geometry")
+struct OrbitPathGeometryTests {
+    @Test("Every demonstration ends where it rests", arguments: MovementStyle.allCases)
+    func demonstrationsEndAtRest(style: MovementStyle) {
+        let rest = OrbitPathGeometry.restingPoint(style)
+        #expect(abs(OrbitPathGeometry.position(style: style, progress: 1) - rest) < 0.0001)
+        #expect(abs(OrbitPathGeometry.position(style: style, progress: 0) - rest) < 0.0001)
+    }
+
+    @Test func linesTravelOutAndBackWithinThePath() {
+        for style in [MovementStyle.horizontal, .vertical] {
+            let positions = stride(from: 0.0, through: 1.0, by: 0.05).map { OrbitPathGeometry.position(style: style, progress: $0) }
+            #expect(positions.allSatisfy { (0...1).contains($0) })
+            let midway = OrbitPathGeometry.position(style: style, progress: 0.5)
+            #expect(abs(midway - (OrbitPathGeometry.restingPoint(style) - OrbitPathGeometry.sweep)) < 0.0001)
+        }
+    }
+
+    @Test func distanceScalesTheIllustration() {
+        let near = OrbitPathGeometry.path(style: .circular, distance: 1).boundingRect
+        let far = OrbitPathGeometry.path(style: .circular, distance: 64).boundingRect
+        #expect(far.width > near.width * 2)
+        #expect(far.height <= OrbitPathGeometry.canvasHeight)
+        #expect(OrbitPathGeometry.path(style: .horizontal, distance: 64).boundingRect.width <= OrbitPathGeometry.canvasWidth)
+    }
+
+    @Test func aLoopTrailWrapsAcrossItsStart() {
+        let path = OrbitPathGeometry.path(style: .circular, distance: 32)
+        #expect(OrbitPathGeometry.trail(of: path, style: .circular, at: 0.1).count == 2)
+        #expect(OrbitPathGeometry.trail(of: path, style: .circular, at: 0.6).count == 1)
+        let line = OrbitPathGeometry.path(style: .vertical, distance: 32)
+        #expect(OrbitPathGeometry.trail(of: line, style: .vertical, at: 0.1).count == 1)
     }
 }

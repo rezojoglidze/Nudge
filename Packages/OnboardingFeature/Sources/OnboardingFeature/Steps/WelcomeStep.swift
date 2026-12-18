@@ -17,7 +17,7 @@ struct WelcomeStep: View {
                     .font(Typography.displayTitle)
                 Text("Keeps your Mac awake and your status active, only while you’re away.")
                     .font(Typography.displaySubtitle)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -47,10 +47,10 @@ struct FeatureRow: View {
                 )
             VStack(alignment: .leading, spacing: Spacing.xxSmall) {
                 Text(title)
-                    .font(Typography.featureTitle)
+                    .font(Typography.labelEmphasized)
                 Text(detail)
-                    .font(Typography.body)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.label)
+                    .foregroundStyle(Palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

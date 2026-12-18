@@ -2,20 +2,25 @@ import Foundation
 import NudgeCore
 import NudgeDesignSystem
 
-/// What the countdown section shows for a given state.
+/// What the live session meter shows: either a countdown with its caption, or a state title with an
+/// explanation. Each clock is labeled with what it measures.
 public struct HeroPresentation: Equatable, Sendable {
     public enum Value: Equatable, Sendable {
         case countdown(String)
         case title(String)
     }
 
+    /// Above a countdown: "Next nudge in", "Time remaining".
     public let caption: String
     public let value: Value
+    /// Under a title: why the session is waiting or paused, and what happens next.
     public let detail: String
     /// From 1 (full) down to 0.
     public let progress: Double
     public let tone: StatusTone
     public let symbolName: String
+    /// The Duration row: "Until stopped", "12:30 left", "Ends at 5:30 PM".
+    public let durationDetail: String
     public let accessibilityLabel: String
 }
 
@@ -25,152 +30,133 @@ enum HeroPresenter {
         var configuration: SessionConfiguration
         var session: ActiveSession?
         var timing: SessionTiming?
-        var summary: SessionSummary?
     }
 
     static func presentation(for input: Input) -> HeroPresentation {
         let mode = input.session?.mode ?? input.configuration.mode
+        let duration = input.session?.duration ?? input.configuration.duration
+        let durationDetail = durationText(duration, timing: input.timing)
         switch input.phase {
-        case .ready:
-            return ready(input.configuration)
-        case .running:
-            return running(mode: mode, duration: input.session?.duration ?? input.configuration.duration, timing: input.timing)
         case .waitingForIdle:
-            return waiting(threshold: input.configuration.movement.idleThreshold)
+            return waiting(threshold: input.configuration.movement.idleThreshold, mode: mode, durationDetail: durationDetail)
         case .paused(let reason):
-            return paused(reason, mode: mode, duration: input.session?.duration ?? input.configuration.duration, timing: input.timing)
+            return paused(reason, mode: mode, timing: input.timing, durationDetail: durationDetail)
         case .permissionRequired:
             return make(
-                caption: "Accessibility",
                 value: .title("Access needed"),
-                detail: "Allow Nudge in System Settings to move the pointer.",
+                detail: "Accessibility was turned off. Nudge resumes when you allow it again.",
+                progress: progress(of: input.timing),
                 tone: .caution,
-                symbol: "cursorarrow.slash"
+                symbol: "cursorarrow.slash",
+                durationDetail: durationDetail
             )
-        case .completed:
-            return make(
-                caption: "Session complete",
-                value: .title("All done"),
-                detail: input.summary.map(summaryText) ?? "",
-                tone: .active,
-                symbol: "checkmark"
-            )
-        case .failed(let failure):
-            return make(
-                caption: "Stopped",
-                value: .title("Couldn’t continue"),
-                detail: failure.message,
-                tone: .critical,
-                symbol: "exclamationmark.triangle"
-            )
+        case .ready, .running, .completed, .failed:
+            return running(mode: mode, timing: input.timing, durationDetail: durationDetail)
         }
     }
 
-    private static func ready(_ configuration: SessionConfiguration) -> HeroPresentation {
-        let interval = configuration.movement.interval
-        if configuration.mode.movesCursor {
-            return make(
-                caption: "Ready",
-                value: .countdown(CountdownFormatter.string(for: interval.duration)),
-                spokenValue: interval.everyLabel,
-                detail: "\(interval.everyLabel) · \(configuration.duration.label)",
-                progress: 0,
-                tone: .neutral,
-                symbol: "cursorarrow"
-            )
-        }
-        return make(
-            caption: "Ready",
-            value: .title("Keep awake"),
-            detail: configuration.duration.label,
-            progress: 0,
-            tone: .neutral,
-            symbol: "cup.and.saucer"
-        )
-    }
-
-    private static func running(mode: ActivityMode, duration: SessionDuration, timing: SessionTiming?) -> HeroPresentation {
+    private static func running(mode: ActivityMode, timing: SessionTiming?, durationDetail: String) -> HeroPresentation {
         guard let timing else {
-            return make(caption: "Running", value: .title("Active"), detail: "", tone: .active, symbol: "cursorarrow.motionlines")
+            return make(value: .title("Running"), detail: "", tone: .active, symbol: mode.symbolName, durationDetail: durationDetail)
         }
-        if let untilNext = timing.untilNextMovement, let interval = timing.movementInterval {
+        if let untilNext = timing.untilNextMovement, let interval = timing.movementInterval,
+           !(timing.sessionRemaining.map { $0 <= untilNext } ?? false) {
             return make(
-                caption: "Next nudge",
+                caption: "Next nudge in",
                 value: .countdown(CountdownFormatter.string(for: untilNext)),
-                spokenValue: "in \(DurationText.spoken(untilNext))",
-                detail: sessionDetail(duration: duration, timing: timing),
+                spokenValue: DurationText.spoken(untilNext),
                 progress: ratio(untilNext, of: interval),
                 tone: .active,
-                symbol: "cursorarrow.motionlines"
+                symbol: mode.symbolName,
+                durationDetail: durationDetail
             )
         }
         if let remaining = timing.sessionRemaining, let length = timing.sessionLength {
+            let endsFirst = timing.untilNextMovement.map { remaining <= $0 } ?? false
             return make(
-                caption: "Time left",
+                caption: endsFirst ? "Session ends in" : "Time remaining",
                 value: .countdown(CountdownFormatter.string(for: remaining)),
                 spokenValue: DurationText.spoken(remaining),
-                detail: endText(timing) ?? "",
                 progress: ratio(remaining, of: length),
                 tone: .active,
-                symbol: mode.keepsAwake ? "cup.and.saucer.fill" : "cursorarrow.motionlines"
+                symbol: mode.symbolName,
+                durationDetail: durationDetail
             )
         }
         return make(
-            caption: "Awake for",
+            caption: mode.keepsAwake ? "Awake for" : "Running for",
             value: .countdown(CountdownFormatter.string(for: timing.activeTime)),
             spokenValue: DurationText.spoken(timing.activeTime),
-            detail: "No time limit",
+            progress: 1,
             tone: .active,
-            symbol: "cup.and.saucer.fill"
+            symbol: mode.symbolName,
+            durationDetail: durationDetail
         )
     }
 
-    private static func waiting(threshold: IdleThreshold) -> HeroPresentation {
-        make(
-            caption: "Waiting",
-            value: .title("You’re active"),
-            detail: "Resumes after \(threshold.label) idle",
+    /// No countdown: the next check is only the earliest moment idle could begin, so a ticking clock
+    /// would mislead whenever the person keeps working.
+    private static func waiting(threshold: IdleThreshold, mode: ActivityMode, durationDetail: String) -> HeroPresentation {
+        let awake = mode.keepsAwake ? " Your Mac stays awake meanwhile." : ""
+        return make(
+            value: .title("Waiting for idle"),
+            detail: "Nudges after \(DurationText.spoken(threshold.duration)) without keyboard, mouse or trackpad input.\(awake)",
+            progress: 0,
             tone: .calm,
-            symbol: "hourglass"
+            symbol: "moon",
+            durationDetail: durationDetail
         )
     }
 
-    private static func paused(_ reason: PauseReason, mode: ActivityMode, duration: SessionDuration, timing: SessionTiming?) -> HeroPresentation {
-        let detail = reason == .user ? timing.map { sessionDetail(duration: duration, timing: $0) } ?? "" : reason.title
-        if let untilNext = timing?.untilNextMovement, let interval = timing?.movementInterval {
-            return make(
-                caption: "Paused",
-                value: .countdown(CountdownFormatter.string(for: untilNext)),
-                spokenValue: "\(DurationText.spoken(untilNext)) until the next nudge",
-                detail: detail,
-                progress: ratio(untilNext, of: interval),
-                tone: .caution,
-                symbol: "pause.fill"
-            )
-        }
-        return make(caption: "Paused", value: .title("On hold"), detail: detail, tone: .caution, symbol: "pause.fill")
+    private static func paused(_ reason: PauseReason, mode: ActivityMode, timing: SessionTiming?, durationDetail: String) -> HeroPresentation {
+        let sleep = mode.keepsAwake ? " Your Mac can sleep while paused." : ""
+        return make(
+            value: .title(reason.title),
+            detail: pauseDetail(reason) + sleep,
+            progress: progress(of: timing),
+            tone: .caution,
+            symbol: "pause",
+            durationDetail: durationDetail
+        )
     }
 
-    private static func sessionDetail(duration: SessionDuration, timing: SessionTiming) -> String {
+    private static func pauseDetail(_ reason: PauseReason) -> String {
+        switch reason {
+        case .user: "Resume when you’re ready. Time stays where it is."
+        case .screenLocked: "Resumes when you unlock your Mac."
+        case .lowBattery: "Resumes after the battery charges."
+        case .onBatteryPower: "Resumes when you connect power."
+        case .accessibilityRevoked: "Resumes when you allow Accessibility access."
+        }
+    }
+
+    /// Where the ring is held while time stands still.
+    private static func progress(of timing: SessionTiming?) -> Double {
+        if let untilNext = timing?.untilNextMovement, let interval = timing?.movementInterval {
+            return ratio(untilNext, of: interval)
+        }
+        if let remaining = timing?.sessionRemaining, let length = timing?.sessionLength {
+            return ratio(remaining, of: length)
+        }
+        return 0
+    }
+
+    private static func durationText(_ duration: SessionDuration, timing: SessionTiming?) -> String {
         switch duration {
         case .indefinite:
-            "No time limit"
-        case .length:
-            timing.sessionRemaining.map { "\(CountdownFormatter.string(for: $0)) left in session" } ?? ""
+            "Until stopped"
+        case .length(let length):
+            timing?.sessionRemaining.map { "\(CountdownFormatter.string(for: $0)) left" } ?? length.label
         case .until:
-            endText(timing) ?? ""
+            timing?.sessionEndDate.map { "Ends at \($0.formatted(date: .omitted, time: .shortened))" } ?? duration.label
         }
     }
 
-    private static func endText(_ timing: SessionTiming) -> String? {
-        timing.sessionEndDate.map { "Ends at \($0.formatted(date: .omitted, time: .shortened))" }
-    }
-
-    private static func summaryText(_ summary: SessionSummary) -> String {
+    static func summaryText(_ summary: SessionSummary) -> String {
         let duration = DurationText.abbreviated(summary.activeDuration)
-        guard summary.mode.movesCursor, summary.movementCount > 0 else { return "Active for \(duration)" }
+        guard summary.mode.movesCursor, summary.movementCount > 0 else { return "Active for \(duration)." }
         let nudges = summary.movementCount == 1 ? "1 nudge" : "\(summary.movementCount) nudges"
-        return "Active for \(duration) · \(nudges)"
+        return "Active for \(duration) · \(nudges)."
     }
 
     private static func ratio(_ part: Duration, of whole: Duration) -> Double {
@@ -180,13 +166,14 @@ enum HeroPresenter {
     }
 
     private static func make(
-        caption: String,
+        caption: String = "",
         value: HeroPresentation.Value,
         spokenValue: String? = nil,
-        detail: String,
+        detail: String = "",
         progress: Double = 1,
         tone: StatusTone,
-        symbol: String
+        symbol: String,
+        durationDetail: String
     ) -> HeroPresentation {
         let valueText: String = switch value {
         case .countdown(let text): spokenValue ?? text
@@ -199,6 +186,7 @@ enum HeroPresenter {
             progress: progress,
             tone: tone,
             symbolName: symbol,
+            durationDetail: durationDetail,
             accessibilityLabel: [caption, valueText, detail].filter { !$0.isEmpty }.joined(separator: ", ")
         )
     }

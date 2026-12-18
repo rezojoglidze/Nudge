@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 @testable import MenuBarFeature
+import NudgeDesignSystem
 import Testing
 
 @Suite("Countdown schedule")

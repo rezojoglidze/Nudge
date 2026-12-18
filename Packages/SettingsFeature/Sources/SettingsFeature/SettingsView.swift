@@ -1,28 +1,61 @@
+import AppKit
 import NudgeDesignSystem
 import SwiftUI
 
-/// The Settings window: one tab per category, each a grouped form.
+/// The Settings window: a persistent sidebar with the six destinations, and the selected page.
 public struct SettingsView: View {
     @Bindable private var viewModel: SettingsViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(viewModel: SettingsViewModel) {
         self.viewModel = viewModel
     }
 
     public var body: some View {
-        TabView(selection: $viewModel.selectedPane) {
-            ForEach(SettingsViewModel.Pane.allCases) { pane in
-                content(for: pane)
-                    .frame(width: Metrics.settingsWidth)
-                    .tabItem { Label(pane.title, systemImage: pane.symbolName) }
-                    .tag(pane)
+        HStack(spacing: 0) {
+            SettingsSidebar(selection: $viewModel.selectedPane)
+                .frame(width: Metrics.sidebarWidth)
+            Rectangle()
+                .fill(Palette.line)
+                .frame(width: Metrics.hairline)
+                .accessibilityHidden(true)
+            ZStack(alignment: .top) {
+                page
+                    .id(viewModel.selectedPane)
+                    .transition(.page(reduceMotion: reduceMotion))
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.page), value: viewModel.selectedPane)
         }
+        .frame(width: Metrics.settingsWindow.width, height: Metrics.settingsWindow.height)
+        .background(Palette.canvas)
+        .foregroundStyle(Palette.primaryText)
         .tint(Palette.accent)
+        .ignoresSafeArea()
+        .background(SettingsWindowChrome())
         .onAppear(perform: viewModel.refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             viewModel.refresh()
         }
+    }
+
+    private var page: some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: 0) {
+                if viewModel.selectedPane.showsTitle {
+                    Text(viewModel.selectedPane.title)
+                        .font(Typography.pageTitle)
+                        .tracking(Typography.pageTitleTracking)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.bottom, Spacing.large)
+                }
+                content(for: viewModel.selectedPane)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Metrics.settingsContentInset - 2)
+            .padding(.vertical, Metrics.settingsContentInset)
+        }
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     @ViewBuilder
@@ -38,38 +71,25 @@ public struct SettingsView: View {
     }
 }
 
-/// Shared form chrome for settings panes.
-struct SettingsForm<Content: View>: View {
+/// A titled group on a Settings page.
+struct SettingsSection<Content: View>: View {
+    private let title: String
     private let content: Content
 
-    init(@ViewBuilder content: () -> Content) {
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
         self.content = content()
     }
 
     var body: some View {
-        Form {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            SectionHeader(title)
             content
         }
-        .formStyle(.grouped)
-        .scrollDisabled(true)
-        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Secondary explanatory text under a setting.
-struct SettingFootnote: View {
-    private let text: String
-
-    init(_ text: String) {
-        self.text = text
-    }
-
-    var body: some View {
-        Text(text)
-            .font(Typography.caption)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-    }
+/// Spacing between the sections of a page.
+enum SettingsLayout {
+    static let sectionSpacing: CGFloat = Spacing.xLarge + 1
 }

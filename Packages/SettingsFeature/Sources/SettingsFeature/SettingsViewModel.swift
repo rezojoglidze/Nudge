@@ -16,6 +16,8 @@ public struct AppInfo: Equatable, Sendable {
         self.build = build
         self.copyright = copyright
     }
+
+    public var versionLine: String { "Version \(version) · Build \(build)" }
 }
 
 @MainActor
@@ -45,13 +47,16 @@ public final class SettingsViewModel {
         public var symbolName: String {
             switch self {
             case .general: "gearshape"
-            case .movement: "cursorarrow.motionlines"
+            case .movement: "cursorarrow.rays"
             case .power: "bolt"
-            case .appearance: "paintbrush"
+            case .appearance: "paintpalette"
             case .shortcuts: "keyboard"
             case .about: "info.circle"
             }
         }
+
+        /// About leads with the app's own name instead of a page title.
+        public var showsTitle: Bool { self != .about }
     }
 
     public enum IntervalChoice: Hashable, Sendable {
@@ -64,10 +69,11 @@ public final class SettingsViewModel {
 
     public private(set) var launchAtLoginStatus: LaunchAtLoginStatus
     public private(set) var launchAtLoginError: String?
-    public private(set) var intervalError: String?
     public private(set) var shortcutError: String?
+    private(set) var isRecordingShortcut = false
     public private(set) var isAccessibilityTrusted: Bool
-    private var prefersCustomInterval: Bool
+    private var invalidIntervalText: String?
+    private var pointerTestResult: PreviewResult?
 
     private let preferences: PreferencesController
     private let engine: SessionEngine
@@ -94,7 +100,6 @@ public final class SettingsViewModel {
         self.appInfo = appInfo
         launchAtLoginStatus = launchAtLogin.status
         isAccessibilityTrusted = permissions.isTrusted
-        prefersCustomInterval = !preferences.configuration.movement.interval.isPreset
     }
 
     private var current: NudgePreferences { preferences.preferences }
@@ -103,6 +108,10 @@ public final class SettingsViewModel {
     public func refresh() {
         launchAtLoginStatus = launchAtLogin.status
         isAccessibilityTrusted = permissions.isTrusted
+        engine.refreshPermissionStatus()
+        if isAccessibilityTrusted, pointerTestResult == .permissionRequired {
+            pointerTestResult = nil
+        }
     }
 
     // MARK: - General
@@ -154,16 +163,16 @@ public final class SettingsViewModel {
     public var intervalChoice: IntervalChoice {
         get {
             let interval = current.configuration.movement.interval
-            return prefersCustomInterval || !interval.isPreset ? .custom : .preset(interval)
+            return preferences.prefersCustomInterval || !interval.isPreset ? .custom : .preset(interval)
         }
         set {
+            clearIntervalDraft()
             switch newValue {
             case .preset(let interval):
-                prefersCustomInterval = false
-                intervalError = nil
+                preferences.prefersCustomInterval = false
                 updateMovement { $0.interval = interval }
             case .custom:
-                prefersCustomInterval = true
+                preferences.prefersCustomInterval = true
             }
         }
     }
@@ -178,25 +187,47 @@ public final class SettingsViewModel {
     /// Seconds for the custom interval field. Out-of-range values are rejected with an explanation.
     public var customIntervalSeconds: Int {
         get { current.configuration.movement.interval.seconds }
+        set { customIntervalText = String(newValue) }
+    }
+
+    /// Keep an invalid draft editable without writing it into the session or the menu bar.
+    var customIntervalText: String {
+        get { invalidIntervalText ?? String(customIntervalSeconds) }
         set {
-            do {
-                let interval = try MovementInterval(seconds: newValue)
-                intervalError = nil
-                updateMovement { $0.interval = interval }
-            } catch {
-                intervalError = error.errorDescription
+            guard let seconds = Int(newValue), let interval = try? MovementInterval(seconds: seconds) else {
+                invalidIntervalText = newValue
+                return
             }
+            preferences.prefersCustomInterval = true
+            clearIntervalDraft()
+            updateMovement { $0.interval = interval }
         }
+    }
+
+    public var intervalError: String? {
+        guard intervalChoice == .custom, invalidIntervalText != nil else { return nil }
+        let range = MovementInterval.range
+        return "Enter a whole number from \(range.lowerBound) to \(range.upperBound) seconds."
+    }
+
+    func clearIntervalDraft() {
+        invalidIntervalText = nil
     }
 
     public var style: MovementStyle {
         get { current.configuration.movement.style }
-        set { updateMovement { $0.style = newValue } }
+        set {
+            pointerTestResult = nil
+            updateMovement { $0.style = newValue }
+        }
     }
 
     public var distance: Double {
         get { Double(current.configuration.movement.distance.points) }
-        set { updateMovement { $0.distance = .clamped(points: Int(newValue.rounded())) } }
+        set {
+            pointerTestResult = nil
+            updateMovement { $0.distance = .clamped(points: Int(newValue.rounded())) }
+        }
     }
 
     public var distanceRange: ClosedRange<Double> {
@@ -207,8 +238,34 @@ public final class SettingsViewModel {
     public var distanceEnabled: Bool { style.usesDistance }
     public var isPreviewing: Bool { engine.isMoving }
 
+    var pointerTestError: String? { pointerTestResult?.failureMessage }
+
+    /// What the illustration says the pointer travels: Subtle always moves one point.
+    var travelLabel: String { style.distanceLabel(current.configuration.movement.distance) }
+    var distancePoints: Int { current.configuration.movement.distance.points }
+
+    var intervalMenuTitle: String {
+        switch intervalChoice {
+        case .preset(let interval): title(for: .preset(interval))
+        case .custom: "Custom"
+        }
+    }
+
+    var idleThresholdLabel: String { DurationText.spoken(idleThreshold.duration) }
+
+    /// Movement settings change a running session immediately; say so while one runs.
+    var movementNote: String? {
+        if !mode.movesCursor { return "Saved for Move and Both. Awake doesn’t move the pointer." }
+        if isSessionActive { return "Changes apply to the running session right away." }
+        return nil
+    }
+
     public func previewMovement() async {
-        if await engine.previewMovement() == .permissionRequired {
+        pointerTestResult = nil
+        let result = await engine.previewMovement()
+        pointerTestResult = result
+        if result == .permissionRequired {
+            isAccessibilityTrusted = false
             requestAccessibility()
         }
     }
@@ -231,12 +288,42 @@ public final class SettingsViewModel {
     // MARK: - Power
 
     public var mode: ActivityMode {
-        get { current.configuration.mode }
-        set { preferences.update { $0.configuration.mode = newValue } }
+        get { engine.activeSession?.mode ?? current.configuration.mode }
+        set {
+            guard !isSessionActive else { return }
+            preferences.update { $0.configuration.mode = newValue }
+        }
     }
 
     /// The mode can't change under a running session; it applies to the next one.
     public var isSessionActive: Bool { engine.activeSession != nil }
+
+    var showsSleepOptions: Bool { mode.keepsAwake }
+
+    var modeNote: String {
+        isSessionActive ? "Stop the session to change mode. \(mode.effect)" : mode.effect
+    }
+
+    /// One keep-awake option is locked on because the other is off.
+    var isSleepOptionLocked: Bool { !canTurnOffSystemSleep || !canTurnOffDisplaySleep }
+
+    var powerStatus: String {
+        guard let session = engine.activeSession else {
+            return "No session running. Nudge isn’t preventing sleep."
+        }
+        guard !session.isPaused else { return "Session paused. Nudge isn’t preventing sleep." }
+        guard session.mode.keepsAwake else { return "Pointer movement only. Nudge isn’t preventing sleep." }
+
+        let status = session.isWaitingForIdle ? "Waiting for idle" : "Running"
+        let target: String
+        switch (preventSystemSleep, preventDisplaySleep) {
+        case (true, true): target = "your Mac and display"
+        case (true, false): target = "your Mac"
+        case (false, true): target = "your display"
+        case (false, false): return "Nudge isn’t preventing sleep."
+        }
+        return "\(status). Nudge is keeping \(target) awake."
+    }
 
     public var preventSystemSleep: Bool {
         get { current.keepAwake.preventSystemSleep }
@@ -267,12 +354,19 @@ public final class SettingsViewModel {
         set { preferences.update { $0.automation.lowBatteryThreshold = newValue } }
     }
 
-    public var lowBatteryThresholdOptions: [Int] { AutomationPreferences.lowBatteryThresholdOptions }
+    public var lowBatteryThresholdOptions: [Int] {
+        let options = AutomationPreferences.lowBatteryThresholdOptions
+        return options.contains(lowBatteryThreshold) ? options : (options + [lowBatteryThreshold]).sorted()
+    }
 
     public var pauseOnBatteryPower: Bool {
         get { current.automation.pauseOnBatteryPower }
         set { preferences.update { $0.automation.pauseOnBatteryPower = newValue } }
     }
+
+    /// Pausing on any battery power already covers a low battery, so that rule steps aside.
+    var showsLowBatteryRule: Bool { !pauseOnBatteryPower }
+    var showsLowBatteryThreshold: Bool { showsLowBatteryRule && pauseOnLowBattery }
 
     // MARK: - Appearance
 
@@ -291,13 +385,21 @@ public final class SettingsViewModel {
         set { preferences.update { $0.appearance.menuBarCountdown = newValue } }
     }
 
+    var menuBarPreviewText: String? {
+        switch menuBarCountdown {
+        case .hidden: nil
+        case .nextMovement: CountdownFormatter.string(for: .seconds(42))
+        case .sessionRemaining: CountdownFormatter.string(for: .seconds(1_458))
+        }
+    }
+
     // MARK: - Shortcuts
 
     public var shortcut: GlobalShortcut? { current.shortcut }
 
     /// The saved shortcut couldn't be registered, usually because another app owns it.
     public var isShortcutUnavailable: Bool {
-        current.shortcut != nil && shortcuts.activeShortcut != current.shortcut
+        !isRecordingShortcut && current.shortcut != nil && shortcuts.activeShortcut != current.shortcut
     }
 
     public var isDefaultShortcut: Bool { current.shortcut == .default }
@@ -319,10 +421,20 @@ public final class SettingsViewModel {
     /// While recording, the current global shortcut is released so pressing it is captured instead of
     /// triggering Nudge.
     public func shortcutRecordingDidChange(isRecording: Bool) {
+        guard isRecording != isRecordingShortcut else { return }
         if isRecording {
-            try? shortcuts.register(nil)
-        } else if shortcuts.activeShortcut != current.shortcut {
-            try? shortcuts.register(current.shortcut)
+            do {
+                try shortcuts.register(nil)
+                shortcutError = nil
+                isRecordingShortcut = true
+            } catch {
+                shortcutError = "macOS couldn’t release the current shortcut."
+            }
+        } else {
+            isRecordingShortcut = false
+            if shortcuts.activeShortcut != current.shortcut {
+                try? shortcuts.register(current.shortcut)
+            }
         }
     }
 

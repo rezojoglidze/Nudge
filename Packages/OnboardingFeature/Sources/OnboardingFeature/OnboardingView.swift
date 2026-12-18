@@ -26,8 +26,9 @@ public struct OnboardingView: View {
             OnboardingFooter(viewModel: viewModel)
         }
         .frame(width: Metrics.onboardingSize.width, height: Metrics.onboardingSize.height)
+        .background(Palette.canvasGradient)
         .background(alignment: .top) {
-            LinearGradient(colors: [Palette.accentGlow, .clear], startPoint: .top, endPoint: .center)
+            LinearGradient(colors: [Palette.glow, .clear], startPoint: .top, endPoint: .center)
                 .ignoresSafeArea()
         }
         .tint(Palette.accent)
