@@ -6,6 +6,9 @@ import Observation
 public final class PreferencesController {
     public private(set) var preferences: NudgePreferences
 
+    /// Both editors must stay open when a custom value crosses a preset. Only the interval is persisted.
+    public var prefersCustomInterval = false
+
     /// Called after every change with the previous and new values. Set once by the composition root.
     @ObservationIgnored public var onChange: ((_ old: NudgePreferences, _ new: NudgePreferences) -> Void)?
 
@@ -18,6 +21,7 @@ public final class PreferencesController {
             loaded.configuration = .default
         }
         preferences = loaded
+        prefersCustomInterval = !loaded.configuration.movement.interval.isPreset
     }
 
     public var configuration: SessionConfiguration { preferences.configuration }
