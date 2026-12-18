@@ -1,0 +1,61 @@
+import NudgeDesignSystem
+import SwiftUI
+
+struct ReadyStep: View {
+    let shortcutText: String?
+
+    var body: some View {
+        VStack(spacing: Spacing.xxLarge) {
+            VStack(spacing: Spacing.medium) {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(Typography.sealSymbol)
+                    .foregroundStyle(Palette.accent)
+                    .symbolRenderingMode(.hierarchical)
+                Text("You’re all set")
+                    .font(Typography.displayTitle)
+                Text("Nudge lives in your menu bar. Click its icon to choose an interval and start a session.")
+                    .font(Typography.displaySubtitle)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            MenuBarIllustration()
+            if let shortcutText {
+                HStack(spacing: Spacing.small) {
+                    Text("Press")
+                    KeycapLabel(shortcutText)
+                    Text("to start or pause from anywhere.")
+                }
+                .font(Typography.body)
+                .foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+/// A stylized menu bar with Nudge's icon highlighted.
+private struct MenuBarIllustration: View {
+    private static let height: CGFloat = 30
+
+    var body: some View {
+        HStack(spacing: Spacing.large) {
+            Image(systemName: "wifi")
+            Image(systemName: "battery.75percent")
+            Image(systemName: "cursorarrow.motionlines")
+                .foregroundStyle(Palette.accent)
+                .padding(.horizontal, Spacing.small)
+                .padding(.vertical, Spacing.xSmall)
+                .background(Capsule().fill(Palette.accentWash))
+            Text("9:41")
+                .monospacedDigit()
+        }
+        .font(Typography.inlineSymbol)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, Spacing.large)
+        .frame(height: Self.height)
+        .background(Capsule().fill(Palette.surface))
+        .overlay(Capsule().strokeBorder(Palette.surfaceStroke, lineWidth: Metrics.hairline))
+        .accessibilityHidden(true)
+    }
+}
