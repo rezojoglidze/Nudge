@@ -23,6 +23,8 @@ public enum Radius {
     public static let large: CGFloat = 12
     /// The orbit illustration and the live meter.
     public static let xLarge: CGFloat = 16
+    /// The menu bar panel itself.
+    public static let panel: CGFloat = 24
 }
 
 /// Fixed component dimensions.
@@ -33,6 +35,8 @@ public enum Metrics {
     public static let panelInset: CGFloat = 18
     /// The panel never grows past the screen; leave room for the menu bar and the Dock.
     public static let panelScreenMargin: CGFloat = 64
+    /// Space between the menu bar and the panel, and between the panel and the screen's side edges.
+    public static let panelGap: CGFloat = 6
     public static let rowHeight: CGFloat = 40
     public static let compactRowHeight: CGFloat = 35
     public static let headerIconSize: CGFloat = 38

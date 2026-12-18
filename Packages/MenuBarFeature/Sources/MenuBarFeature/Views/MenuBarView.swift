@@ -35,6 +35,8 @@ public struct MenuBarView: View {
         .padding(Metrics.panelInset)
         .frame(width: Metrics.popoverWidth)
         .background(Palette.canvasGradient)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.panel, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.panel, style: .continuous).strokeBorder(Palette.panelEdge, lineWidth: Metrics.hairline))
         .foregroundStyle(Palette.primaryText)
         .tint(Palette.accent)
         .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.page), value: viewModel.content)

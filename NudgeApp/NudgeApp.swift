@@ -1,21 +1,24 @@
-import MenuBarFeature
+import AppKit
 import SettingsFeature
 import SwiftUI
 
+/// Nudge has no main window: the menu bar item and its panel are owned by `MenuBarPanelController`, and
+/// Settings is the only scene. Closing any window leaves the app running; only Quit ends it.
 @main
 struct NudgeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra {
-            MenuBarView(viewModel: appDelegate.environment.menuBarViewModel)
-        } label: {
-            MenuBarLabel(model: appDelegate.environment.statusItemModel)
-        }
-        .menuBarExtraStyle(.window)
-
         Settings {
             SettingsView(viewModel: appDelegate.environment.settingsViewModel)
+        }
+        .commands {
+            CommandGroup(before: .windowSize) {
+                Button("Close Window") {
+                    NSApplication.shared.sendAction(#selector(NSWindow.performClose(_:)), to: nil, from: nil)
+                }
+                .keyboardShortcut("w")
+            }
         }
     }
 }

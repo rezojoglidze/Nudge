@@ -21,6 +21,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         viewModel.setVisible(true)
     }
 
+    var isShowing: Bool { window?.isVisible ?? false }
+
     func dismiss() {
         guard let window else { return }
         onClose = nil
@@ -36,7 +38,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         onClose?()
     }
 
-    private func bringToFront() {
+    func bringToFront() {
         NSApplication.shared.activate()
         window?.makeKeyAndOrderFront(nil)
     }

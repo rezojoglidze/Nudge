@@ -9,11 +9,22 @@ import SettingsFeature
 
 /// The composition root: creates every service once, wires them into the engine and view models,
 /// and connects app-wide reactions to preference changes. Nothing else constructs live services.
+///
+/// It also owns the app's lifecycle in the menu bar: one status item for as long as the app runs, the
+/// panel shown after first-run onboarding and whenever Nudge is opened again, and cleanup on Quit.
 @MainActor
 final class AppEnvironment {
-    let menuBarViewModel: MenuBarViewModel
-    let statusItemModel: StatusItemModel
     let settingsViewModel: SettingsViewModel
+
+    private let menuBarViewModel: MenuBarViewModel
+    private let statusItemModel: StatusItemModel
+    private let instances = InstanceCoordinator(bundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+    private var panelController: MenuBarPanelController?
+    private var activationWait: Task<Void, Never>?
+    private var activationObserver: (any NSObjectProtocol)?
+
+    /// How long a hand-over waits for activation before showing the panel anyway.
+    private static let activationTimeout: Duration = .seconds(1)
 
     private let clock: any SessionClock
     private let preferences: PreferencesController
@@ -75,7 +86,16 @@ final class AppEnvironment {
         }
     }
 
+    /// Another copy of Nudge was already running when this one launched.
+    var isAnotherCopyRunning: Bool { instances.runningCopy() != nil }
+
+    func showPanelInRunningCopy() {
+        instances.requestPanelFromRunningCopy()
+    }
+
     func launch() {
+        panelController = MenuBarPanelController(viewModel: menuBarViewModel, statusModel: statusItemModel)
+        instances.handlePanelRequests { [weak self] in self?.reopenFromAnotherCopy() }
         engine.startMonitoring()
         ThemeController.apply(preferences.preferences.appearance.theme)
         shortcuts.onTrigger = { [weak engine] in engine?.performPrimaryAction() }
@@ -89,9 +109,57 @@ final class AppEnvironment {
         }
     }
 
+    /// Nudge was opened again: finish the welcome flow if it's still open, otherwise show the panel.
+    func reopen() {
+        if onboardingWindow.isShowing {
+            onboardingWindow.bringToFront()
+        } else {
+            panelController?.showPanel()
+        }
+    }
+
+    /// A second copy handed over. It granted activation, so take it first: a panel shown while that
+    /// copy is still active would lose focus to it and close.
+    private func reopenFromAnotherCopy() {
+        guard !NSApplication.shared.isActive else {
+            reopen()
+            return
+        }
+        cancelActivationWait()
+        activationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.finishActivationWait() }
+        }
+        activationWait = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.activationTimeout)
+            guard !Task.isCancelled else { return }
+            self?.finishActivationWait()
+        }
+        NSApplication.shared.activate()
+    }
+
+    private func finishActivationWait() {
+        cancelActivationWait()
+        reopen()
+    }
+
+    private func cancelActivationWait() {
+        activationWait?.cancel()
+        activationWait = nil
+        if let activationObserver {
+            NotificationCenter.default.removeObserver(activationObserver)
+        }
+        activationObserver = nil
+    }
+
+    /// Quit: stop every timer, release power assertions, unregister the shortcut and remove the icon.
     func terminate() {
+        cancelActivationWait()
         engine.shutdown()
         try? shortcuts.register(nil)
+        instances.stopHandlingPanelRequests()
+        panelController?.invalidate()
     }
 
     private func showOnboarding() {
@@ -113,8 +181,10 @@ final class AppEnvironment {
         }
     }
 
+    /// The first time through, open the panel so it's clear where Nudge lives.
     private func completeOnboarding() {
         preferences.update { $0.hasCompletedOnboarding = true }
+        Task { @MainActor [weak self] in self?.panelController?.showPanel() }
     }
 
     private func preferencesDidChange(from old: NudgePreferences, to new: NudgePreferences) {

@@ -67,6 +67,12 @@ public enum Palette {
         highContrastLight: 0x111125, highContrastLightAlpha: 0.34,
         highContrastDark: 0xFFFFFF, highContrastDarkAlpha: 0.28
     )
+    /// The panel's outline against whatever is behind it.
+    public static let panelEdge = Color(
+        light: 0x2F2038, lightAlpha: 0.14, dark: 0xFFFFFF, darkAlpha: 0.19,
+        highContrastLight: 0x111125, highContrastLightAlpha: 0.5,
+        highContrastDark: 0xFFFFFF, highContrastDarkAlpha: 0.5
+    )
     public static let ringTrack = Color(light: 0x2F2038, lightAlpha: 0.1, dark: 0xFFFFFF, darkAlpha: 0.12)
     public static let shadow = Color(light: 0x2F2038, lightAlpha: 0.12, dark: 0x000000, darkAlpha: 0.35)
 
