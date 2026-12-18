@@ -37,7 +37,7 @@ struct SnapshotRenderer {
 
     func menuBar(
         _ name: String,
-        preferences: NudgePreferences = .default,
+        preferences: NudgePreferences = .returning,
         screenHeight: CGFloat? = nil,
         setUp: (TestEnvironment, MenuBarViewModel) async -> Void
     ) async {
@@ -138,6 +138,16 @@ struct DesignSystemGallery: View {
     }
 }
 
+extension NudgePreferences {
+    /// Someone who has seen the one-time menu bar tip, as in every panel render but the first-run one.
+    static var returning: NudgePreferences {
+        var preferences = NudgePreferences.default
+        preferences.hasCompletedOnboarding = true
+        preferences.hasSeenMenuBarTip = true
+        return preferences
+    }
+}
+
 @MainActor
 func run() async {
     let arguments = CommandLine.arguments
@@ -151,12 +161,13 @@ func run() async {
 
     renderer.render("design-system") { DesignSystemGallery() }
 
-    var moveCircle = NudgePreferences.default
+    var moveCircle = NudgePreferences.returning
     moveCircle.configuration.mode = .moveCursor
     moveCircle.configuration.movement.style = .circular
     moveCircle.configuration.movement.distance = .clamped(points: 64)
     moveCircle.configuration.movement.interval = .clamped(seconds: 5)
 
+    await renderer.menuBar("first-run", preferences: .default) { _, _ in }
     await renderer.menuBar("ready") { _, _ in }
     await renderer.menuBar("ready-move", preferences: moveCircle) { _, _ in }
     await renderer.menuBar("ready-editing", preferences: moveCircle) { _, viewModel in viewModel.toggleEditingPath() }
@@ -230,7 +241,7 @@ func run() async {
         env.clock.advance(by: .seconds(60))
         await env.settle()
     }
-    var oneMinute = NudgePreferences.default
+    var oneMinute = NudgePreferences.returning
     oneMinute.configuration.duration = .length(.clamped(minutes: 1))
     await renderer.menuBar("completed", preferences: oneMinute) { env, _ in
         env.engine.start()

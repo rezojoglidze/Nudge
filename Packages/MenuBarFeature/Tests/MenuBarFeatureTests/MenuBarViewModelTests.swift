@@ -431,4 +431,42 @@ struct MenuBarViewModelTests {
         fixture.viewModel.openSettings(.shortcuts)
         #expect(fixture.destinations.opened == [.about, .shortcuts])
     }
+
+    @Test func theMenuBarTipShowsOnceAndRetiresWhenItsPanelCloses() {
+        let fixture = Fixture()
+        #expect(fixture.viewModel.showsMenuBarTip)
+
+        fixture.viewModel.setPresented(true)
+        #expect(fixture.viewModel.showsMenuBarTip)
+        fixture.viewModel.setPresented(false)
+
+        #expect(!fixture.viewModel.showsMenuBarTip)
+        #expect(fixture.env.store.stored.hasSeenMenuBarTip)
+    }
+
+    @Test func dismissingTheMenuBarTipPersistsIt() {
+        let fixture = Fixture()
+        fixture.viewModel.dismissMenuBarTip()
+        #expect(!fixture.viewModel.showsMenuBarTip)
+        #expect(fixture.env.store.stored.hasSeenMenuBarTip)
+    }
+
+    @Test func theMenuBarTipWaitsForSetupAndIsntSpentOnALiveSession() {
+        let fixture = Fixture()
+        fixture.viewModel.performPrimaryAction()
+        #expect(!fixture.viewModel.showsMenuBarTip)
+
+        fixture.viewModel.setPresented(true)
+        fixture.viewModel.setPresented(false)
+        #expect(!fixture.env.store.stored.hasSeenMenuBarTip)
+
+        fixture.viewModel.stop()
+        #expect(fixture.viewModel.showsMenuBarTip)
+    }
+
+    @Test func returningUsersNeverSeeTheMenuBarTip() {
+        var preferences = NudgePreferences.default
+        preferences.hasSeenMenuBarTip = true
+        #expect(!Fixture(preferences: preferences).viewModel.showsMenuBarTip)
+    }
 }

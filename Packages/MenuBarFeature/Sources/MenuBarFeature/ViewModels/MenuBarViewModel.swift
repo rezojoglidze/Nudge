@@ -83,6 +83,8 @@ public final class MenuBarViewModel {
     public private(set) var isAdjustingSession = false
     public private(set) var isAccessibilityTrusted: Bool
     public private(set) var pointerTestMessage: String?
+    /// Set when a presentation showed the one-time menu bar tip, so closing the panel retires it.
+    @ObservationIgnored private var showedMenuBarTip = false
     private var prefersCustomDuration: Bool
     private var invalidIntervalText: String?
 
@@ -170,6 +172,16 @@ public final class MenuBarViewModel {
             session: engine.activeSession,
             timing: engine.timing()
         ))
+    }
+
+    /// "Nudge stays in your menu bar", once, until it's dismissed or the panel that showed it closes.
+    public var showsMenuBarTip: Bool {
+        !preferences.preferences.hasSeenMenuBarTip && content == .setup
+    }
+
+    public func dismissMenuBarTip() {
+        showedMenuBarTip = false
+        preferences.update { $0.hasSeenMenuBarTip = true }
     }
 
     public var completionSummary: String {
@@ -479,9 +491,11 @@ public final class MenuBarViewModel {
         if presented {
             isAccessibilityTrusted = permissions.isTrusted
             engine.refreshPermissionStatus()
+            showedMenuBarTip = showsMenuBarTip
         } else {
             pointerTestMessage = nil
             engine.acknowledgeCompletion()
+            if showedMenuBarTip { dismissMenuBarTip() }
         }
     }
 

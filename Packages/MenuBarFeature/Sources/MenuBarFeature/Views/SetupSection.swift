@@ -11,6 +11,16 @@ struct SetupSection: View {
 
     var body: some View {
         VStack(spacing: Spacing.medium) {
+            if viewModel.showsMenuBarTip {
+                Callout(
+                    message: "Nudge stays in your menu bar. Click its icon anytime to manage your sessions.",
+                    systemImage: "menubar.arrow.up.rectangle"
+                ) {
+                    Button("Got it", action: viewModel.dismissMenuBarTip)
+                        .buttonStyle(TextActionButtonStyle())
+                }
+                .transition(.reveal(reduceMotion: reduceMotion))
+            }
             ModePicker(selection: $viewModel.mode)
             notice
             if viewModel.movementControlsEnabled {
@@ -33,6 +43,7 @@ struct SetupSection: View {
         .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.reveal), value: viewModel.mode)
         .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.reveal), value: viewModel.isEditingPath)
         .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.reveal), value: viewModel.needsAccess)
+        .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.reveal), value: viewModel.showsMenuBarTip)
     }
 
     @ViewBuilder
