@@ -105,3 +105,42 @@ struct SessionSummaryFormatterTests {
         #expect(body.contains("stayed awake"))
     }
 }
+
+@Suite("Single instance")
+struct InstanceCoordinatorTests {
+    private typealias Instance = InstanceCoordinator.Instance
+    private let now = Date(timeIntervalSinceReferenceDate: 1_000)
+
+    @Test func theFirstCopyKeepsRunning() {
+        let first = Instance(processIdentifier: 40, launchDate: now)
+        let second = Instance(processIdentifier: 41, launchDate: now.addingTimeInterval(5))
+        #expect(InstanceCoordinator.earlierInstance(among: [first, second], than: second) == first)
+        #expect(InstanceCoordinator.earlierInstance(among: [first, second], than: first) == nil)
+    }
+
+    @Test func aCopyAloneIsNeverADuplicate() {
+        let only = Instance(processIdentifier: 40, launchDate: now)
+        #expect(InstanceCoordinator.earlierInstance(among: [only], than: only) == nil)
+        #expect(InstanceCoordinator.earlierInstance(among: [], than: only) == nil)
+    }
+
+    @Test func simultaneousLaunchesAgreeOnOneSurvivor() {
+        let low = Instance(processIdentifier: 40, launchDate: now)
+        let high = Instance(processIdentifier: 52, launchDate: now)
+        #expect(InstanceCoordinator.earlierInstance(among: [low, high], than: high) == low)
+        #expect(InstanceCoordinator.earlierInstance(among: [low, high], than: low) == nil)
+    }
+
+    @Test func theEarliestOfSeveralCopiesIsChosen() {
+        let current = Instance(processIdentifier: 60, launchDate: now.addingTimeInterval(9))
+        let older = Instance(processIdentifier: 70, launchDate: now)
+        let newer = Instance(processIdentifier: 30, launchDate: now.addingTimeInterval(3))
+        #expect(InstanceCoordinator.earlierInstance(among: [newer, current, older], than: current) == older)
+    }
+
+    @Test func missingLaunchDatesFallBackToProcessOrder() {
+        let unknown = Instance(processIdentifier: 12, launchDate: nil)
+        let current = Instance(processIdentifier: 20, launchDate: now)
+        #expect(InstanceCoordinator.earlierInstance(among: [unknown], than: current) == unknown)
+    }
+}
