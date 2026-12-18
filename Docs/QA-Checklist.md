@@ -134,6 +134,10 @@ tccutil reset Accessibility com.joglika.nudge
 - [ ] System / Light / Dark apply to the panel, Settings, and the welcome window immediately.
 - [ ] The app icon is the Orbit mark in Finder, the About page, the Settings sidebar and the panel header; it
       stays legible at 16 pt in Finder's list view.
+- [ ] At 1× and 2×, the panel icon tile starts above the Move pill. In Settings, the brand and pane
+      labels start in the same column. Theme checks sit beside captions, clear of their thumbnails.
+- [ ] Onboarding’s ready illustration uses the selected idle glyph. With the countdown off, switching
+      Cursor, Mouse and Dot keeps the status item width fixed. Check the orbit center in both path cards.
 - [ ] Menu bar icon styles (Cursor, Mouse, Dot) change the icon in every state; Cursor is the Orbit template mark
       and tints correctly in light and dark menu bars and over a colorful wallpaper.
 - [ ] Menu bar countdown (Next nudge, Session time) ticks without the menu bar item changing width.
