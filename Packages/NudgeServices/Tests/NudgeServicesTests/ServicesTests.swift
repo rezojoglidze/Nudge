@@ -1,0 +1,107 @@
+import Carbon.HIToolbox
+import Foundation
+import NudgeCore
+@testable import NudgeServices
+import Testing
+
+@Suite("UserDefaults preferences store")
+@MainActor
+struct UserDefaultsPreferencesStoreTests {
+    private func makeDefaults() throws -> UserDefaults {
+        try #require(UserDefaults(suiteName: "NudgeServicesTests.\(UUID().uuidString)"))
+    }
+
+    @Test func returnsDefaultsWhenNothingIsStored() throws {
+        let store = UserDefaultsPreferencesStore(defaults: try makeDefaults())
+        #expect(store.load() == .default)
+    }
+
+    @Test func savedPreferencesLoadBack() throws {
+        let defaults = try makeDefaults()
+        var preferences = NudgePreferences.default
+        preferences.configuration.movement.style = .circular
+        preferences.appearance.theme = .dark
+        preferences.shortcut = nil
+
+        UserDefaultsPreferencesStore(defaults: defaults).save(preferences)
+
+        #expect(UserDefaultsPreferencesStore(defaults: defaults).load() == preferences)
+    }
+
+    @Test func unreadableDataFallsBackToDefaults() throws {
+        let defaults = try makeDefaults()
+        defaults.set(Data("not json".utf8), forKey: UserDefaultsPreferencesStore.defaultKey)
+        #expect(UserDefaultsPreferencesStore(defaults: defaults).load() == .default)
+    }
+}
+
+@Suite("Power source parsing")
+struct PowerStatusParserTests {
+    private let battery: [String: Any] = ["Type": "InternalBattery", "Current Capacity": 42, "Max Capacity": 100]
+
+    @Test func desktopMacsHaveNoBattery() {
+        let status = PowerStatusParser.status(providingSource: "AC Power", descriptions: [])
+        #expect(status == .externalPower)
+    }
+
+    @Test func dischargingLaptopReportsLevel() {
+        let status = PowerStatusParser.status(providingSource: "Battery Power", descriptions: [battery])
+        #expect(status == PowerStatus(hasBattery: true, isOnBatteryPower: true, batteryLevel: 42))
+    }
+
+    @Test func chargingLaptopIsNotOnBattery() {
+        let status = PowerStatusParser.status(providingSource: "AC Power", descriptions: [battery])
+        #expect(!status.isOnBatteryPower)
+        #expect(status.batteryLevel == 42)
+    }
+
+    @Test func levelIsAPercentageOfMaximumCapacity() {
+        let description: [String: Any] = ["Type": "InternalBattery", "Current Capacity": 3_000, "Max Capacity": 4_000]
+        #expect(PowerStatusParser.status(providingSource: "Battery Power", descriptions: [description]).batteryLevel == 75)
+    }
+
+    @Test func upsAndAccessoriesAreIgnored() {
+        let ups: [String: Any] = ["Type": "UPS", "Current Capacity": 10, "Max Capacity": 100]
+        let status = PowerStatusParser.status(providingSource: "AC Power", descriptions: [ups])
+        #expect(!status.hasBattery)
+    }
+}
+
+@Suite("Carbon modifier mapping")
+struct CarbonModifiersTests {
+    @Test func everyModifierMapsToItsCarbonFlag() {
+        #expect(CarbonModifiers.flags(for: .command) == UInt32(cmdKey))
+        #expect(CarbonModifiers.flags(for: .option) == UInt32(optionKey))
+        #expect(CarbonModifiers.flags(for: .control) == UInt32(controlKey))
+        #expect(CarbonModifiers.flags(for: .shift) == UInt32(shiftKey))
+    }
+
+    @Test func combinedModifiersAreUnioned() {
+        let flags = CarbonModifiers.flags(for: GlobalShortcut.default.modifiers)
+        #expect(flags == UInt32(cmdKey | optionKey | controlKey))
+    }
+}
+
+@Suite("Session summary copy")
+struct SessionSummaryFormatterTests {
+    private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+
+    @Test func movementSessionsMentionNudges() {
+        let summary = SessionSummary(mode: .both, startDate: start, endDate: start, activeDuration: .seconds(5_400), movementCount: 42)
+        let body = SessionSummaryFormatter.notificationBody(for: summary)
+        #expect(body.contains("42 nudges"))
+        #expect(body.contains("1 hour"))
+    }
+
+    @Test func singularNudge() {
+        let summary = SessionSummary(mode: .moveCursor, startDate: start, endDate: start, activeDuration: .seconds(60), movementCount: 1)
+        #expect(SessionSummaryFormatter.notificationBody(for: summary).contains("1 nudge."))
+    }
+
+    @Test func keepAwakeSessionsDoNotMentionNudges() {
+        let summary = SessionSummary(mode: .keepAwake, startDate: start, endDate: start, activeDuration: .seconds(1_800), movementCount: 0)
+        let body = SessionSummaryFormatter.notificationBody(for: summary)
+        #expect(!body.contains("nudge"))
+        #expect(body.contains("stayed awake"))
+    }
+}
