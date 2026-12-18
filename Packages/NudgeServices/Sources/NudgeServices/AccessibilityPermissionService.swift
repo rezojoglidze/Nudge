@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import CoreGraphics
 import NudgeCore
 
@@ -8,7 +9,10 @@ public final class AccessibilityPermissionService: AccessibilityPermissionProvid
 
     public init() {}
 
-    public var isTrusted: Bool { CGPreflightPostEventAccess() }
+    /// Inside a running app, `CGPreflightPostEventAccess` keeps returning its first answer, so it
+    /// never notices the switch being turned on. `AXIsProcessTrusted` follows changes made in System
+    /// Settings, and the same switch is what allows posting pointer events.
+    public var isTrusted: Bool { AXIsProcessTrusted() }
 
     public func requestAccess() {
         _ = CGRequestPostEventAccess()

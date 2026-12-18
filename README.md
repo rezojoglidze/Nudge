@@ -45,7 +45,7 @@ Use `xcrun swift`, not a `swift` from another toolchain on your `PATH`. Keep Der
 
 | Permission | Why | When it's requested |
 |---|---|---|
-| Accessibility | Posting mouse-moved events requires it (`CGRequestPostEventAccess`). | Onboarding, or when starting a session that moves the pointer. |
+| Accessibility | Posting mouse-moved events requires it. Requested with `CGRequestPostEventAccess`, checked with `AXIsProcessTrusted` (it follows changes made in System Settings while Nudge runs). | Onboarding, or when starting a session that moves the pointer. |
 | Notifications | Optional "session complete" banner. | When a session starts with notifications enabled. |
 | Login item | Optional launch at login (`SMAppService`). | When you turn it on in Settings. |
 
