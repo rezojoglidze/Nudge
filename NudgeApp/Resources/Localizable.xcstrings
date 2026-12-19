@@ -1,0 +1,26 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Close Window" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ფანჯრის დახურვა"
+          }
+        }
+      }
+    },
+    "Welcome to Nudge" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოგესალმებათ Nudge"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

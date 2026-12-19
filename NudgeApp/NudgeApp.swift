@@ -1,4 +1,5 @@
 import AppKit
+import NudgeCore
 import SettingsFeature
 import SwiftUI
 
@@ -14,7 +15,7 @@ struct NudgeApp: App {
         }
         .commands {
             CommandGroup(before: .windowSize) {
-                Button("Close Window") {
+                Button(String.localized("Close Window")) {
                     NSApplication.shared.sendAction(#selector(NSWindow.performClose(_:)), to: nil, from: nil)
                 }
                 .keyboardShortcut("w")

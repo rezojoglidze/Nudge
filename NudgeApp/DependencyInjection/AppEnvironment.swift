@@ -40,6 +40,7 @@ final class AppEnvironment {
         let shortcuts = CarbonShortcutService()
         let notifier = UserNotificationService()
         let preferences = PreferencesController(store: UserDefaultsPreferencesStore())
+        Localization.language = preferences.preferences.language
         let engine = SessionEngine(
             preferences: preferences,
             dependencies: SessionEngine.Dependencies(
@@ -194,6 +195,9 @@ final class AppEnvironment {
 
     private func preferencesDidChange(from old: NudgePreferences, to new: NudgePreferences) {
         engine.preferencesDidChange(from: old, to: new)
+        if old.language != new.language {
+            Localization.language = new.language
+        }
         if old.appearance.theme != new.appearance.theme {
             ThemeController.apply(new.appearance.theme)
         }

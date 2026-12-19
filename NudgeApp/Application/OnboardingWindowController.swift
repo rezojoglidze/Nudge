@@ -1,4 +1,5 @@
 import AppKit
+import NudgeCore
 import OnboardingFeature
 import SwiftUI
 
@@ -46,7 +47,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private func makeWindow(rootView: OnboardingView) -> NSWindow {
         let window = NSWindow(contentViewController: NSHostingController(rootView: rootView))
         window.styleMask = [.titled, .closable, .fullSizeContentView]
-        window.title = "Welcome to Nudge"
+        window.title = .localized("Welcome to Nudge")
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true
