@@ -1,7 +1,30 @@
-# Nudge
+<p align="center">
+  <img src="NudgeApp/Resources/Assets.xcassets/AppIcon.appiconset/Nudge-256@2x.png" width="128" height="128" alt="Nudge app icon: a folded pointer with a curved trail">
+</p>
 
-A native macOS menu bar utility that gently moves the pointer at an interval you choose, and can keep
-your Mac awake, but only while you're away. Built with Swift 6, SwiftUI, and Swift Concurrency.
+<h1 align="center">Nudge</h1>
+
+<p align="center"><strong>One session at a time.</strong></p>
+
+<p align="center">
+  A native macOS menu bar utility that gently moves the pointer at an interval you choose, and can keep
+  your Mac awake, but only while you're away.<br>
+  Swift 6 · SwiftUI · Swift Concurrency · macOS 14+ · English and ქართული
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/panel-dark.png">
+    <img src="Docs/Screenshots/panel-light.png" width="760" alt="The Nudge panel: setting up a session on the left, a running session counting down to the next nudge on the right">
+  </picture>
+</p>
+
+A menu bar utility should answer two questions at a glance: *what will happen if I press Start?* and,
+once it's running, *what is it doing now?* Nudge's panel is built around exactly those two moments.
+Setup shows only the controls the chosen mode uses. A running session becomes a dial, a labeled clock
+and a plain account of what's happening, with Pause and Stop right below.
+
+## Features
 
 - **Gentle movement.** Subtle, circular, horizontal, or vertical, every 15 s, 30 s, 1 min, 5 min, or a
   custom interval. The pointer returns to where it was. The panel illustrates the path without moving it;
@@ -12,7 +35,26 @@ your Mac awake, but only while you're away. Built with Swift 6, SwiftUI, and Swi
 - **Sessions.** 15 min to 4 hr, a custom length, until a time of day, or until you stop. Pause and resume.
 - **Automation.** Pause when the screen locks, the battery is low, or the Mac runs on battery. Launch at
   login, a global shortcut (⌃⌥⌘N by default), and a notification when a session ends.
+- **Two languages.** English and Georgian, switched in Settings → General and applied immediately.
 - **Private.** No network access, no analytics, no accounts. It never reads what you type.
+
+## A quick tour
+
+Five small tasks that show what Nudge is for. Each takes under a minute.
+
+1. **Keep a download alive for an hour.** Choose **Awake**, leave *Keep display on* off, set the duration
+   to **1 hr** and press Start. The Mac stays awake while the screen is free to sleep, and the panel shows how
+   long is left.
+2. **Move only after you step away.** Choose **Both**, a circle, every 15 s, and *Start after* 1 minute.
+   Start, then leave the mouse alone. The panel says it's waiting for idle, then counts down to the next
+   nudge. Use the trackpad and Nudge waits for you to go idle again.
+3. **Preview before you commit.** Change the path or distance and watch the illustration replay it.
+   It never touches your real pointer; **Test real pointer** does, once and on purpose.
+4. **Recover from missing access.** Turn Nudge off in System Settings → Privacy & Security →
+   Accessibility during a session. It pauses with *Needs access*, says what's missing and offers
+   **Allow Access…**, then resumes on its own when you turn access back on. **Awake** never needs that permission at all.
+5. **Run it from anywhere.** Press ⌃⌥⌘N to start or pause without opening the panel, or set your own
+   shortcut in Settings → Shortcuts.
 
 ## Requirements
 
@@ -130,6 +172,13 @@ process ever exits unexpectedly). Explicit sleep, closing the lid, and locking t
 
 ### Languages
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/languages-dark.png">
+    <img src="Docs/Screenshots/languages-light.png" width="760" alt="Settings → General with ქართული selected, beside a running session shown in Georgian">
+  </picture>
+</p>
+
 - English (the source and fallback) and Georgian. Choose in **Settings → General → Language**; the
   panel, Settings, onboarding, the menu bar item's VoiceOver label and notifications switch immediately,
   without relaunching. The choice is saved with the other preferences (`NudgePreferences.language`).
@@ -140,6 +189,31 @@ process ever exits unexpectedly). Explicit sleep, closing the lid, and locking t
   person's region and 12/24-hour clock.
 - Key names (Control, Esc, Delete) and macOS pane names (System Settings, Accessibility) stay in English,
   because keyboards print them that way and macOS isn't localized into Georgian.
+
+## Design
+
+The design direction is **Orbit**: deep plum and graphite surfaces, a warm peach accent, and a night-sky
+illustration whose thin orbital lines show the path your pointer will take. The path is the focal
+point. The graphic stays behind the task and never gets in the way of Start.
+
+- **Mode decides what you see.** Awake hides every movement control; Move hides the display option.
+  Dependent rows appear only when they apply, so nothing on screen is there just to be disabled.
+- **Color marks selection; words carry meaning.** Position, text and symbols say what a control does,
+  and every text pair meets WCAG AA in light and dark mode.
+- **Motion explains, then rests.** A changed path plays once (about a second) and stops, with an explicit
+  replay. Presses, page changes and reveals take 140–230 ms. Reduce Motion turns all of it off and shows
+  the final frame.
+- **One clock at a time.** While running, the dial counts down to the next nudge and the session's end
+  stays secondary. While waiting for idle it shows no countdown at all, because a ticking clock would
+  mislead whenever you keep working.
+- **System type, monospaced digits.** Changing numbers never shift the layout, in the panel or in the
+  menu bar countdown.
+
+**The mark.** A folded pointer leaves a curved trail in negative space. The color icon and the
+monochrome menu bar template share one silhouette; the vector masters live in [`Docs/Brand/`](Docs/Brand).
+
+Tokens, components, every screen and state, and the rules for changing them are in
+[`Docs/Design-Context.md`](Docs/Design-Context.md).
 
 ## Architecture
 
@@ -183,7 +257,8 @@ Nudge/
 ├── Packages/            NudgeCore, NudgeServices, NudgeDesignSystem, MenuBarFeature, SettingsFeature, OnboardingFeature
 ├── Tools/SnapshotRenderer   renders every screen for design review
 ├── Scripts/             test.sh, snapshots.sh
-└── Docs/                QA-Checklist.md, Design-Context.md, Brand/ (icon and menu bar mark vector masters)
+└── Docs/                QA-Checklist.md, Design-Context.md, Brand/ (icon and menu bar mark vector masters),
+                         Screenshots/ (README images)
 ```
 
 ## Testing
@@ -197,8 +272,8 @@ controls each state shows), every live-session presentation, the movement illust
 onboarding.
 
 `Scripts/snapshots.sh <dir> [en|ka]` renders every popover state, Settings pane, and onboarding step in light and
-dark mode, plus a design-system gallery, in English or Georgian. Liquid Glass is composited by the window server and doesn't
-appear in these renders.
+dark mode, plus a design-system gallery, in English or Georgian. The README images in `Docs/Screenshots` are
+made from these renders. Liquid Glass is composited by the window server and doesn't appear in them.
 
 Behavior that needs a real Mac (actual pointer movement, sleep and wake, locking, battery transitions,
 permissions) is covered by [`Docs/QA-Checklist.md`](Docs/QA-Checklist.md).
