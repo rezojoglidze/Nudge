@@ -104,9 +104,9 @@ public struct OrbitCard<Copy: View>: View {
                 }
                 .buttonStyle(ToolButtonStyle(foreground: Palette.Orbit.control, hoverFill: .white.opacity(0.12)))
                 .padding(Spacing.xSmall + 2)
-                .help("Replay the path. Your pointer stays still.")
-                .accessibilityLabel("Replay \(style.title.lowercased()) preview")
-                .accessibilityHint("Shows the path without moving your pointer")
+                .help(String.localized("Replay the path. Your pointer stays still."))
+                .accessibilityLabel(String.localized("Replay \(style.title.localizedLowercase) preview"))
+                .accessibilityHint(String.localized("Shows the path without moving your pointer"))
             }
         }
         .clipShape(shape)
@@ -130,12 +130,14 @@ public struct OrbitCaption<Action: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
-            Text("Pointer path")
+            Text(String.localized("Pointer path"))
                 .font(Typography.supporting)
                 .foregroundStyle(Palette.Orbit.caption)
             Text(style.title)
                 .font(titleFont)
                 .tracking(Typography.movementTitleTracking)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundStyle(Palette.Orbit.title)
                 .contentTransition(.opacity)
             Text(distanceLabel)
@@ -213,7 +215,7 @@ public struct AwakeCard: View {
                 .foregroundStyle(Palette.Orbit.title)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxSmall) {
-                Text("Keep Mac awake")
+                Text(String.localized("Keep Mac awake"))
                     .font(Typography.stateTitle)
                     .tracking(Typography.stateTitleTracking)
                     .foregroundStyle(Palette.Orbit.title)

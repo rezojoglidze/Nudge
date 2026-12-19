@@ -57,6 +57,8 @@ public enum Metrics {
     public static let orbitLinesShare: CGFloat = 0.68
     public static let pairHeight: CGFloat = 62
     public static let primaryButtonHeight: CGFloat = 41
+    /// How far an action's label may shrink to stay on one line when a translation runs long.
+    public static let actionLabelMinimumScale: CGFloat = 0.8
     /// Stop keeps a fixed share of the action row, so Pause and Resume never move it.
     public static let secondaryActionShare: CGFloat = 0.38
     public static let dialDiameter: CGFloat = 97

@@ -21,6 +21,8 @@ public struct PrimaryButtonStyle: ButtonStyle {
             configuration.label
                 .font(Typography.primaryAction)
                 .tracking(Typography.primaryActionTracking)
+                .lineLimit(1)
+                .minimumScaleFactor(Metrics.actionLabelMinimumScale)
                 .foregroundStyle(Palette.onAccent)
                 .frame(maxWidth: .infinity, minHeight: Metrics.primaryButtonHeight)
                 .background {
@@ -65,6 +67,8 @@ public struct SecondaryButtonStyle: ButtonStyle {
             configuration.label
                 .font(Typography.primaryAction)
                 .tracking(Typography.primaryActionTracking)
+                .lineLimit(1)
+                .minimumScaleFactor(Metrics.actionLabelMinimumScale)
                 .foregroundStyle(destructiveHover ? Palette.critical : Palette.titleText)
                 .frame(maxWidth: .infinity, minHeight: Metrics.primaryButtonHeight)
                 .background(shape.fill(destructiveHover ? Palette.critical.opacity(0.1) : isHovered ? Palette.nav : Palette.press))

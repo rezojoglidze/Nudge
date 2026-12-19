@@ -25,7 +25,7 @@ public struct ModePicker: View {
         }
         .opacity(isEnabled ? 1 : 0.5)
         .accessibilityRepresentation {
-            Picker("Session mode", selection: $selection) {
+            Picker(String.localized("Session mode"), selection: $selection) {
                 ForEach(ActivityMode.allCases, id: \.self) { mode in
                     Text(mode.title).tag(mode)
                 }

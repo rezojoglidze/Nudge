@@ -3,9 +3,9 @@ import NudgeCore
 extension MenuBarIconStyle {
     public var title: String {
         switch self {
-        case .cursor: "Cursor"
-        case .mouse: "Mouse"
-        case .dot: "Dot"
+        case .cursor: .localized("Cursor")
+        case .mouse: .localized("Mouse")
+        case .dot: .localized("Dot")
         }
     }
 

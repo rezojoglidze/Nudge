@@ -1,0 +1,636 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld hr" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld სთ"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld წთ"
+          }
+        }
+      }
+    },
+    "%lld min %lld sec" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld წთ %lld წმ"
+          }
+        }
+      }
+    },
+    "%lld pt" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld პტ"
+          }
+        }
+      }
+    },
+    "%lld sec" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld წმ"
+          }
+        }
+      }
+    },
+    "%lldh" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld სთ"
+          }
+        }
+      }
+    },
+    "%lldm" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld წთ"
+          }
+        }
+      }
+    },
+    "%lldm %llds" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld წთ %lld წმ"
+          }
+        }
+      }
+    },
+    "%llds" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld წმ"
+          }
+        }
+      }
+    },
+    "A movement is in progress. Try again in a moment." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოძრაობა მიმდინარეობს. სცადეთ ცოტა ხანში."
+          }
+        }
+      }
+    },
+    "Accessibility access was turned off" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility-ის წვდომა გამოირთო"
+          }
+        }
+      }
+    },
+    "Allow Accessibility access in System Settings, then test again." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაუშვით Accessibility-ის წვდომა System Settings-ში და ისევ სცადეთ."
+          }
+        }
+      }
+    },
+    "Awake" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ფხიზლად"
+          }
+        }
+      }
+    },
+    "Battery low" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ბატარეა იწურება"
+          }
+        }
+      }
+    },
+    "Both" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ორივე"
+          }
+        }
+      }
+    },
+    "Circle" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წრე"
+          }
+        }
+      }
+    },
+    "Circle: follow a loop back to the starting point." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წრე: წრიულად მოძრაობს და საწყის წერტილს უბრუნდება."
+          }
+        }
+      }
+    },
+    "Cursor" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კურსორი"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მუქი"
+          }
+        }
+      }
+    },
+    "Distance" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მანძილი"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მზადაა"
+          }
+        }
+      }
+    },
+    "Dot" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წერტილი"
+          }
+        }
+      }
+    },
+    "Error" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შეცდომა"
+          }
+        }
+      }
+    },
+    "Horizontal" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "თარაზული"
+          }
+        }
+      }
+    },
+    "Horizontal: move sideways and back." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "თარაზული: გვერდზე გადადის და ბრუნდება."
+          }
+        }
+      }
+    },
+    "Keep Mac awake" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-ის ფხიზლად დატოვება"
+          }
+        }
+      }
+    },
+    "Keep awake" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ფხიზლად დატოვება"
+          }
+        }
+      }
+    },
+    "Keeps your Mac awake. The pointer stays still." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac ფხიზლად რჩება. კურსორი არ მოძრაობს."
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ღია"
+          }
+        }
+      }
+    },
+    "Mouse" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაუსი"
+          }
+        }
+      }
+    },
+    "Move" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოძრაობა"
+          }
+        }
+      }
+    },
+    "Move & keep awake" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოძრაობა და ფხიზლად დატოვება"
+          }
+        }
+      }
+    },
+    "Move pointer" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კურსორის მოძრაობა"
+          }
+        }
+      }
+    },
+    "Movement pattern" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოძრაობის ტრაექტორია"
+          }
+        }
+      }
+    },
+    "Moves the pointer and keeps your Mac awake." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ამოძრავებს კურსორს და Mac-ს ფხიზლად ტოვებს."
+          }
+        }
+      }
+    },
+    "Moves the pointer only. Your Mac sleeps as usual." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მხოლოდ ამოძრავებს კურსორს. Mac ჩვეულებრივ იძინებს."
+          }
+        }
+      }
+    },
+    "Needs access" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საჭიროა წვდომა"
+          }
+        }
+      }
+    },
+    "Next nudge" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შემდეგი ბიძგი"
+          }
+        }
+      }
+    },
+    "Nudge couldn’t move your pointer. Check Accessibility access and try again." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge-მა ვერ ამოძრავა კურსორი. შეამოწმეთ Accessibility-ის წვდომა და ისევ სცადეთ."
+          }
+        }
+      }
+    },
+    "Nudge couldn’t read or move the pointer." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge-მა ვერ წაიკითხა ან ამოძრავა კურსორი."
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამორთული"
+          }
+        }
+      }
+    },
+    "On battery power" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ბატარეაზე მუშაობს"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პაუზა"
+          }
+        }
+      }
+    },
+    "Pointer path" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კურსორის ბილიკი"
+          }
+        }
+      }
+    },
+    "Ready" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მზადაა"
+          }
+        }
+      }
+    },
+    "Replay %@ preview" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ბილიკის ხელახლა ჩვენება"
+          }
+        }
+      }
+    },
+    "Replay the path. Your pointer stays still." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ბილიკის ხელახლა ჩვენება. კურსორი ადგილზე რჩება."
+          }
+        }
+      }
+    },
+    "Running" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მუშაობს"
+          }
+        }
+      }
+    },
+    "Screen locked" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ეკრანი დაბლოკილია"
+          }
+        }
+      }
+    },
+    "Session mode" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სესიის რეჟიმი"
+          }
+        }
+      }
+    },
+    "Session time" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სესიის დრო"
+          }
+        }
+      }
+    },
+    "Shows the path without moving your pointer" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აჩვენებს ბილიკს კურსორის გადაადგილების გარეშე"
+          }
+        }
+      }
+    },
+    "Status: %@" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სტატუსი: %@"
+          }
+        }
+      }
+    },
+    "Subtle" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მსუბუქი"
+          }
+        }
+      }
+    },
+    "Subtle: move one point diagonally and back." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მსუბუქი: ერთი პუნქტით დიაგონალზე და უკან."
+          }
+        }
+      }
+    },
+    "System" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სისტემური"
+          }
+        }
+      }
+    },
+    "The test stopped because you moved the pointer. Try again." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ტესტი შეწყდა, რადგან კურსორი გაამოძრავეთ. ისევ სცადეთ."
+          }
+        }
+      }
+    },
+    "Until %@" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-მდე"
+          }
+        }
+      }
+    },
+    "Until stopped" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაჩერებამდე"
+          }
+        }
+      }
+    },
+    "Vertical" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შვეული"
+          }
+        }
+      }
+    },
+    "Vertical: move up or down and back." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შვეული: ზემოთ ან ქვემოთ და უკან."
+          }
+        }
+      }
+    },
+    "Waiting" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ლოდინი"
+          }
+        }
+      }
+    },
+    "macOS didn’t allow Nudge to keep the Mac awake." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS-მა Nudge-ს Mac-ის ფხიზლად დატოვების უფლება არ მისცა."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

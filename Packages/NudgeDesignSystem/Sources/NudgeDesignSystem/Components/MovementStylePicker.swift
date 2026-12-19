@@ -11,7 +11,7 @@ public struct MovementStylePicker: View {
 
     public var body: some View {
         SegmentedPicker(
-            "Movement pattern",
+            .localized("Movement pattern"),
             options: MovementStyle.allCases,
             selection: $selection,
             selectedTint: Palette.accent,
@@ -57,7 +57,7 @@ public struct DistanceSlider: View {
     public var body: some View {
         HStack(spacing: Spacing.small) {
             Slider(value: $value, in: range) {
-                Text("Distance")
+                Text(String.localized("Distance"))
             } onEditingChanged: { editing in
                 if !editing { onEditingEnded() }
             }

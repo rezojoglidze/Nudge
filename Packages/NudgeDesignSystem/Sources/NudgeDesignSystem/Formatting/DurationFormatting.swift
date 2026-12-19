@@ -17,13 +17,25 @@ public enum CountdownFormatter {
 public enum DurationText {
     /// "15 min", "1 hr", "1 hr, 30 min".
     public static func abbreviated(_ duration: Duration) -> String {
-        duration.formatted(.units(allowed: [.hours, .minutes], width: .abbreviated, maximumUnitCount: 2))
+        duration.formatted(.units(allowed: [.hours, .minutes], width: .abbreviated, maximumUnitCount: 2).locale(Localization.locale))
     }
 
     /// "15 seconds", "1 minute", "1 hour, 30 minutes".
     public static func spoken(_ duration: Duration) -> String {
-        duration.formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide, maximumUnitCount: 2))
+        duration.formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide, maximumUnitCount: 2).locale(Localization.locale))
     }
+}
+
+public enum TimeText {
+    /// "5:30 PM", or "17:30" where the person's clock is 24-hour.
+    public static func shortened(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Localization.locale))
+    }
+}
+
+extension MovementDistance {
+    /// "8 pt".
+    public var label: String { .localized("\(points) pt") }
 }
 
 extension MovementInterval {
@@ -31,19 +43,19 @@ extension MovementInterval {
     public var shortLabel: String {
         let minutes = seconds / 60
         let remainder = seconds % 60
-        if seconds < 60 { return "\(seconds)s" }
-        if remainder != 0 { return "\(minutes)m \(remainder)s" }
-        if minutes % 60 == 0 { return "\(minutes / 60)h" }
-        return "\(minutes)m"
+        if seconds < 60 { return .localized("\(seconds)s") }
+        if remainder != 0 { return .localized("\(minutes)m \(remainder)s") }
+        if minutes % 60 == 0 { return .localized("\(minutes / 60)h") }
+        return .localized("\(minutes)m")
     }
 
     /// A chosen value: "5 sec", "1 min", "1 min 30 sec", "1 hr".
     public var valueLabel: String {
         let minutes = seconds / 60
         let remainder = seconds % 60
-        if seconds < 60 { return "\(seconds) sec" }
-        if minutes == 60 { return "1 hr" }
-        return remainder == 0 ? "\(minutes) min" : "\(minutes) min \(remainder) sec"
+        if seconds < 60 { return .localized("\(seconds) sec") }
+        if minutes == 60 { return .localized("\(1) hr") }
+        return remainder == 0 ? .localized("\(minutes) min") : .localized("\(minutes) min \(remainder) sec")
     }
 }
 
@@ -57,7 +69,7 @@ extension IdleThreshold {
 
 extension TimeOfDay {
     public func label(calendar: Calendar = .current) -> String {
-        date(on: Date(), calendar: calendar).formatted(date: .omitted, time: .shortened)
+        TimeText.shortened(date(on: Date(), calendar: calendar))
     }
 }
 
@@ -65,8 +77,8 @@ extension SessionDuration {
     public var label: String {
         switch self {
         case .length(let length): length.label
-        case .until(let time): "Until \(time.label())"
-        case .indefinite: "Until stopped"
+        case .until(let time): .localized("Until \(time.label())")
+        case .indefinite: .localized("Until stopped")
         }
     }
 }

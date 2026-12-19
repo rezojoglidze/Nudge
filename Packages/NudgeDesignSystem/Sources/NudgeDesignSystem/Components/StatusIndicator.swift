@@ -25,6 +25,6 @@ public struct StatusIndicator: View {
         .foregroundStyle(tone.color)
         .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.value), value: title)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Status: \(title)"))
+        .accessibilityLabel(String.localized("Status: \(title)"))
     }
 }

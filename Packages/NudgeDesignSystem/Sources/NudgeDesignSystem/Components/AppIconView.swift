@@ -37,7 +37,7 @@ public struct BrandMark: View {
                 .frame(width: side, height: side)
                 .shadow(color: Palette.shadow, radius: 1, y: 1)
             VStack(alignment: .leading, spacing: 0) {
-                Text("Nudge")
+                Text(verbatim: "Nudge")
                     .font(font)
                     .tracking(Typography.brandTracking)
                     .foregroundStyle(Palette.primaryText)

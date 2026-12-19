@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "NudgeDesignSystem",
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "NudgeDesignSystem", targets: ["NudgeDesignSystem"]),
@@ -13,7 +14,8 @@ let package = Package(
     targets: [
         .target(
             name: "NudgeDesignSystem",
-            dependencies: [.product(name: "NudgeCore", package: "NudgeCore")]
+            dependencies: [.product(name: "NudgeCore", package: "NudgeCore")],
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "NudgeDesignSystemTests",
