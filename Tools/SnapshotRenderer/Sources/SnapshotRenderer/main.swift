@@ -157,6 +157,9 @@ func run() async {
     if arguments.count > 2, let icon = NSImage(contentsOfFile: arguments[2]) {
         NSApplication.shared.applicationIconImage = icon
     }
+    if arguments.count > 3, let language = AppLanguage(rawValue: arguments[3]) {
+        Localization.language = language
+    }
     let renderer = SnapshotRenderer(output: output)
 
     renderer.render("design-system") { DesignSystemGallery() }
