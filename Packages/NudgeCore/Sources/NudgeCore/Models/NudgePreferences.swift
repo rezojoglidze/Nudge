@@ -5,6 +5,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
     public var keepAwake: KeepAwakeOptions
     public var automation: AutomationPreferences
     public var appearance: AppearancePreferences
+    public var language: AppLanguage
     /// `nil` means the user removed the shortcut.
     public var shortcut: GlobalShortcut?
     public var rememberConfiguration: Bool
@@ -17,6 +18,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         keepAwake: .default,
         automation: .default,
         appearance: .default,
+        language: .default,
         shortcut: .default,
         rememberConfiguration: true,
         hasCompletedOnboarding: false,
@@ -28,6 +30,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         keepAwake: KeepAwakeOptions,
         automation: AutomationPreferences,
         appearance: AppearancePreferences,
+        language: AppLanguage,
         shortcut: GlobalShortcut?,
         rememberConfiguration: Bool,
         hasCompletedOnboarding: Bool,
@@ -37,6 +40,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         self.keepAwake = keepAwake
         self.automation = automation
         self.appearance = appearance
+        self.language = language
         self.shortcut = shortcut
         self.rememberConfiguration = rememberConfiguration
         self.hasCompletedOnboarding = hasCompletedOnboarding
@@ -48,6 +52,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         case keepAwake
         case automation
         case appearance
+        case language
         case shortcut
         case rememberConfiguration
         case hasCompletedOnboarding
@@ -61,6 +66,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         keepAwake = container.decode(forKey: .keepAwake, default: fallback.keepAwake)
         automation = container.decode(forKey: .automation, default: fallback.automation)
         appearance = container.decode(forKey: .appearance, default: fallback.appearance)
+        language = container.decode(forKey: .language, default: fallback.language)
         shortcut = container.contains(.shortcut)
             ? (try? container.decodeIfPresent(GlobalShortcut.self, forKey: .shortcut)) ?? nil
             : fallback.shortcut
@@ -76,6 +82,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         try container.encode(keepAwake, forKey: .keepAwake)
         try container.encode(automation, forKey: .automation)
         try container.encode(appearance, forKey: .appearance)
+        try container.encode(language, forKey: .language)
         try container.encode(shortcut, forKey: .shortcut)
         try container.encode(rememberConfiguration, forKey: .rememberConfiguration)
         try container.encode(hasCompletedOnboarding, forKey: .hasCompletedOnboarding)

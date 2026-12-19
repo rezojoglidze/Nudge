@@ -1,0 +1,56 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Choose a distance between %lld and %lld points." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აირჩიეთ მანძილი %lld-დან %lld პუნქტამდე."
+          }
+        }
+      }
+    },
+    "Choose a duration between %lld minute and %lld hours." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აირჩიეთ ხანგრძლივობა %lld წუთიდან %lld საათამდე."
+          }
+        }
+      }
+    },
+    "Choose a valid time of day." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აირჩიეთ სწორი დრო."
+          }
+        }
+      }
+    },
+    "Choose an idle time between %lld seconds and %lld minutes." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აირჩიეთ უმოქმედობის დრო %lld წამიდან %lld წუთამდე."
+          }
+        }
+      }
+    },
+    "Choose an interval between %lld seconds and %lld minutes." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აირჩიეთ ინტერვალი %lld წამიდან %lld წუთამდე."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

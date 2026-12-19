@@ -14,18 +14,18 @@ extension ConfigurationError: LocalizedError {
         switch self {
         case .intervalOutOfRange:
             let range = MovementInterval.range
-            return "Choose an interval between \(range.lowerBound) seconds and \(range.upperBound / 60) minutes."
+            return .localized("Choose an interval between \(range.lowerBound) seconds and \(range.upperBound / 60) minutes.")
         case .distanceOutOfRange:
             let range = MovementDistance.range
-            return "Choose a distance between \(range.lowerBound) and \(range.upperBound) points."
+            return .localized("Choose a distance between \(range.lowerBound) and \(range.upperBound) points.")
         case .sessionLengthOutOfRange:
             let range = SessionLength.range
-            return "Choose a duration between \(range.lowerBound) minute and \(range.upperBound / 60) hours."
+            return .localized("Choose a duration between \(range.lowerBound) minute and \(range.upperBound / 60) hours.")
         case .idleThresholdOutOfRange:
             let range = IdleThreshold.range
-            return "Choose an idle time between \(range.lowerBound) seconds and \(range.upperBound / 60) minutes."
+            return .localized("Choose an idle time between \(range.lowerBound) seconds and \(range.upperBound / 60) minutes.")
         case .invalidTimeOfDay:
-            return "Choose a valid time of day."
+            return .localized("Choose a valid time of day.")
         }
     }
 }
