@@ -22,7 +22,7 @@ public final class UserNotificationService: NSObject, SessionNotifying, UNUserNo
 
     public func notifySessionCompleted(_ summary: SessionSummary) async {
         let content = UNMutableNotificationContent()
-        content.title = "Session complete"
+        content.title = .localized("Session complete")
         content.body = SessionSummaryFormatter.notificationBody(for: summary)
         content.sound = .default
         let request = UNNotificationRequest(identifier: Self.completionIdentifier, content: content, trigger: nil)
@@ -39,13 +39,15 @@ public final class UserNotificationService: NSObject, SessionNotifying, UNUserNo
 
 enum SessionSummaryFormatter {
     static func notificationBody(for summary: SessionSummary) -> String {
-        let duration = summary.activeDuration.formatted(.units(allowed: [.hours, .minutes], width: .wide, maximumUnitCount: 2))
+        let duration = summary.activeDuration.formatted(
+            .units(allowed: [.hours, .minutes], width: .wide, maximumUnitCount: 2).locale(Localization.locale)
+        )
         switch summary.mode {
         case .keepAwake:
-            return "Your Mac stayed awake for \(duration)."
+            return .localized("Your Mac stayed awake for \(duration).")
         case .moveCursor, .both:
-            let nudges = summary.movementCount == 1 ? "1 nudge" : "\(summary.movementCount) nudges"
-            return "Nudge kept your Mac active for \(duration) with \(nudges)."
+            let nudges = String.localized("\(summary.movementCount) nudges")
+            return .localized("Nudge kept your Mac active for \(duration) with \(nudges).")
         }
     }
 }
