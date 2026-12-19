@@ -1,0 +1,256 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A gentle nudge" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნაზი ბიძგი"
+          }
+        }
+      }
+    },
+    "Access granted" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წვდომა დაშვებულია"
+          }
+        }
+      }
+    },
+    "Allow Accessibility Access" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაუშვით Accessibility-ის წვდომა"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "უკან"
+          }
+        }
+      }
+    },
+    "Click Open System Settings." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დააწკაპუნეთ „პარამეტრების გახსნაზე“."
+          }
+        }
+      }
+    },
+    "Come back here. Nudge notices automatically." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაბრუნდით აქ. Nudge ამას ავტომატურად შეამჩნევს."
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაგრძელება"
+          }
+        }
+      }
+    },
+    "Get Started" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაწყება"
+          }
+        }
+      }
+    },
+    "Keep awake works without it." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„ფხიზლად“ რეჟიმი მის გარეშეც მუშაობს."
+          }
+        }
+      }
+    },
+    "Keeps your Mac awake and your status active, only while you’re away." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac ფხიზლად და თქვენი სტატუსი აქტიური რჩება — მხოლოდ მაშინ, როცა შორს ხართ."
+          }
+        }
+      }
+    },
+    "Moves the pointer slightly at the interval you choose, then puts it back." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არჩეული ინტერვალით ოდნავ ამოძრავებს კურსორს და უკან აბრუნებს."
+          }
+        }
+      }
+    },
+    "Nudge lives in your menu bar. Click its icon to choose an interval and start a session." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge მენიუს ზოლში ცხოვრობს. დააწკაპუნეთ მის ხატულაზე, აირჩიეთ ინტერვალი და დაიწყეთ სესია."
+          }
+        }
+      }
+    },
+    "Open System Settings" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პარამეტრების გახსნა"
+          }
+        }
+      }
+    },
+    "Optionally keeps your Mac and display from sleeping." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სურვილისამებრ არ აძინებს Mac-სა და ეკრანს."
+          }
+        }
+      }
+    },
+    "Out of your way" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ხელს არ გიშლით"
+          }
+        }
+      }
+    },
+    "Pauses the moment you touch the mouse, trackpad, or keyboard." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩერდება, როგორც კი მაუსს, თრეკპადს ან კლავიატურას შეეხებით."
+          }
+        }
+      }
+    },
+    "Press" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დააჭირეთ"
+          }
+        }
+      }
+    },
+    "Skip for Now" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ახლა გამოტოვება"
+          }
+        }
+      }
+    },
+    "Stays awake" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ფხიზლად რჩება"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნაბიჯი %lld / %lld"
+          }
+        }
+      }
+    },
+    "Turn on Nudge in the Accessibility list." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩართეთ Nudge Accessibility-ის სიაში."
+          }
+        }
+      }
+    },
+    "Welcome to Nudge" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოგესალმებათ Nudge"
+          }
+        }
+      }
+    },
+    "You’re all set" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყველაფერი მზადაა"
+          }
+        }
+      }
+    },
+    "macOS requires Accessibility access for apps that move the pointer. Nudge uses it only to post pointer movement. It never reads your screen or what you type." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS კურსორის ამამოძრავებელ აპებს Accessibility-ის წვდომას სთხოვს. Nudge მას მხოლოდ კურსორის გადასაადგილებლად იყენებს და არასდროს კითხულობს ეკრანს ან აკრეფილ ტექსტს."
+          }
+        }
+      }
+    },
+    "to start or pause from anywhere." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნებისმიერი ადგილიდან დასაწყებად ან დასაპაუზებლად."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

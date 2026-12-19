@@ -8,9 +8,9 @@ struct PermissionStep: View {
     var body: some View {
         VStack(spacing: Spacing.xLarge) {
             VStack(spacing: Spacing.medium) {
-                Text("Allow Accessibility Access")
+                Text(String.localized("Allow Accessibility Access"))
                     .font(Typography.displayTitle)
-                Text("macOS requires Accessibility access for apps that move the pointer. Nudge uses it only to post pointer movement. It never reads your screen or what you type.")
+                Text(String.localized("macOS requires Accessibility access for apps that move the pointer. Nudge uses it only to post pointer movement. It never reads your screen or what you type."))
                     .font(Typography.displaySubtitle)
                     .foregroundStyle(Palette.secondaryText)
                     .multilineTextAlignment(.center)
@@ -20,20 +20,20 @@ struct PermissionStep: View {
             SettingsRowIllustration(isOn: viewModel.isPermissionGranted)
 
             if viewModel.isPermissionGranted {
-                Label("Access granted", systemImage: "checkmark.circle.fill")
+                Label(String.localized("Access granted"), systemImage: "checkmark.circle.fill")
                     .font(Typography.labelEmphasized)
                     .foregroundStyle(Palette.accent)
                     .transition(.opacity)
             } else {
                 VStack(alignment: .leading, spacing: Spacing.small) {
-                    InstructionRow(number: 1, text: "Click Open System Settings.")
-                    InstructionRow(number: 2, text: "Turn on Nudge in the Accessibility list.")
-                    InstructionRow(number: 3, text: "Come back here. Nudge notices automatically.")
+                    InstructionRow(number: 1, text: .localized("Click Open System Settings."))
+                    InstructionRow(number: 2, text: .localized("Turn on Nudge in the Accessibility list."))
+                    InstructionRow(number: 3, text: .localized("Come back here. Nudge notices automatically."))
                 }
                 VStack(spacing: Spacing.xxSmall) {
-                    Button("Skip for Now", action: viewModel.advance)
+                    Button(String.localized("Skip for Now"), action: viewModel.advance)
                         .buttonStyle(QuietButtonStyle())
-                    Text("Keep awake works without it.")
+                    Text(String.localized("Keep awake works without it."))
                         .font(Typography.caption)
                         .foregroundStyle(.tertiary)
                 }
@@ -54,10 +54,10 @@ private struct SettingsRowIllustration: View {
         Panel {
             HStack(spacing: Spacing.medium) {
                 AppIconView(size: Self.iconSize)
-                Text("Nudge")
+                Text(verbatim: "Nudge")
                     .font(Typography.labelEmphasized)
                 Spacer()
-                Toggle("Nudge", isOn: .constant(isOn))
+                Toggle(String("Nudge"), isOn: .constant(isOn))
                     .toggleStyle(.switch)
                     .labelsHidden()
                     .allowsHitTesting(false)
@@ -78,7 +78,7 @@ private struct InstructionRow: View {
 
     var body: some View {
         HStack(spacing: Spacing.medium) {
-            Text("\(number)")
+            Text(verbatim: String(number))
                 .font(Typography.supportingEmphasized)
                 .foregroundStyle(Palette.accent)
                 .frame(width: Self.badgeSize, height: Self.badgeSize)

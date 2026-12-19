@@ -13,9 +13,9 @@ struct ReadyStep: View {
                     .font(Typography.sealSymbol)
                     .foregroundStyle(Palette.accent)
                     .symbolRenderingMode(.hierarchical)
-                Text("You’re all set")
+                Text(String.localized("You’re all set"))
                     .font(Typography.displayTitle)
-                Text("Nudge lives in your menu bar. Click its icon to choose an interval and start a session.")
+                Text(String.localized("Nudge lives in your menu bar. Click its icon to choose an interval and start a session."))
                     .font(Typography.displaySubtitle)
                     .foregroundStyle(Palette.secondaryText)
                     .multilineTextAlignment(.center)
@@ -24,9 +24,9 @@ struct ReadyStep: View {
             MenuBarIllustration(iconStyle: iconStyle)
             if let shortcutText {
                 HStack(spacing: Spacing.small) {
-                    Text("Press")
+                    Text(String.localized("Press"))
                     KeycapLabel(shortcutText)
-                    Text("to start or pause from anywhere.")
+                    Text(String.localized("to start or pause from anywhere."))
                 }
                 .font(Typography.label)
                 .foregroundStyle(Palette.secondaryText)
@@ -54,7 +54,7 @@ private struct MenuBarIllustration: View {
                 .padding(.horizontal, Spacing.small)
                 .padding(.vertical, Spacing.xSmall)
                 .background(Capsule().fill(Palette.accentWash))
-            Text("9:41")
+            Text(verbatim: "9:41")
                 .monospacedDigit()
         }
         .font(Typography.inlineSymbol)

@@ -2,27 +2,29 @@ import NudgeDesignSystem
 import SwiftUI
 
 struct WelcomeStep: View {
-    private static let features: [(symbol: String, title: String, detail: String)] = [
-        ("cursorarrow.motionlines", "A gentle nudge", "Moves the pointer slightly at the interval you choose, then puts it back."),
-        ("cup.and.saucer", "Stays awake", "Optionally keeps your Mac and display from sleeping."),
-        ("hand.raised", "Out of your way", "Pauses the moment you touch the mouse, trackpad, or keyboard."),
-    ]
+    private static var features: [(symbol: String, title: String, detail: String)] {
+        [
+            ("cursorarrow.motionlines", .localized("A gentle nudge"), .localized("Moves the pointer slightly at the interval you choose, then puts it back.")),
+            ("cup.and.saucer", .localized("Stays awake"), .localized("Optionally keeps your Mac and display from sleeping.")),
+            ("hand.raised", .localized("Out of your way"), .localized("Pauses the moment you touch the mouse, trackpad, or keyboard.")),
+        ]
+    }
 
     var body: some View {
         VStack(spacing: Spacing.xxLarge) {
             VStack(spacing: Spacing.medium) {
                 AppIconView(size: Metrics.onboardingIconSize)
                     .shadow(color: Palette.shadow, radius: Metrics.iconShadowRadius, y: Metrics.iconShadowOffset)
-                Text("Welcome to Nudge")
+                Text(String.localized("Welcome to Nudge"))
                     .font(Typography.displayTitle)
-                Text("Keeps your Mac awake and your status active, only while you’re away.")
+                Text(String.localized("Keeps your Mac awake and your status active, only while you’re away."))
                     .font(Typography.displaySubtitle)
                     .foregroundStyle(Palette.secondaryText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: Spacing.large) {
-                ForEach(Self.features, id: \.title) { feature in
+                ForEach(Self.features, id: \.symbol) { feature in
                     FeatureRow(symbol: feature.symbol, title: feature.title, detail: feature.detail)
                 }
             }

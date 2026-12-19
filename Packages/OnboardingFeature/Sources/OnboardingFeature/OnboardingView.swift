@@ -32,6 +32,7 @@ public struct OnboardingView: View {
                 .ignoresSafeArea()
         }
         .tint(Palette.accent)
+        .appLocale()
         .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.pageTransition), value: viewModel.step)
     }
 
@@ -55,7 +56,7 @@ private struct OnboardingFooter: View {
             PageIndicator(current: viewModel.step)
             Spacer()
             if viewModel.canGoBack {
-                Button("Back", action: viewModel.goBack)
+                Button(String.localized("Back"), action: viewModel.goBack)
                     .buttonStyle(QuietButtonStyle())
             }
             primaryButton
@@ -69,19 +70,19 @@ private struct OnboardingFooter: View {
     private var primaryButton: some View {
         switch viewModel.step {
         case .welcome:
-            Button("Continue", action: viewModel.advance)
+            Button(String.localized("Continue"), action: viewModel.advance)
                 .primaryActionStyle()
                 .keyboardShortcut(.defaultAction)
         case .permission where !viewModel.isPermissionGranted:
-            Button("Open System Settings", action: viewModel.requestAccess)
+            Button(String.localized("Open System Settings"), action: viewModel.requestAccess)
                 .primaryActionStyle()
                 .keyboardShortcut(.defaultAction)
         case .permission:
-            Button("Continue", action: viewModel.advance)
+            Button(String.localized("Continue"), action: viewModel.advance)
                 .primaryActionStyle()
                 .keyboardShortcut(.defaultAction)
         case .ready:
-            Button("Get Started", action: viewModel.finish)
+            Button(String.localized("Get Started"), action: viewModel.finish)
                 .primaryActionStyle()
                 .keyboardShortcut(.defaultAction)
         }
@@ -103,6 +104,6 @@ private struct PageIndicator: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Step \(current.rawValue + 1) of \(OnboardingViewModel.Step.allCases.count)")
+        .accessibilityLabel(String.localized("Step \(current.rawValue + 1) of \(OnboardingViewModel.Step.allCases.count)"))
     }
 }
