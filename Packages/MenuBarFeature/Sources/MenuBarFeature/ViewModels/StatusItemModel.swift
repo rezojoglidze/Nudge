@@ -11,6 +11,7 @@ public final class StatusItemModel {
     private struct Rendering: Equatable {
         let symbolName: String
         let text: String?
+        let accessibilityLabel: String
     }
 
     public private(set) var image = NSImage()
@@ -48,6 +49,7 @@ public final class StatusItemModel {
         withObservationTracking {
             _ = engine.machine
             _ = preferences.preferences.appearance
+            _ = Localization.language
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 self?.refresh()
@@ -66,11 +68,17 @@ public final class StatusItemModel {
         let mode = engine.activeSession?.mode ?? preferences.configuration.mode
         let phase = engine.phase
         let text = displayedDuration.map(CountdownFormatter.string)
-        let next = Rendering(symbolName: style.symbolName(for: phase, mode: mode), text: text)
+        let next = Rendering(
+            symbolName: style.symbolName(for: phase, mode: mode),
+            text: text,
+            accessibilityLabel: ["Nudge", phase.title, text].compactMap { $0 }.joined(separator: ", ")
+        )
         guard next != rendering else { return }
+        if next.symbolName != rendering?.symbolName || next.text != rendering?.text {
+            image = MenuBarIconRenderer.image(symbolName: next.symbolName, text: next.text)
+        }
         rendering = next
-        image = MenuBarIconRenderer.image(symbolName: next.symbolName, text: next.text)
-        accessibilityLabel = ["Nudge", phase.title, text].compactMap { $0 }.joined(separator: ", ")
+        accessibilityLabel = next.accessibilityLabel
     }
 
     private func restartTicker() {

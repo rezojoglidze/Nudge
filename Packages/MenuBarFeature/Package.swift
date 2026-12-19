@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "MenuBarFeature",
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "MenuBarFeature", targets: ["MenuBarFeature"]),
@@ -17,7 +18,8 @@ let package = Package(
             dependencies: [
                 .product(name: "NudgeCore", package: "NudgeCore"),
                 .product(name: "NudgeDesignSystem", package: "NudgeDesignSystem"),
-            ]
+            ],
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "MenuBarFeatureTests",

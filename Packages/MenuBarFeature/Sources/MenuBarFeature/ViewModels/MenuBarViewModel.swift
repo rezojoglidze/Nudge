@@ -18,12 +18,12 @@ public final class MenuBarViewModel {
 
         public var title: String {
             switch self {
-            case .start: "Start session"
-            case .pause: "Pause"
-            case .resume: "Resume"
-            case .grantAccess: "Allow Access…"
-            case .startAgain: "Start again"
-            case .retry: "Try again"
+            case .start: .localized("Start session")
+            case .pause: .localized("Pause")
+            case .resume: .localized("Resume")
+            case .grantAccess: .localized("Allow Access…")
+            case .startAgain: .localized("Start again")
+            case .retry: .localized("Try again")
             }
         }
 
@@ -82,7 +82,8 @@ public final class MenuBarViewModel {
     /// The editors a live session still allows: movement, timing and display.
     public private(set) var isAdjustingSession = false
     public private(set) var isAccessibilityTrusted: Bool
-    public private(set) var pointerTestMessage: String?
+    /// Kept as a result rather than text, so the message follows a language change.
+    private var pointerTestResult: PreviewResult?
     /// Set when a presentation showed the one-time menu bar tip, so closing the panel retires it.
     @ObservationIgnored private var showedMenuBarTip = false
     private var prefersCustomDuration: Bool
@@ -185,7 +186,7 @@ public final class MenuBarViewModel {
     }
 
     public var completionSummary: String {
-        engine.completedSummary.map(HeroPresenter.summaryText) ?? "Your session has ended."
+        engine.completedSummary.map(HeroPresenter.summaryText) ?? .localized("Your session has ended.")
     }
 
     // MARK: - Configuration
@@ -204,7 +205,7 @@ public final class MenuBarViewModel {
             guard engine.activeSession == nil, newValue != configuration.mode else { return }
             isEditingPath = false
             isEditingInterval = false
-            pointerTestMessage = nil
+            pointerTestResult = nil
             updateConfiguration { $0.mode = newValue }
         }
     }
@@ -220,7 +221,7 @@ public final class MenuBarViewModel {
     public var style: MovementStyle {
         get { configuration.movement.style }
         set {
-            pointerTestMessage = nil
+            pointerTestResult = nil
             updateMovement { $0.style = newValue }
         }
     }
@@ -228,7 +229,7 @@ public final class MenuBarViewModel {
     public var distance: Double {
         get { Double(configuration.movement.distance.points) }
         set {
-            pointerTestMessage = nil
+            pointerTestResult = nil
             updateMovement { $0.distance = .clamped(points: Int(newValue.rounded())) }
         }
     }
@@ -239,25 +240,25 @@ public final class MenuBarViewModel {
         Double(MovementDistance.range.lowerBound)...Double(MovementDistance.range.upperBound)
     }
 
-    public var distanceLabel: String { "\(configuration.movement.distance.points) pt" }
+    public var distanceLabel: String { configuration.movement.distance.label }
 
     /// What the illustration says the pointer travels: Subtle always moves one point.
     public var travelLabel: String { style.distanceLabel(configuration.movement.distance) }
 
     public var movementSummary: String {
-        [style.title, travelLabel, "every \(configuration.movement.interval.shortLabel)"].joined(separator: " · ")
+        [style.title, travelLabel, .localized("every \(configuration.movement.interval.shortLabel)")].joined(separator: " · ")
     }
 
     public func toggleEditingPath() {
         isEditingPath.toggle()
-        if !isEditingPath { pointerTestMessage = nil }
+        if !isEditingPath { pointerTestResult = nil }
     }
 
     public func toggleAdjustingSession() {
         isAdjustingSession.toggle()
         if !isAdjustingSession {
             finishEditingInterval()
-            pointerTestMessage = nil
+            pointerTestResult = nil
         }
     }
 
@@ -312,13 +313,13 @@ public final class MenuBarViewModel {
     public var intervalError: String? {
         guard intervalSelection == .custom, invalidIntervalText != nil else { return nil }
         let range = MovementInterval.range
-        return "Enter a whole number from \(range.lowerBound) to \(range.upperBound) seconds."
+        return .localized("Enter a whole number from \(range.lowerBound) to \(range.upperBound) seconds.")
     }
 
     public func label(for option: IntervalOption) -> String {
         switch option {
         case .preset(let interval): interval.valueLabel
-        case .custom: "Custom…"
+        case .custom: .localized("Custom…")
         }
     }
 
@@ -429,7 +430,7 @@ public final class MenuBarViewModel {
     }
 
     public var awakeDetail: String {
-        keepsDisplayOn ? "Your Mac and its display stay awake." : "Your Mac stays awake. The display can sleep."
+        keepsDisplayOn ? .localized("Your Mac and its display stay awake.") : .localized("Your Mac stays awake. The display can sleep.")
     }
 
     /// The sooner real deadline. A session can end before the next nudge is due.
@@ -468,14 +469,17 @@ public final class MenuBarViewModel {
 
     /// Moves the real pointer once. The illustration never does.
     public func previewMovement() async {
-        pointerTestMessage = nil
+        pointerTestResult = nil
         let result = await engine.previewMovement()
         if result == .permissionRequired {
             isAccessibilityTrusted = false
             requestAccessibility()
         }
-        pointerTestMessage = result.failureMessage
+        pointerTestResult = result
     }
+
+    /// Why the last pointer test didn't finish, or `nil` when it did or none ran.
+    public var pointerTestMessage: String? { pointerTestResult?.failureMessage }
 
     public func openSettings(_ destination: SettingsDestination) {
         onOpenSettings(destination)
@@ -493,7 +497,7 @@ public final class MenuBarViewModel {
             engine.refreshPermissionStatus()
             showedMenuBarTip = showsMenuBarTip
         } else {
-            pointerTestMessage = nil
+            pointerTestResult = nil
             engine.acknowledgeCompletion()
             if showedMenuBarTip { dismissMenuBarTip() }
         }

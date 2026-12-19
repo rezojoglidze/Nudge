@@ -11,7 +11,7 @@ struct TimingPair: View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             HStack(spacing: Spacing.small) {
                 IntervalTile(viewModel: viewModel)
-                PairTile("Duration", systemImage: "timer", value: viewModel.durationValueLabel) {
+                PairTile(.localized("Duration"), systemImage: "timer", value: viewModel.durationValueLabel) {
                     DurationChoices(viewModel: viewModel)
                 }
             }
@@ -27,8 +27,8 @@ struct IntervalTile: View {
     @Bindable var viewModel: MenuBarViewModel
 
     var body: some View {
-        PairTile("Move every", systemImage: "clock", value: viewModel.intervalValueLabel) {
-            Picker("Move every", selection: $viewModel.intervalSelection) {
+        PairTile(.localized("Move every"), systemImage: "clock", value: viewModel.intervalValueLabel) {
+            Picker(String.localized("Move every"), selection: $viewModel.intervalSelection) {
                 ForEach(MovementInterval.presets, id: \.self) { interval in
                     Text(interval.valueLabel).tag(MenuBarViewModel.IntervalOption.preset(interval))
                 }
@@ -51,23 +51,23 @@ struct IntervalEditor: View {
         if viewModel.showsCustomIntervalEditor {
             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                 HStack(spacing: Spacing.small) {
-                    Text("Every")
+                    Text(String.localized("Every"))
                         .font(Typography.label)
-                    TextField("Seconds", text: $viewModel.customIntervalText)
+                    TextField(String.localized("Seconds"), text: $viewModel.customIntervalText)
                         .textFieldStyle(.roundedBorder)
                         .multilineTextAlignment(.center)
                         .font(Typography.numeric)
                         .frame(width: Metrics.intervalFieldWidth)
                         .focused($isFieldFocused)
                         .onSubmit(viewModel.finishEditingInterval)
-                        .accessibilityLabel("Custom interval in seconds")
-                    Stepper("Custom interval", onIncrement: viewModel.incrementCustomInterval, onDecrement: viewModel.decrementCustomInterval)
+                        .accessibilityLabel(String.localized("Custom interval in seconds"))
+                    Stepper(String.localized("Custom interval"), onIncrement: viewModel.incrementCustomInterval, onDecrement: viewModel.decrementCustomInterval)
                         .labelsHidden()
-                    Text("sec")
+                    Text(String.localized("sec"))
                         .font(Typography.label)
                         .foregroundStyle(Palette.secondaryText)
                     Spacer(minLength: Spacing.small)
-                    Button("Done", action: viewModel.finishEditingInterval)
+                    Button(String.localized("Done"), action: viewModel.finishEditingInterval)
                         .buttonStyle(MicroButtonStyle())
                 }
                 .padding(.horizontal, Spacing.xSmall)
@@ -79,7 +79,7 @@ struct IntervalEditor: View {
             .transition(.reveal(reduceMotion: reduceMotion))
             .onAppear { isFieldFocused = true }
         } else if viewModel.showsEditIntervalLink {
-            Button("Edit interval", action: viewModel.editCustomInterval)
+            Button(String.localized("Edit interval"), action: viewModel.editCustomInterval)
                 .buttonStyle(TextActionButtonStyle())
                 .padding(.leading, Spacing.xSmall - Spacing.small)
                 .transition(.opacity)
@@ -91,15 +91,15 @@ struct DurationChoices: View {
     @Bindable var viewModel: MenuBarViewModel
 
     var body: some View {
-        Picker("Duration", selection: $viewModel.durationSelection) {
+        Picker(String.localized("Duration"), selection: $viewModel.durationSelection) {
             ForEach(SessionLength.presets, id: \.self) { length in
                 Text(length.label).tag(MenuBarViewModel.DurationOption.preset(length))
             }
             Divider()
-            Text("Custom length…").tag(MenuBarViewModel.DurationOption.custom)
-            Text("Until a time…").tag(MenuBarViewModel.DurationOption.untilTime)
+            Text(String.localized("Custom length…")).tag(MenuBarViewModel.DurationOption.custom)
+            Text(String.localized("Until a time…")).tag(MenuBarViewModel.DurationOption.untilTime)
             Divider()
-            Text("Until stopped").tag(MenuBarViewModel.DurationOption.indefinite)
+            Text(String.localized("Until stopped")).tag(MenuBarViewModel.DurationOption.indefinite)
         }
         .pickerStyle(.inline)
         .labelsHidden()
@@ -111,7 +111,7 @@ struct DurationMenu: View {
     let viewModel: MenuBarViewModel
 
     var body: some View {
-        ValueMenu("Duration", value: viewModel.durationValueLabel) {
+        ValueMenu(.localized("Duration"), value: viewModel.durationValueLabel) {
             DurationChoices(viewModel: viewModel)
         }
     }
@@ -126,14 +126,14 @@ struct DurationEditor: View {
         switch viewModel.durationSelection {
         case .custom:
             HStack(spacing: Spacing.small) {
-                Text("Length")
+                Text(String.localized("Length"))
                     .font(Typography.label)
                 Spacer(minLength: Spacing.small)
                 Text(viewModel.customDurationLabel)
                     .font(Typography.numeric)
                     .foregroundStyle(Palette.titleText)
                     .contentTransition(.numericText())
-                Stepper("Session length", onIncrement: viewModel.incrementCustomDuration, onDecrement: viewModel.decrementCustomDuration)
+                Stepper(String.localized("Session length"), onIncrement: viewModel.incrementCustomDuration, onDecrement: viewModel.decrementCustomDuration)
                     .labelsHidden()
                     .accessibilityValue(viewModel.customDurationLabel)
             }
@@ -142,10 +142,10 @@ struct DurationEditor: View {
             .transition(.reveal(reduceMotion: reduceMotion))
         case .untilTime:
             HStack(spacing: Spacing.small) {
-                Text("Ends at")
+                Text(String.localized("Ends at"))
                     .font(Typography.label)
                 Spacer(minLength: Spacing.small)
-                DatePicker("Ends at", selection: $viewModel.untilTime, displayedComponents: .hourAndMinute)
+                DatePicker(String.localized("Ends at"), selection: $viewModel.untilTime, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.stepperField)
                     .labelsHidden()
             }
@@ -165,13 +165,13 @@ struct IdleRows: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ToggleRow("Only when idle", isOn: $viewModel.onlyWhenIdle)
-                .help("Wait until the keyboard, mouse and trackpad are idle before nudging")
+            ToggleRow(.localized("Only when idle"), isOn: $viewModel.onlyWhenIdle)
+                .help(String.localized("Wait until the keyboard, mouse and trackpad are idle before nudging"))
             if viewModel.onlyWhenIdle {
                 PanelDivider()
-                PanelRow("Start after") {
-                    ValueMenu("Start after", value: viewModel.idleThresholdLabel) {
-                        Picker("Start after", selection: $viewModel.idleThreshold) {
+                PanelRow(.localized("Start after")) {
+                    ValueMenu(.localized("Start after"), value: viewModel.idleThresholdLabel) {
+                        Picker(String.localized("Start after"), selection: $viewModel.idleThreshold) {
                             ForEach(viewModel.idleThresholdOptions, id: \.self) { threshold in
                                 Text(DurationText.spoken(threshold.duration)).tag(threshold)
                             }

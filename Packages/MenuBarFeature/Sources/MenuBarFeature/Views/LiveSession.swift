@@ -24,13 +24,13 @@ struct LiveSession: View {
 
     private func details(durationDetail: String) -> some View {
         VStack(spacing: 0) {
-            DetailRow(title: "Session", value: viewModel.sessionModeTitle)
+            DetailRow(title: .localized("Session"), value: viewModel.sessionModeTitle)
             if viewModel.movementControlsEnabled {
                 PanelDivider()
-                DetailRow(title: "Movement", value: viewModel.movementSummary)
+                DetailRow(title: .localized("Movement"), value: viewModel.movementSummary)
             }
             PanelDivider()
-            DetailRow(title: "Duration", value: durationDetail)
+            DetailRow(title: .localized("Duration"), value: durationDetail)
         }
     }
 
@@ -38,7 +38,7 @@ struct LiveSession: View {
     private var adjust: some View {
         Button(action: viewModel.toggleAdjustingSession) {
             HStack(spacing: Spacing.xSmall) {
-                Text(viewModel.isAdjustingSession ? "Hide adjustments" : "Adjust session")
+                Text(viewModel.isAdjustingSession ? String.localized("Hide adjustments") : String.localized("Adjust session"))
                 Image(systemName: viewModel.isAdjustingSession ? "chevron.up" : "chevron.down")
                     .font(Typography.inlineSymbol)
             }
@@ -46,7 +46,7 @@ struct LiveSession: View {
         .buttonStyle(TextActionButtonStyle())
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, -Spacing.small + 2)
-        .accessibilityHint("Shows the settings that apply to this session right away")
+        .accessibilityHint(String.localized("Shows the settings that apply to this session right away"))
 
         if viewModel.isAdjustingSession {
             SessionAdjustments(viewModel: viewModel)
@@ -68,9 +68,9 @@ private struct SessionAdjustments: View {
                 IdleRows(viewModel: viewModel)
             }
             if viewModel.showsSleepControls {
-                ToggleRow("Keep display on", systemImage: "display", isOn: $viewModel.keepsDisplayOn)
+                ToggleRow(.localized("Keep display on"), systemImage: "display", isOn: $viewModel.keepsDisplayOn)
             }
-            Footnote("Changes apply right away. Mode and duration stay as they are until you stop.")
+            Footnote(.localized("Changes apply right away. Mode and duration stay as they are until you stop."))
         }
     }
 }

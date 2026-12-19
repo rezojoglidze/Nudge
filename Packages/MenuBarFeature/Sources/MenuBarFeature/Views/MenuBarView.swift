@@ -39,6 +39,7 @@ public struct MenuBarView: View {
         .overlay(RoundedRectangle(cornerRadius: Radius.panel, style: .continuous).strokeBorder(Palette.panelEdge, lineWidth: Metrics.hairline))
         .foregroundStyle(Palette.primaryText)
         .tint(Palette.accent)
+        .appLocale()
         .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.page), value: viewModel.content)
         .background(WindowVisibilityReader { viewModel.setPresented($0) })
         .background(QuitShortcut(action: viewModel.quit))
@@ -64,7 +65,7 @@ private struct QuitShortcut: View {
     let action: () -> Void
 
     var body: some View {
-        Button("Quit Nudge", action: action)
+        Button(String.localized("Quit Nudge"), action: action)
             .keyboardShortcut("q", modifiers: .command)
             .opacity(0)
             .frame(width: 0, height: 0)

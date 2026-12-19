@@ -43,8 +43,8 @@ enum HeroPresenter {
             return paused(reason, mode: mode, timing: input.timing, durationDetail: durationDetail)
         case .permissionRequired:
             return make(
-                value: .title("Access needed"),
-                detail: "Accessibility was turned off. Nudge resumes when you allow it again.",
+                value: .title(.localized("Access needed")),
+                detail: .localized("Accessibility was turned off. Nudge resumes when you allow it again."),
                 progress: progress(of: input.timing),
                 tone: .caution,
                 symbol: "cursorarrow.slash",
@@ -57,12 +57,12 @@ enum HeroPresenter {
 
     private static func running(mode: ActivityMode, timing: SessionTiming?, durationDetail: String) -> HeroPresentation {
         guard let timing else {
-            return make(value: .title("Running"), detail: "", tone: .active, symbol: mode.symbolName, durationDetail: durationDetail)
+            return make(value: .title(.localized("Running")), detail: "", tone: .active, symbol: mode.symbolName, durationDetail: durationDetail)
         }
         if let untilNext = timing.untilNextMovement, let interval = timing.movementInterval,
            !(timing.sessionRemaining.map { $0 <= untilNext } ?? false) {
             return make(
-                caption: "Next nudge in",
+                caption: .localized("Next nudge in"),
                 value: .countdown(CountdownFormatter.string(for: untilNext)),
                 spokenValue: DurationText.spoken(untilNext),
                 progress: ratio(untilNext, of: interval),
@@ -74,7 +74,7 @@ enum HeroPresenter {
         if let remaining = timing.sessionRemaining, let length = timing.sessionLength {
             let endsFirst = timing.untilNextMovement.map { remaining <= $0 } ?? false
             return make(
-                caption: endsFirst ? "Session ends in" : "Time remaining",
+                caption: endsFirst ? .localized("Session ends in") : .localized("Time remaining"),
                 value: .countdown(CountdownFormatter.string(for: remaining)),
                 spokenValue: DurationText.spoken(remaining),
                 progress: ratio(remaining, of: length),
@@ -84,7 +84,7 @@ enum HeroPresenter {
             )
         }
         return make(
-            caption: mode.keepsAwake ? "Awake for" : "Running for",
+            caption: mode.keepsAwake ? .localized("Awake for") : .localized("Running for"),
             value: .countdown(CountdownFormatter.string(for: timing.activeTime)),
             spokenValue: DurationText.spoken(timing.activeTime),
             progress: 1,
@@ -97,10 +97,11 @@ enum HeroPresenter {
     /// No countdown: the next check is only the earliest moment idle could begin, so a ticking clock
     /// would mislead whenever the person keeps working.
     private static func waiting(threshold: IdleThreshold, mode: ActivityMode, durationDetail: String) -> HeroPresentation {
-        let awake = mode.keepsAwake ? " Your Mac stays awake meanwhile." : ""
+        let wait = String.localized("Nudges after \(DurationText.spoken(threshold.duration)) without keyboard, mouse or trackpad input.")
+        let awake = mode.keepsAwake ? String.localized("Your Mac stays awake meanwhile.") : nil
         return make(
-            value: .title("Waiting for idle"),
-            detail: "Nudges after \(DurationText.spoken(threshold.duration)) without keyboard, mouse or trackpad input.\(awake)",
+            value: .title(.localized("Waiting for idle")),
+            detail: sentences(wait, awake),
             progress: 0,
             tone: .calm,
             symbol: "moon",
@@ -109,10 +110,10 @@ enum HeroPresenter {
     }
 
     private static func paused(_ reason: PauseReason, mode: ActivityMode, timing: SessionTiming?, durationDetail: String) -> HeroPresentation {
-        let sleep = mode.keepsAwake ? " Your Mac can sleep while paused." : ""
+        let sleep = mode.keepsAwake ? String.localized("Your Mac can sleep while paused.") : nil
         return make(
             value: .title(reason.title),
-            detail: pauseDetail(reason) + sleep,
+            detail: sentences(pauseDetail(reason), sleep),
             progress: progress(of: timing),
             tone: .caution,
             symbol: "pause",
@@ -122,12 +123,17 @@ enum HeroPresenter {
 
     private static func pauseDetail(_ reason: PauseReason) -> String {
         switch reason {
-        case .user: "Resume when you’re ready. Time stays where it is."
-        case .screenLocked: "Resumes when you unlock your Mac."
-        case .lowBattery: "Resumes after the battery charges."
-        case .onBatteryPower: "Resumes when you connect power."
-        case .accessibilityRevoked: "Resumes when you allow Accessibility access."
+        case .user: .localized("Resume when you’re ready. Time stays where it is.")
+        case .screenLocked: .localized("Resumes when you unlock your Mac.")
+        case .lowBattery: .localized("Resumes after the battery charges.")
+        case .onBatteryPower: .localized("Resumes when you connect power.")
+        case .accessibilityRevoked: .localized("Resumes when you allow Accessibility access.")
         }
+    }
+
+    /// Whole sentences are translated separately, then joined, so no translation depends on another.
+    private static func sentences(_ first: String, _ second: String?) -> String {
+        [first, second].compactMap { $0 }.joined(separator: " ")
     }
 
     /// Where the ring is held while time stands still.
@@ -144,19 +150,19 @@ enum HeroPresenter {
     private static func durationText(_ duration: SessionDuration, timing: SessionTiming?) -> String {
         switch duration {
         case .indefinite:
-            "Until stopped"
+            .localized("Until stopped")
         case .length(let length):
-            timing?.sessionRemaining.map { "\(CountdownFormatter.string(for: $0)) left" } ?? length.label
+            timing?.sessionRemaining.map { .localized("\(CountdownFormatter.string(for: $0)) left") } ?? length.label
         case .until:
-            timing?.sessionEndDate.map { "Ends at \($0.formatted(date: .omitted, time: .shortened))" } ?? duration.label
+            timing?.sessionEndDate.map { .localized("Ends at \(TimeText.shortened($0))") } ?? duration.label
         }
     }
 
     static func summaryText(_ summary: SessionSummary) -> String {
         let duration = DurationText.abbreviated(summary.activeDuration)
-        guard summary.mode.movesCursor, summary.movementCount > 0 else { return "Active for \(duration)." }
-        let nudges = summary.movementCount == 1 ? "1 nudge" : "\(summary.movementCount) nudges"
-        return "Active for \(duration) · \(nudges)."
+        guard summary.mode.movesCursor, summary.movementCount > 0 else { return .localized("Active for \(duration).") }
+        let nudges = String.localized("\(summary.movementCount) nudges")
+        return .localized("Active for \(duration) · \(nudges).")
     }
 
     private static func ratio(_ part: Duration, of whole: Duration) -> Double {

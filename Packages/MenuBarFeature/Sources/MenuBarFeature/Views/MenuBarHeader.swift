@@ -23,15 +23,15 @@ struct MenuBarHeader: View {
             }
             .buttonStyle(ToolButtonStyle())
             .keyboardShortcut(",", modifiers: .command)
-            .help("Settings (⌘,)")
-            .accessibilityLabel("Settings")
+            .help(String.localized("Settings (⌘,)"))
+            .accessibilityLabel(String.localized("Settings"))
 
             Menu {
-                Button("Settings…") { open(.lastViewed) }
-                Button("Keyboard Shortcut…") { open(.shortcuts) }
-                Button("About Nudge") { open(.about) }
+                Button(String.localized("Settings…")) { open(.lastViewed) }
+                Button(String.localized("Keyboard Shortcut…")) { open(.shortcuts) }
+                Button(String.localized("About Nudge")) { open(.about) }
                 Divider()
-                Button("Quit Nudge", action: viewModel.quit)
+                Button(String.localized("Quit Nudge"), action: viewModel.quit)
                     .keyboardShortcut("q", modifiers: .command)
             } label: {
                 ToolMenuLabel(systemImage: "ellipsis")
@@ -40,8 +40,8 @@ struct MenuBarHeader: View {
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("More")
-            .accessibilityLabel("More")
+            .help(String.localized("More"))
+            .accessibilityLabel(String.localized("More"))
         }
     }
 

@@ -12,7 +12,7 @@ struct CompletionView: View {
                 .foregroundStyle(Palette.accent)
                 .padding(.bottom, Spacing.xSmall)
                 .accessibilityHidden(true)
-            Text("Session complete")
+            Text(String.localized("Session complete"))
                 .font(Typography.stateTitle)
                 .tracking(Typography.stateTitleTracking)
                 .accessibilityAddTraits(.isHeader)
@@ -20,7 +20,7 @@ struct CompletionView: View {
                 .font(Typography.supporting)
                 .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
-            Button("Back to setup", action: viewModel.acknowledgeCompletion)
+            Button(String.localized("Back to setup"), action: viewModel.acknowledgeCompletion)
                 .buttonStyle(TextActionButtonStyle())
                 .padding(.top, Spacing.xSmall)
         }

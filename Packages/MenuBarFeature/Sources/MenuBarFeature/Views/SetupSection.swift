@@ -13,10 +13,10 @@ struct SetupSection: View {
         VStack(spacing: Spacing.medium) {
             if viewModel.showsMenuBarTip {
                 Callout(
-                    message: "Nudge stays in your menu bar. Click its icon anytime to manage your sessions.",
+                    message: .localized("Nudge stays in your menu bar. Click its icon anytime to manage your sessions."),
                     systemImage: "menubar.arrow.up.rectangle"
                 ) {
-                    Button("Got it", action: viewModel.dismissMenuBarTip)
+                    Button(String.localized("Got it"), action: viewModel.dismissMenuBarTip)
                         .buttonStyle(TextActionButtonStyle())
                 }
                 .transition(.reveal(reduceMotion: reduceMotion))
@@ -51,17 +51,17 @@ struct SetupSection: View {
         if viewModel.needsAccess {
             Callout(
                 .warning,
-                title: "Pointer access needed",
-                message: "Allow Accessibility in System Settings to move the pointer. Awake works without it.",
+                title: .localized("Pointer access needed"),
+                message: .localized("Allow Accessibility in System Settings to move the pointer. Awake works without it."),
                 systemImage: "hand.raised.fill"
             ) {
-                Button("Use Awake instead", action: viewModel.useAwake)
+                Button(String.localized("Use Awake instead"), action: viewModel.useAwake)
                     .buttonStyle(TextActionButtonStyle())
             }
             .transition(.reveal(reduceMotion: reduceMotion))
         } else if let failure = viewModel.failureMessage {
-            Callout(.warning, title: "Session stopped", message: failure, systemImage: "exclamationmark.triangle.fill") {
-                Button("Dismiss", action: viewModel.dismissFailure)
+            Callout(.warning, title: .localized("Session stopped"), message: failure, systemImage: "exclamationmark.triangle.fill") {
+                Button(String.localized("Dismiss"), action: viewModel.dismissFailure)
                     .buttonStyle(TextActionButtonStyle())
             }
             .transition(.reveal(reduceMotion: reduceMotion))
@@ -73,14 +73,14 @@ struct SetupSection: View {
             if viewModel.movementControlsEnabled {
                 IdleRows(viewModel: viewModel)
             } else {
-                PanelRow("Duration", systemImage: "timer") {
+                PanelRow(.localized("Duration"), systemImage: "timer") {
                     DurationMenu(viewModel: viewModel)
                 }
                 DurationEditor(viewModel: viewModel)
             }
             if viewModel.showsSleepControls {
                 PanelDivider()
-                ToggleRow("Keep display on", systemImage: "display", isOn: $viewModel.keepsDisplayOn)
+                ToggleRow(.localized("Keep display on"), systemImage: "display", isOn: $viewModel.keepsDisplayOn)
                     .transition(.reveal(reduceMotion: reduceMotion))
             }
         }
@@ -97,14 +97,14 @@ struct PathOverview: View {
             Button(action: viewModel.toggleEditingPath) {
                 OrbitCaption(style: viewModel.style, distanceLabel: viewModel.travelLabel) {
                     OrbitLinkLabel(
-                        viewModel.isEditingPath ? "Done" : "Edit path",
+                        viewModel.isEditingPath ? .localized("Done") : .localized("Edit path"),
                         systemImage: viewModel.isEditingPath ? "checkmark" : "chevron.right"
                     )
                 }
             }
             .buttonStyle(OrbitCopyButtonStyle())
-            .accessibilityLabel(viewModel.isEditingPath ? "Done editing path" : "Edit pointer path")
-            .accessibilityValue("\(viewModel.style.title), \(viewModel.travelLabel)")
+            .accessibilityLabel(viewModel.isEditingPath ? String.localized("Done editing path") : String.localized("Edit pointer path"))
+            .accessibilityValue([viewModel.style.title, viewModel.travelLabel].joined(separator: ", "))
         }
     }
 }
@@ -119,7 +119,7 @@ struct PathEditor: View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             MovementStylePicker(selection: $viewModel.style)
             if viewModel.distanceEnabled {
-                PanelRow("Distance", minHeight: Metrics.compactRowHeight) {
+                PanelRow(.localized("Distance"), minHeight: Metrics.compactRowHeight) {
                     DistanceSlider(
                         value: $viewModel.distance,
                         in: viewModel.distanceRange,
@@ -129,7 +129,7 @@ struct PathEditor: View {
                     )
                 }
             } else {
-                Footnote("Subtle always moves 1 point. Your distance is kept for the other paths.")
+                Footnote(.localized("Subtle always moves 1 point. Your distance is kept for the other paths."))
                     .padding(.vertical, Spacing.xSmall)
             }
             PointerTestButton(viewModel: viewModel)
@@ -148,11 +148,11 @@ struct PointerTestButton: View {
                 Button {
                     Task { await viewModel.previewMovement() }
                 } label: {
-                    Label("Test real pointer", systemImage: "cursorarrow.rays")
+                    Label(String.localized("Test real pointer"), systemImage: "cursorarrow.rays")
                 }
                 .buttonStyle(TextActionButtonStyle())
                 .disabled(viewModel.isMoving)
-                .help("Moves your real pointer once with this path, then puts it back")
+                .help(String.localized("Moves your real pointer once with this path, then puts it back"))
                 .padding(.leading, -Spacing.small + 2)
                 if let message = viewModel.pointerTestMessage {
                     Footnote(message, tone: .critical)

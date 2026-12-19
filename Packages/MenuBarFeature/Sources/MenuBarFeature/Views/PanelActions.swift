@@ -14,7 +14,7 @@ struct PanelActions: View {
                 primary
                 if viewModel.canStop {
                     Button(role: .destructive, action: viewModel.stop) {
-                        Label("Stop", systemImage: "stop.fill")
+                        Label(String.localized("Stop"), systemImage: "stop.fill")
                     }
                     .secondaryActionStyle()
                     .frame(width: geometry.size.width * Metrics.secondaryActionShare)
@@ -45,6 +45,6 @@ struct PanelActions: View {
         .primaryActionStyle()
         .keyboardShortcut(viewModel.showsCustomIntervalEditor ? nil : .defaultAction)
         .accessibilityLabel(action.title)
-        .accessibilityHint(viewModel.primaryShortcutHint.map { "Also \(ShortcutText.spoken($0)) from any app" } ?? "")
+        .accessibilityHint(viewModel.primaryShortcutHint.map { String.localized("Also \(ShortcutText.spoken($0)) from any app") } ?? "")
     }
 }
