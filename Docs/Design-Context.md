@@ -3,7 +3,7 @@
 Handoff for anyone changing how Nudge looks. Read this before changing layout, color, type, or components.
 Product behavior, copy meaning, and architecture stay as they are. The look can change.
 
-Nudge is a native macOS menu bar utility. It gently moves the pointer on an interval, and can keep the Mac awake, only while the person is away. There is no Dock icon, no main window, no network, no accounts, and no analytics. English only. Strings are plain Swift literals.
+Nudge is a native macOS menu bar utility. It gently moves the pointer on an interval, and can keep the Mac awake, only while the person is away. There is no Dock icon, no main window, no network, no accounts, and no analytics. English and Georgian, switched in Settings without relaunching. Every user-facing string goes through the module's `String.localized("…")` and its `Resources/Localizable.xcstrings`; keep Georgian copy short enough for pills, segments and buttons.
 
 The design direction is **Orbit**: deep plum and graphite surfaces, a warm peach accent, rose and lilac highlights, and a plum "night sky" illustration with thin orbital contour lines that shows the pointer's path. The identity is a folded pointer with a crescent trail. The panel changes with the task: setup shows only the controls the selected mode uses, and a running session becomes a centered dial, a labeled clock, what the session is doing, Pause or Resume, and Stop.
 
@@ -94,7 +94,7 @@ A persistent sidebar (brand, six destinations, ⌘1–⌘6) and a page with a 24
 
 | Page | Contents |
 |---|---|
-| General | When Nudge opens (Launch at login, approval row when required, Use last configuration). Notifications. Permissions: Accessibility with Allowed, or Allow Access… and a callout explaining the path and that Awake works without it. |
+| General | Language (English / ქართული segments, each named in its own language). When Nudge opens (Launch at login, approval row when required, Use last configuration). Notifications. Permissions: Accessibility with Allowed, or Allow Access… and a callout explaining the path and that Awake works without it. |
 | Movement | Large illustration with Test real pointer (or Allow pointer access). Patterns. Distance (or why Subtle doesn't use it). Timing: Interval (seconds field only for Custom), Only when idle, Start after. Notes for Awake and running sessions. |
 | Power | Session mode pills with what the mode does (locked while a session runs, with the reason). For Awake and Both: Keep Mac awake and Keep display on; one always stays on. Pause automatically: screen lock, battery power, low battery and its threshold (hidden when battery power already covers it). A live status callout. |
 | Appearance | Theme tiles with text-free miniatures over an Orbit wallpaper, a menu bar preview with the chosen icon and countdown, icon tiles, the countdown segment. Changes apply immediately. |
@@ -121,7 +121,8 @@ A persistent sidebar (brand, six destinations, ⌘1–⌘6) and a page with a 24
 ## How to review
 
 ```sh
-Scripts/snapshots.sh /tmp/nudge-snapshots
+Scripts/snapshots.sh /tmp/nudge-snapshots       # English
+Scripts/snapshots.sh /tmp/nudge-snapshots-ka ka # Georgian
 ```
 
 That renders the panel in every setup and live state (including a compact screen), every Settings page plus variants (denied access, Subtle in Awake, running, battery rules, no and custom shortcut), every onboarding step, and the component gallery, in light and dark. Offscreen windows are inactive, so native sliders render their fill in gray there; check them in the running app. Menus, hover, focus rings, and the window controls over the sidebar also need the running app.

@@ -150,6 +150,15 @@ tccutil reset Accessibility com.joglika.nudge
       instantly.
 - [ ] Increase Contrast: hairlines, secondary text and selected segments and sidebar items become clearly visible.
 
+## Languages
+
+- [ ] Settings → General → Language switches between English and ქართული. The panel (open or reopened),
+      Settings, the status item's VoiceOver label and the next notification change immediately, with no relaunch.
+- [ ] The choice survives quitting and relaunching. With Georgian chosen, onboarding appears in Georgian.
+- [ ] In Georgian, no label clips or overlaps: mode pills, pattern segments, pair tiles, the primary action
+      with its shortcut, Stop, the sidebar, and the onboarding buttons. Check light and dark.
+- [ ] "Ends at" times and durations follow the chosen language and the Mac's 12/24-hour setting.
+
 ## Performance
 
 - [ ] Idle with the panel closed: Activity Monitor shows ~0.0% CPU and no wakeups beyond nudges.

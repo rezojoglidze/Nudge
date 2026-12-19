@@ -128,6 +128,19 @@ process ever exits unexpectedly). Explicit sleep, closing the lid, and locking t
 - Mode and duration are fixed for a running session. Interval, style, distance, and idle settings apply
   immediately.
 
+### Languages
+
+- English (the source and fallback) and Georgian. Choose in **Settings → General → Language**; the
+  panel, Settings, onboarding, the menu bar item's VoiceOver label and notifications switch immediately,
+  without relaunching. The choice is saved with the other preferences (`NudgePreferences.language`).
+- Each package has its own `Resources/Localizable.xcstrings`; the app target has one too. Code looks
+  strings up with the module's `String.localized("…")`, which reads `Localization.language` from
+  NudgeCore. That value is ambient like `Locale.current` and observable, so SwiftUI views re-render when
+  it changes. Dates, durations and percentages format with `Localization.locale`, which keeps the
+  person's region and 12/24-hour clock.
+- Key names (Control, Esc, Delete) and macOS pane names (System Settings, Accessibility) stay in English,
+  because keyboards print them that way and macOS isn't localized into Georgian.
+
 ## Architecture
 
 MVVM with local Swift packages and protocol-based dependency injection. Arrows point to dependencies.
@@ -175,16 +188,16 @@ Nudge/
 
 ## Testing
 
-241 Swift Testing tests across all packages, deterministic and permission-free: a `ManualClock` drives
+254 Swift Testing tests across all packages, deterministic and permission-free: a `ManualClock` drives
 time and every system service is mocked. They cover the state machine, pause/resume and expiry
 accounting, drift-free scheduling and no-burst wake handling, task cancellation, idle attribution,
 automatic pausing, permission loss and recovery, path planning on single and multiple displays,
-validation, preferences persistence and migration, power-source parsing, view models (including which
+validation, preferences persistence and migration, Georgian lookups and catalog completeness, power-source parsing, view models (including which
 controls each state shows), every live-session presentation, the movement illustration's geometry, and
 onboarding.
 
-`Scripts/snapshots.sh <dir>` renders every popover state, Settings pane, and onboarding step in light and
-dark mode, plus a design-system gallery. Liquid Glass is composited by the window server and doesn't
+`Scripts/snapshots.sh <dir> [en|ka]` renders every popover state, Settings pane, and onboarding step in light and
+dark mode, plus a design-system gallery, in English or Georgian. Liquid Glass is composited by the window server and doesn't
 appear in these renders.
 
 Behavior that needs a real Mac (actual pointer movement, sleep and wake, locking, battery transitions,
@@ -216,6 +229,5 @@ The Hardened Runtime is enabled, and no entitlements are required.
   or Spotlight still shows the panel at the top right of the screen.
 - The app icon is a classic asset-catalog icon. macOS 26's layered Liquid Glass icons need an Icon
   Composer `.icon` file, which wasn't created here.
-- English only. Strings are plain Swift literals, ready to move into a string catalog.
 - The name "Nudge" is also used by an unrelated open-source macOS tool. Check for naming conflicts
   before publishing.

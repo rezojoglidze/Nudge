@@ -27,7 +27,7 @@ xcodebuild -project Nudge.xcodeproj -scheme Nudge build                 # build 
 xcodebuild -project Nudge.xcodeproj -scheme Nudge test                  # all package tests
 Scripts/test.sh                                                         # same, via SwiftPM (fast)
 xcrun swift test --package-path Packages/NudgeCore                      # one package
-Scripts/snapshots.sh /tmp/nudge-snapshots                               # render every screen, light + dark
+Scripts/snapshots.sh /tmp/nudge-snapshots [en|ka]                       # render every screen, light + dark
 ```
 
 ## Architecture
@@ -63,6 +63,11 @@ Key types:
   for obvious code. Doc comments explain *why*, not *what*.
 - Prefer typed throws for domain validation (`throws(ConfigurationError)`).
 - Wrap macOS 26 APIs in `#if compiler(>=6.2)` + `if #available(macOS 26.0, *)` with a pre-26 fallback.
+- Localization: English and Georgian. Every user-facing string goes through the module's
+  `String.localized("…")` (never a bare `Text("…")` literal, which looks in the app bundle) and gets a `ka`
+  entry in that module's `Resources/Localizable.xcstrings`; `LocalizationTests` fails on a missing one.
+  Format dates, durations and numbers with `Localization.locale`. Only `AppEnvironment` sets
+  `Localization.language`; tests pass an explicit language instead.
 - Verify SF Symbols exist on macOS 14 before using them (`DesignSystemTests` checks menu bar glyphs).
 
 ## Design system rules
