@@ -8,23 +8,23 @@ struct PowerPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SettingsLayout.sectionSpacing) {
-            SettingsSection("Session mode") {
+            SettingsSection(.localized("Session mode")) {
                 ModePicker(selection: $viewModel.mode)
                     .disabled(viewModel.isSessionActive)
                 Footnote(viewModel.modeNote)
                 if viewModel.showsSleepOptions {
                     Panel {
                         ToggleRow(
-                            "Keep Mac awake",
-                            detail: "Prevents idle sleep while a session runs.",
+                            .localized("Keep Mac awake"),
+                            detail: .localized("Prevents idle sleep while a session runs."),
                             minHeight: Metrics.settingsRowHeight,
                             isOn: $viewModel.preventSystemSleep
                         )
                         .disabled(!viewModel.canTurnOffSystemSleep)
                         PanelDivider()
                         ToggleRow(
-                            "Keep display on",
-                            detail: "When off, the Mac stays awake but its screen can sleep.",
+                            .localized("Keep display on"),
+                            detail: .localized("When off, the Mac stays awake but its screen can sleep."),
                             minHeight: Metrics.settingsRowHeight,
                             isOn: $viewModel.preventDisplaySleep
                         )
@@ -33,27 +33,27 @@ struct PowerPane: View {
                     .padding(.top, Spacing.xSmall)
                     .transition(.reveal(reduceMotion: reduceMotion))
                     if viewModel.isSleepOptionLocked {
-                        Footnote("One option always stays on, so a session can keep your Mac awake.")
+                        Footnote(.localized("One option always stays on, so a session can keep your Mac awake."))
                     }
                 }
             }
-            SettingsSection("Pause automatically") {
+            SettingsSection(.localized("Pause automatically")) {
                 Panel {
-                    ToggleRow("When the screen locks", minHeight: Metrics.settingsRowHeight, isOn: $viewModel.pauseWhenScreenLocked)
+                    ToggleRow(.localized("When the screen locks"), minHeight: Metrics.settingsRowHeight, isOn: $viewModel.pauseWhenScreenLocked)
                     PanelDivider()
-                    ToggleRow("When on battery power", minHeight: Metrics.settingsRowHeight, isOn: $viewModel.pauseOnBatteryPower)
+                    ToggleRow(.localized("When on battery power"), minHeight: Metrics.settingsRowHeight, isOn: $viewModel.pauseOnBatteryPower)
                     if viewModel.showsLowBatteryRule {
                         PanelDivider()
-                        ToggleRow("When the battery is low", minHeight: Metrics.settingsRowHeight, isOn: $viewModel.pauseOnLowBattery)
+                        ToggleRow(.localized("When the battery is low"), minHeight: Metrics.settingsRowHeight, isOn: $viewModel.pauseOnLowBattery)
                             .transition(.reveal(reduceMotion: reduceMotion))
                     }
                     if viewModel.showsLowBatteryThreshold {
                         PanelDivider()
-                        PanelRow("Battery threshold", minHeight: Metrics.settingsRowHeight) {
-                            ValueMenu("Battery threshold", value: "\(viewModel.lowBatteryThreshold)%") {
-                                Picker("Battery threshold", selection: $viewModel.lowBatteryThreshold) {
+                        PanelRow(.localized("Battery threshold"), minHeight: Metrics.settingsRowHeight) {
+                            ValueMenu(.localized("Battery threshold"), value: viewModel.lowBatteryThresholdLabel) {
+                                Picker(String.localized("Battery threshold"), selection: $viewModel.lowBatteryThreshold) {
                                     ForEach(viewModel.lowBatteryThresholdOptions, id: \.self) { percent in
-                                        Text("\(percent)%").tag(percent)
+                                        Text(viewModel.label(forBatteryPercent: percent)).tag(percent)
                                     }
                                 }
                                 .pickerStyle(.inline)
@@ -64,7 +64,7 @@ struct PowerPane: View {
                     }
                 }
                 if !viewModel.showsLowBatteryRule {
-                    Footnote("Pausing on battery power covers a low battery too. Your threshold is kept.")
+                    Footnote(.localized("Pausing on battery power covers a low battery too. Your threshold is kept."))
                 }
             }
             Callout(message: viewModel.powerStatus, systemImage: "waveform.path.ecg")

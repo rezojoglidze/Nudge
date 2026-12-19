@@ -31,6 +31,7 @@ public struct SettingsView: View {
         .background(Palette.canvas)
         .foregroundStyle(Palette.primaryText)
         .tint(Palette.accent)
+        .appLocale()
         .ignoresSafeArea()
         .background(SettingsWindowChrome())
         .onAppear(perform: viewModel.refresh)

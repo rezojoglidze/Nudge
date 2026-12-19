@@ -4,12 +4,14 @@ import SwiftUI
 struct AboutPane: View {
     let appInfo: AppInfo
 
-    private static let privacyPoints: [(symbol: String, title: String, detail: String)] = [
-        ("wifi.slash", "Works offline", "No accounts or network requests."),
-        ("eye.slash", "No tracking", "Nudge doesn’t collect analytics."),
-        ("keyboard", "Private idle detection", "Only the time since your last input is checked."),
-        ("internaldrive", "Local preferences", "Settings stay on this Mac."),
-    ]
+    private static var privacyPoints: [(symbol: String, title: String, detail: String)] {
+        [
+            ("wifi.slash", .localized("Works offline"), .localized("No accounts or network requests.")),
+            ("eye.slash", .localized("No tracking"), .localized("Nudge doesn’t collect analytics.")),
+            ("keyboard", .localized("Private idle detection"), .localized("Only the time since your last input is checked.")),
+            ("internaldrive", .localized("Local preferences"), .localized("Settings stay on this Mac.")),
+        ]
+    }
 
     private let columns = [
         GridItem(.flexible(), spacing: Spacing.medium, alignment: .topLeading),
@@ -29,7 +31,7 @@ struct AboutPane: View {
                     .font(Typography.supporting)
                     .foregroundStyle(Palette.secondaryText)
                     .textSelection(.enabled)
-                Text("Gently moves your pointer or keeps your Mac awake from the menu bar.")
+                Text(String.localized("Gently moves your pointer or keeps your Mac awake from the menu bar."))
                     .font(Typography.label)
                     .foregroundStyle(Palette.titleText)
                     .multilineTextAlignment(.center)
@@ -38,9 +40,9 @@ struct AboutPane: View {
                     .padding(.top, Spacing.xSmall)
             }
             .frame(maxWidth: .infinity)
-            SettingsSection("Privacy") {
+            SettingsSection(.localized("Privacy")) {
                 LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.large - 1) {
-                    ForEach(Self.privacyPoints, id: \.title) { point in
+                    ForEach(Self.privacyPoints, id: \.symbol) { point in
                         HStack(alignment: .top, spacing: Spacing.small + 2) {
                             Image(systemName: point.symbol)
                                 .font(Typography.rowSymbol)

@@ -41,7 +41,19 @@ enum ShortcutCapture {
 @MainActor
 @Observable
 final class ShortcutRecorderModel {
-    private(set) var hint: String?
+    enum Hint {
+        case couldNotStart
+        case needsModifier
+
+        var message: String {
+            switch self {
+            case .couldNotStart: .localized("Couldn’t start recording. Try again.")
+            case .needsModifier: .localized("Include Command, Option or Control, or use a function key on its own.")
+            }
+        }
+    }
+
+    private(set) var hint: Hint?
     @ObservationIgnored private var monitor: Any?
     @ObservationIgnored private weak var target: SettingsViewModel?
 
@@ -63,7 +75,7 @@ final class ShortcutRecorderModel {
         }
         if monitor == nil {
             stop()
-            hint = "Couldn’t start recording. Try again."
+            hint = .couldNotStart
         }
     }
 
@@ -71,7 +83,7 @@ final class ShortcutRecorderModel {
         guard let target else { return false }
         switch outcome {
         case .needsModifier:
-            hint = "Include Command, Option or Control, or use a function key on its own."
+            hint = .needsModifier
             return true
         case .cancel: break
         case .clear: target.setShortcut(nil)
@@ -101,18 +113,18 @@ struct ShortcutRecorderControls: View {
     var body: some View {
         HStack(spacing: Spacing.xSmall) {
             if viewModel.isRecordingShortcut {
-                Button("Cancel", action: model.stop)
+                Button(String.localized("Cancel"), action: model.stop)
                     .buttonStyle(MicroButtonStyle())
             } else {
-                Button(viewModel.shortcut == nil ? "Record Shortcut…" : "Change…") {
+                Button(viewModel.shortcut == nil ? String.localized("Record Shortcut…") : String.localized("Change…")) {
                     model.start(for: viewModel)
                 }
                 .buttonStyle(MicroButtonStyle())
-                .accessibilityLabel(viewModel.shortcut == nil ? "Record shortcut" : "Change shortcut")
+                .accessibilityLabel(viewModel.shortcut == nil ? String.localized("Record shortcut") : String.localized("Change shortcut"))
                 if viewModel.shortcut != nil {
-                    Button("Clear") { viewModel.setShortcut(nil) }
+                    Button(String.localized("Clear")) { viewModel.setShortcut(nil) }
                         .buttonStyle(TextActionButtonStyle())
-                        .accessibilityLabel("Clear shortcut")
+                        .accessibilityLabel(String.localized("Clear shortcut"))
                 }
             }
         }

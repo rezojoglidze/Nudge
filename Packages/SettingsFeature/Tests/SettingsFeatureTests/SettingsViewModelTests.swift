@@ -36,6 +36,14 @@ struct SettingsViewModelTests {
         #expect(Fixture().viewModel.appInfo.versionLine == "Version 1.0 · Build 1")
     }
 
+    @Test func languageChoiceIsSavedImmediately() {
+        let fixture = Fixture()
+        #expect(fixture.viewModel.language == .english)
+        fixture.viewModel.language = .georgian
+        #expect(fixture.viewModel.language == .georgian)
+        #expect(fixture.env.store.load().language == .georgian)
+    }
+
     @Test func launchAtLoginTogglesTheLoginItem() {
         let fixture = Fixture()
         fixture.viewModel.launchesAtLogin = true

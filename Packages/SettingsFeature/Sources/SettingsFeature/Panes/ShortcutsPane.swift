@@ -12,30 +12,30 @@ struct ShortcutsPane: View {
             VStack(alignment: .leading, spacing: Spacing.small + 2) {
                 hero
                 Panel {
-                    PanelRow("Start, pause or resume", minHeight: Metrics.settingsRowHeight + Spacing.small) {
+                    PanelRow(.localized("Start, pause or resume"), minHeight: Metrics.settingsRowHeight + Spacing.small) {
                         ShortcutRecorderControls(viewModel: viewModel, model: recorder)
                     }
                 }
                 feedback
                 if !viewModel.isDefaultShortcut && !viewModel.isRecordingShortcut {
-                    Button("Restore default shortcut", action: viewModel.restoreDefaultShortcut)
+                    Button(String.localized("Restore default shortcut"), action: viewModel.restoreDefaultShortcut)
                         .buttonStyle(TextActionButtonStyle())
                         .padding(.leading, Spacing.xSmall - Spacing.small)
                         .transition(.opacity)
                 }
-                Footnote("Works from any app, even when the panel is closed.")
+                Footnote(.localized("Works from any app, even when the panel is closed."))
             }
-            SettingsSection("Recording controls") {
+            SettingsSection(.localized("Recording controls")) {
                 Panel {
-                    PanelRow("Cancel recording", minHeight: Metrics.settingsRowHeight) {
+                    PanelRow(.localized("Cancel recording"), minHeight: Metrics.settingsRowHeight) {
                         KeycapLabel("Esc")
                     }
                     PanelDivider()
-                    PanelRow("Clear shortcut", minHeight: Metrics.settingsRowHeight) {
+                    PanelRow(.localized("Clear shortcut"), minHeight: Metrics.settingsRowHeight) {
                         KeycapLabel("Delete")
                     }
                 }
-                Footnote("Hold Command, Option or Control and press another key. A function key also works on its own.")
+                Footnote(.localized("Hold Command, Option or Control and press another key. A function key also works on its own."))
             }
         }
         .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.reveal), value: viewModel.isRecordingShortcut)
@@ -55,7 +55,7 @@ struct ShortcutsPane: View {
                 Image(systemName: "keyboard")
                     .font(Typography.keyboardHeroSymbol)
                     .foregroundStyle(Palette.secondaryText)
-                    .accessibilityLabel("No shortcut")
+                    .accessibilityLabel(String.localized("No shortcut"))
             }
         }
         .frame(maxWidth: .infinity)
@@ -67,19 +67,19 @@ struct ShortcutsPane: View {
     @ViewBuilder
     private var feedback: some View {
         if viewModel.isRecordingShortcut {
-            Callout(title: "Press your shortcut", message: recordingMessage, systemImage: "record.circle")
+            Callout(title: .localized("Press your shortcut"), message: recordingMessage, systemImage: "record.circle")
                 .transition(.reveal(reduceMotion: reduceMotion))
         } else if let error = viewModel.shortcutError {
-            Callout(.warning, title: "Shortcut not changed", message: error, systemImage: "exclamationmark.triangle.fill")
+            Callout(.warning, title: .localized("Shortcut not changed"), message: error, systemImage: "exclamationmark.triangle.fill")
                 .transition(.reveal(reduceMotion: reduceMotion))
         } else if viewModel.isShortcutUnavailable {
             Callout(
                 .warning,
-                title: "Shortcut unavailable",
-                message: "Another app may be using it. Try again, or record a different one.",
+                title: .localized("Shortcut unavailable"),
+                message: .localized("Another app may be using it. Try again, or record a different one."),
                 systemImage: "exclamationmark.triangle.fill"
             ) {
-                Button("Try again") { viewModel.setShortcut(viewModel.shortcut) }
+                Button(String.localized("Try again")) { viewModel.setShortcut(viewModel.shortcut) }
                     .buttonStyle(TextActionButtonStyle())
             }
             .transition(.reveal(reduceMotion: reduceMotion))
@@ -87,6 +87,6 @@ struct ShortcutsPane: View {
     }
 
     private var recordingMessage: String {
-        recorder.hint ?? "Use ⌘, ⌥ or ⌃ with a key, or press a function key. Your current shortcut stays until a new one is recorded."
+        recorder.hint?.message ?? .localized("Use ⌘, ⌥ or ⌃ with a key, or press a function key. Your current shortcut stays until a new one is recorded.")
     }
 }

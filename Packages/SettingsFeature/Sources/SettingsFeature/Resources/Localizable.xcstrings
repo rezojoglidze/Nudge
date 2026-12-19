@@ -1,0 +1,1096 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "About" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შესახებ"
+          }
+        }
+      }
+    },
+    "Accessibility" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility"
+          }
+        }
+      }
+    },
+    "Allow Access…" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წვდომის დაშვება…"
+          }
+        }
+      }
+    },
+    "Allow Nudge in Login Items to finish setup." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დასასრულებლად დაუშვით Nudge Login Items-ში."
+          }
+        }
+      }
+    },
+    "Allow pointer access" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კურსორზე წვდომის დაშვება"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაშვებულია"
+          }
+        }
+      }
+    },
+    "Another app may be using it. Try again, or record a different one." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შესაძლოა მას სხვა აპი იყენებს. სცადეთ ხელახლა ან ჩაწერეთ სხვა."
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "იერსახე"
+          }
+        }
+      }
+    },
+    "Battery threshold" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ბატარეის ზღვარი"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაუქმება"
+          }
+        }
+      }
+    },
+    "Cancel recording" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩაწერის გაუქმება"
+          }
+        }
+      }
+    },
+    "Change shortcut" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მალსახმობის შეცვლა"
+          }
+        }
+      }
+    },
+    "Changes apply right away, everywhere in Nudge." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ცვლილება მაშინვე მოქმედებს მთელ Nudge-ში."
+          }
+        }
+      }
+    },
+    "Changes apply to the running session right away." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ცვლილებები მიმდინარე სესიაზე მაშინვე მოქმედებს."
+          }
+        }
+      }
+    },
+    "Change…" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შეცვლა…"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წაშლა"
+          }
+        }
+      }
+    },
+    "Clear shortcut" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მალსახმობის წაშლა"
+          }
+        }
+      }
+    },
+    "Couldn’t start recording. Try again." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩაწერა ვერ დაიწყო. სცადეთ ხელახლა."
+          }
+        }
+      }
+    },
+    "Countdown" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "უკუთვლა"
+          }
+        }
+      }
+    },
+    "Custom" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საკუთარი"
+          }
+        }
+      }
+    },
+    "Custom interval in seconds" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საკუთარი ინტერვალი წამებში"
+          }
+        }
+      }
+    },
+    "Distance" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მანძილი"
+          }
+        }
+      }
+    },
+    "Enter a whole number from %lld to %lld seconds." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შეიყვანეთ მთელი რიცხვი %lld-დან %lld წამამდე."
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ზოგადი"
+          }
+        }
+      }
+    },
+    "Gently moves your pointer or keeps your Mac awake from the menu bar." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მენიუს ზოლიდან ნაზად ამოძრავებს კურსორს ან Mac-ს ფხიზლად ტოვებს."
+          }
+        }
+      }
+    },
+    "Hold Command, Option or Control and press another key. A function key also works on its own." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დააჭირეთ Command-ს, Option-ს ან Control-ს და სხვა კლავიშს. ფუნქციური კლავიში ცალკეც მუშაობს."
+          }
+        }
+      }
+    },
+    "Include Command, Option or Control, or use a function key on its own." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაამატეთ Command, Option ან Control, ან გამოიყენეთ ფუნქციური კლავიში ცალკე."
+          }
+        }
+      }
+    },
+    "Interval" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ინტერვალი"
+          }
+        }
+      }
+    },
+    "Keep Mac awake" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-ის ფხიზლად დატოვება"
+          }
+        }
+      }
+    },
+    "Keep display on" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ეკრანი ჩართული დარჩეს"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ენა"
+          }
+        }
+      }
+    },
+    "Launch at login" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაშვება სისტემაში შესვლისას"
+          }
+        }
+      }
+    },
+    "Local preferences" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ლოკალური პარამეტრები"
+          }
+        }
+      }
+    },
+    "Menu bar icon" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ხატულა მენიუს ზოლში"
+          }
+        }
+      }
+    },
+    "Menu bar preview" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მენიუს ზოლის გადახედვა"
+          }
+        }
+      }
+    },
+    "Movement" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოძრაობა"
+          }
+        }
+      }
+    },
+    "Moves your real pointer once with this path, then puts it back" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ერთხელ ამოძრავებს თქვენს კურსორს ამ ბილიკით და ადგილზე დააბრუნებს"
+          }
+        }
+      }
+    },
+    "No accounts or network requests." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არც ანგარიშები, არც ქსელური მოთხოვნები."
+          }
+        }
+      }
+    },
+    "No session running. Nudge isn’t preventing sleep." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სესია არ მიმდინარეობს. Nudge ძილს ხელს არ უშლის."
+          }
+        }
+      }
+    },
+    "No shortcut" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მალსახმობი არ არის"
+          }
+        }
+      }
+    },
+    "No tracking" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "თვალთვალის გარეშე"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შეტყობინებები"
+          }
+        }
+      }
+    },
+    "Notify when a session ends" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შეტყობინება სესიის დასრულებისას"
+          }
+        }
+      }
+    },
+    "Nudge can’t move the pointer yet" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge-ს კურსორის ამოძრავება ჯერ არ შეუძლია"
+          }
+        }
+      }
+    },
+    "Nudge doesn’t collect analytics." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge ანალიტიკას არ აგროვებს."
+          }
+        }
+      }
+    },
+    "Nudge icon preview" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge-ის ხატულის გადახედვა"
+          }
+        }
+      }
+    },
+    "Nudge is keeping your Mac and display awake." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge თქვენს Mac-სა და ეკრანს ფხიზლად ინახავს."
+          }
+        }
+      }
+    },
+    "Nudge is keeping your Mac awake." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge თქვენს Mac-ს ფხიზლად ინახავს."
+          }
+        }
+      }
+    },
+    "Nudge is keeping your display awake." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge თქვენს ეკრანს ფხიზლად ინახავს."
+          }
+        }
+      }
+    },
+    "Nudge isn’t preventing sleep." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge ძილს ხელს არ უშლის."
+          }
+        }
+      }
+    },
+    "One option always stays on, so a session can keep your Mac awake." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ერთი ვარიანტი ყოველთვის ჩართულია, რომ სესიამ Mac ფხიზლად დატოვოს."
+          }
+        }
+      }
+    },
+    "Only the time since your last input is checked." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოწმდება მხოლოდ ბოლო შეყვანიდან გასული დრო."
+          }
+        }
+      }
+    },
+    "Only when idle" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მხოლოდ უმოქმედობისას"
+          }
+        }
+      }
+    },
+    "Open Login Items…" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login Items-ის გახსნა…"
+          }
+        }
+      }
+    },
+    "Opens System Settings so you can allow Accessibility access" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ხსნის System Settings-ს Accessibility-ის წვდომის დასაშვებად"
+          }
+        }
+      }
+    },
+    "Pause automatically" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ავტომატური პაუზა"
+          }
+        }
+      }
+    },
+    "Pausing on battery power covers a low battery too. Your threshold is kept." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ბატარეაზე პაუზა დაცლილ ბატარეასაც მოიცავს. თქვენი ზღვარი შენახულია."
+          }
+        }
+      }
+    },
+    "Permissions" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნებართვები"
+          }
+        }
+      }
+    },
+    "Pointer movement only. Nudge isn’t preventing sleep." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მხოლოდ კურსორის მოძრაობა. Nudge ძილს ხელს არ უშლის."
+          }
+        }
+      }
+    },
+    "Power" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კვება"
+          }
+        }
+      }
+    },
+    "Press your shortcut" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დააჭირეთ თქვენს მალსახმობს"
+          }
+        }
+      }
+    },
+    "Prevents idle sleep while a session runs." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სესიის დროს უმოქმედობისას ძილს აფერხებს."
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კონფიდენციალურობა"
+          }
+        }
+      }
+    },
+    "Private idle detection" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პირადი უმოქმედობის აღმოჩენა"
+          }
+        }
+      }
+    },
+    "Record Shortcut…" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მალსახმობის ჩაწერა…"
+          }
+        }
+      }
+    },
+    "Record shortcut" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მალსახმობის ჩაწერა"
+          }
+        }
+      }
+    },
+    "Recording controls" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩაწერის მართვა"
+          }
+        }
+      }
+    },
+    "Reopen with your previous mode, path, interval and duration." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაიხსნება წინა რეჟიმით, ბილიკით, ინტერვალითა და ხანგრძლივობით."
+          }
+        }
+      }
+    },
+    "Required for pointer movement only." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საჭიროა მხოლოდ კურსორის მოძრაობისთვის."
+          }
+        }
+      }
+    },
+    "Restore default shortcut" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნაგულისხმევი მალსახმობის აღდგენა"
+          }
+        }
+      }
+    },
+    "Running." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მუშაობს."
+          }
+        }
+      }
+    },
+    "Saved for Move and Both. Awake doesn’t move the pointer." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შენახულია „მოძრაობისა“ და „ორივესთვის“. „ფხიზლად“ კურსორს არ ამოძრავებს."
+          }
+        }
+      }
+    },
+    "Seconds" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წამები"
+          }
+        }
+      }
+    },
+    "Session mode" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სესიის რეჟიმი"
+          }
+        }
+      }
+    },
+    "Session paused. Nudge isn’t preventing sleep." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სესია პაუზაზეა. Nudge ძილს ხელს არ უშლის."
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პარამეტრები"
+          }
+        }
+      }
+    },
+    "Settings sections" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პარამეტრების განყოფილებები"
+          }
+        }
+      }
+    },
+    "Settings stay on this Mac." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პარამეტრები ამ Mac-ზე რჩება."
+          }
+        }
+      }
+    },
+    "Shortcut not changed" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მალსახმობი არ შეიცვალა"
+          }
+        }
+      }
+    },
+    "Shortcut unavailable" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მალსახმობი მიუწვდომელია"
+          }
+        }
+      }
+    },
+    "Shortcuts" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მალსახმობები"
+          }
+        }
+      }
+    },
+    "Shown beside the menu bar icon while a session runs." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩანს მენიუს ზოლის ხატულასთან, სანამ სესია მიმდინარეობს."
+          }
+        }
+      }
+    },
+    "Start after" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაყოვნება"
+          }
+        }
+      }
+    },
+    "Start, pause or resume" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაწყება, პაუზა ან გაგრძელება"
+          }
+        }
+      }
+    },
+    "Stop the session to change mode." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რეჟიმის შესაცვლელად გააჩერეთ სესია."
+          }
+        }
+      }
+    },
+    "Subtle always moves 1 point. Your distance is kept for the other paths." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მსუბუქი ყოველთვის 1 პუნქტით მოძრაობს. თქვენი მანძილი სხვა ბილიკებისთვის შენახულია."
+          }
+        }
+      }
+    },
+    "Test real pointer" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნამდვილი კურსორის ტესტი"
+          }
+        }
+      }
+    },
+    "That shortcut is already used by another app." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ამ მალსახმობს უკვე სხვა აპი იყენებს."
+          }
+        }
+      }
+    },
+    "Theme" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "თემა"
+          }
+        }
+      }
+    },
+    "Timing" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დრო"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ხელახლა ცდა"
+          }
+        }
+      }
+    },
+    "Turn on Nudge in System Settings → Privacy & Security → Accessibility, then come back. Awake works without it." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩართეთ Nudge აქ: System Settings → Privacy & Security → Accessibility, შემდეგ დაბრუნდით. „ფხიზლად“ მის გარეშეც მუშაობს."
+          }
+        }
+      }
+    },
+    "Use last configuration" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ბოლო კონფიგურაციის გამოყენება"
+          }
+        }
+      }
+    },
+    "Use ⌘, ⌥ or ⌃ with a key, or press a function key. Your current shortcut stays until a new one is recorded." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამოიყენეთ ⌘, ⌥ ან ⌃ კლავიშთან ერთად, ან დააჭირეთ ფუნქციურ კლავიშს. მიმდინარე მალსახმობი ახლის ჩაწერამდე რჩება."
+          }
+        }
+      }
+    },
+    "Version %@ · Build %@" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ვერსია %@ · ანაწყობი %@"
+          }
+        }
+      }
+    },
+    "Wait while you use the keyboard, mouse or trackpad." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ელოდება, სანამ კლავიატურას, მაუსს ან თრეკპადს იყენებთ."
+          }
+        }
+      }
+    },
+    "Waiting for approval" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დადასტურების მოლოდინი"
+          }
+        }
+      }
+    },
+    "Waiting for idle." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "უმოქმედობის მოლოდინი."
+          }
+        }
+      }
+    },
+    "When Nudge opens" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nudge-ის გახსნისას"
+          }
+        }
+      }
+    },
+    "When off, the Mac stays awake but its screen can sleep." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამორთვისას Mac ფხიზლად რჩება, ეკრანს კი შეუძლია დაიძინოს."
+          }
+        }
+      }
+    },
+    "When on battery power" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ბატარეაზე მუშაობისას"
+          }
+        }
+      }
+    },
+    "When the battery is low" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ბატარეის დაცლისას"
+          }
+        }
+      }
+    },
+    "When the screen locks" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ეკრანის დაბლოკვისას"
+          }
+        }
+      }
+    },
+    "Works from any app, even when the panel is closed." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მუშაობს ნებისმიერ აპში, დახურული პანელის დროსაც."
+          }
+        }
+      }
+    },
+    "Works offline" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მუშაობს ინტერნეტის გარეშე"
+          }
+        }
+      }
+    },
+    "macOS couldn’t register that shortcut." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS-მა ეს მალსახმობი ვერ დაარეგისტრირა."
+          }
+        }
+      }
+    },
+    "macOS couldn’t release the current shortcut." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS-მა მიმდინარე მალსახმობი ვერ გაათავისუფლა."
+          }
+        }
+      }
+    },
+    "macOS couldn’t update the login item. Try again from System Settings." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS-მა შესვლის ელემენტი ვერ განაახლა. სცადეთ System Settings-იდან."
+          }
+        }
+      }
+    },
+    "sec" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წმ"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

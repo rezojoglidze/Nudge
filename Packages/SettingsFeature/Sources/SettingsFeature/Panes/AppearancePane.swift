@@ -8,8 +8,8 @@ struct AppearancePane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SettingsLayout.sectionSpacing) {
             VStack(alignment: .leading, spacing: Spacing.large) {
-                SettingsSection("Theme") {
-                    ChoiceRow(title: "Theme", options: AppearanceMode.allCases, selection: $viewModel.theme, label: \.title) { theme, selected in
+                SettingsSection(.localized("Theme")) {
+                    ChoiceRow(title: .localized("Theme"), options: AppearanceMode.allCases, selection: $viewModel.theme, label: \.title) { theme, selected in
                         VStack(spacing: Spacing.small - 1) {
                             ThemeMiniature(theme: theme)
                             ChoiceCaption(isSelected: selected) {
@@ -25,8 +25,8 @@ struct AppearancePane: View {
                     text: viewModel.menuBarPreviewText
                 ))
             }
-            SettingsSection("Menu bar icon") {
-                ChoiceRow(title: "Menu bar icon", options: MenuBarIconStyle.allCases, selection: $viewModel.menuBarIcon, label: \.title) { style, selected in
+            SettingsSection(.localized("Menu bar icon")) {
+                ChoiceRow(title: .localized("Menu bar icon"), options: MenuBarIconStyle.allCases, selection: $viewModel.menuBarIcon, label: \.title) { style, selected in
                     ChoiceCaption(isSelected: selected) {
                         HStack(spacing: Spacing.small) {
                             Image(nsImage: MenuBarIconRenderer.image(symbolName: style.symbolName(for: .ready, mode: nil), text: nil))
@@ -37,9 +37,9 @@ struct AppearancePane: View {
                     .frame(minHeight: Metrics.choiceHeight)
                 }
             }
-            SettingsSection("Countdown") {
-                SegmentedPicker("Countdown", options: MenuBarCountdown.allCases, selection: $viewModel.menuBarCountdown, text: \.title)
-                Footnote("Shown beside the menu bar icon while a session runs.")
+            SettingsSection(.localized("Countdown")) {
+                SegmentedPicker(.localized("Countdown"), options: MenuBarCountdown.allCases, selection: $viewModel.menuBarCountdown, text: \.title)
+                Footnote(.localized("Shown beside the menu bar icon while a session runs."))
             }
         }
     }
@@ -177,19 +177,19 @@ private struct MenuBarPreview: View {
 
     var body: some View {
         HStack(spacing: Spacing.medium + 1) {
-            Text("Menu bar preview")
+            Text(String.localized("Menu bar preview"))
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
             Spacer(minLength: Spacing.small)
             Image(nsImage: image)
                 .renderingMode(.template)
                 .foregroundStyle(Palette.primaryText)
-                .accessibilityLabel("Nudge icon preview")
+                .accessibilityLabel(String.localized("Nudge icon preview"))
             Image(systemName: "wifi")
                 .accessibilityHidden(true)
             Image(systemName: "battery.75percent")
                 .accessibilityHidden(true)
-            Text("9:41")
+            Text(verbatim: "9:41")
                 .font(Typography.labelEmphasized)
                 .monospacedDigit()
                 .accessibilityHidden(true)

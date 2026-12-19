@@ -1,3 +1,4 @@
+import NudgeCore
 import NudgeDesignSystem
 import SwiftUI
 
@@ -7,20 +8,24 @@ struct GeneralPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SettingsLayout.sectionSpacing) {
-            SettingsSection("When Nudge opens") {
+            SettingsSection(.localized("Language")) {
+                SegmentedPicker(.localized("Language"), options: AppLanguage.allCases, selection: $viewModel.language, text: \.nativeName)
+                Footnote(.localized("Changes apply right away, everywhere in Nudge."))
+            }
+            SettingsSection(.localized("When Nudge opens")) {
                 Panel {
-                    ToggleRow("Launch at login", minHeight: Metrics.settingsRowHeight, isOn: $viewModel.launchesAtLogin)
+                    ToggleRow(.localized("Launch at login"), minHeight: Metrics.settingsRowHeight, isOn: $viewModel.launchesAtLogin)
                     if viewModel.launchAtLoginStatus == .requiresApproval {
                         PanelDivider()
-                        PanelRow("Waiting for approval", detail: "Allow Nudge in Login Items to finish setup.", minHeight: Metrics.settingsRowHeight) {
-                            Button("Open Login Items…", action: viewModel.openLoginItemsSettings)
+                        PanelRow(.localized("Waiting for approval"), detail: .localized("Allow Nudge in Login Items to finish setup."), minHeight: Metrics.settingsRowHeight) {
+                            Button(String.localized("Open Login Items…"), action: viewModel.openLoginItemsSettings)
                                 .buttonStyle(MicroButtonStyle())
                         }
                     }
                     PanelDivider()
                     ToggleRow(
-                        "Use last configuration",
-                        detail: "Reopen with your previous mode, path, interval and duration.",
+                        .localized("Use last configuration"),
+                        detail: .localized("Reopen with your previous mode, path, interval and duration."),
                         minHeight: Metrics.settingsRowHeight,
                         isOn: $viewModel.remembersConfiguration
                     )
@@ -29,26 +34,26 @@ struct GeneralPane: View {
                     Footnote(error, tone: .critical)
                 }
             }
-            SettingsSection("Notifications") {
+            SettingsSection(.localized("Notifications")) {
                 Panel {
-                    ToggleRow("Notify when a session ends", minHeight: Metrics.settingsRowHeight, isOn: $viewModel.notifiesOnCompletion)
+                    ToggleRow(.localized("Notify when a session ends"), minHeight: Metrics.settingsRowHeight, isOn: $viewModel.notifiesOnCompletion)
                 }
             }
-            SettingsSection("Permissions") {
+            SettingsSection(.localized("Permissions")) {
                 Panel {
                     PanelRow(
-                        "Accessibility",
-                        detail: "Required for pointer movement only.",
+                        .localized("Accessibility"),
+                        detail: .localized("Required for pointer movement only."),
                         systemImage: "accessibility",
                         minHeight: Metrics.settingsRowHeight + Spacing.small
                     ) {
                         if viewModel.isAccessibilityTrusted {
-                            Label("Allowed", systemImage: "checkmark.circle")
+                            Label(String.localized("Allowed"), systemImage: "checkmark.circle")
                                 .font(Typography.labelEmphasized)
                                 .foregroundStyle(Palette.accent)
                                 .transition(.opacity)
                         } else {
-                            Button("Allow Access…", action: viewModel.requestAccessibility)
+                            Button(String.localized("Allow Access…"), action: viewModel.requestAccessibility)
                                 .buttonStyle(MicroButtonStyle())
                                 .transition(.opacity)
                         }
@@ -57,8 +62,8 @@ struct GeneralPane: View {
                 if !viewModel.isAccessibilityTrusted {
                     Callout(
                         .warning,
-                        title: "Nudge can’t move the pointer yet",
-                        message: "Turn on Nudge in System Settings → Privacy & Security → Accessibility, then come back. Awake works without it.",
+                        title: .localized("Nudge can’t move the pointer yet"),
+                        message: .localized("Turn on Nudge in System Settings → Privacy & Security → Accessibility, then come back. Awake works without it."),
                         systemImage: "hand.raised.fill"
                     )
                     .transition(.reveal(reduceMotion: reduceMotion))

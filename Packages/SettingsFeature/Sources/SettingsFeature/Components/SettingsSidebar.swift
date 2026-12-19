@@ -9,7 +9,7 @@ struct SettingsSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xSmall - 1) {
-            BrandMark(iconSize: Metrics.sidebarIconSize, font: Typography.sidebarBrand, caption: "Settings")
+            BrandMark(iconSize: Metrics.sidebarIconSize, font: Typography.sidebarBrand, caption: .localized("Settings"))
                 .padding(.top, Metrics.sidebarTopInset)
                 .padding(.bottom, Spacing.xLarge)
             ForEach(Array(SettingsViewModel.Pane.allCases.enumerated()), id: \.element) { index, pane in
@@ -26,7 +26,7 @@ struct SettingsSidebar: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Palette.sidebarGradient)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Settings sections")
+        .accessibilityLabel(String.localized("Settings sections"))
     }
 }
 

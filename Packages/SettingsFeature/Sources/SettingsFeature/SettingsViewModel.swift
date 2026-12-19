@@ -17,7 +17,7 @@ public struct AppInfo: Equatable, Sendable {
         self.copyright = copyright
     }
 
-    public var versionLine: String { "Version \(version) · Build \(build)" }
+    public var versionLine: String { .localized("Version \(version) · Build \(build)") }
 }
 
 @MainActor
@@ -35,12 +35,12 @@ public final class SettingsViewModel {
 
         public var title: String {
             switch self {
-            case .general: "General"
-            case .movement: "Movement"
-            case .power: "Power"
-            case .appearance: "Appearance"
-            case .shortcuts: "Shortcuts"
-            case .about: "About"
+            case .general: .localized("General")
+            case .movement: .localized("Movement")
+            case .power: .localized("Power")
+            case .appearance: .localized("Appearance")
+            case .shortcuts: .localized("Shortcuts")
+            case .about: .localized("About")
             }
         }
 
@@ -67,9 +67,17 @@ public final class SettingsViewModel {
     public var selectedPane: Pane = .general
     public let appInfo: AppInfo
 
+    /// Why the last shortcut change failed. Kept as a reason rather than text, so messages follow a
+    /// language change.
+    private enum ShortcutProblem {
+        case alreadyInUse
+        case registrationFailed
+        case releaseFailed
+    }
+
     public private(set) var launchAtLoginStatus: LaunchAtLoginStatus
-    public private(set) var launchAtLoginError: String?
-    public private(set) var shortcutError: String?
+    private var launchAtLoginFailed = false
+    private var shortcutProblem: ShortcutProblem?
     private(set) var isRecordingShortcut = false
     public private(set) var isAccessibilityTrusted: Bool
     private var invalidIntervalText: String?
@@ -121,12 +129,21 @@ public final class SettingsViewModel {
         set {
             do {
                 try launchAtLogin.setEnabled(newValue)
-                launchAtLoginError = nil
+                launchAtLoginFailed = false
             } catch {
-                launchAtLoginError = "macOS couldn’t update the login item. Try again from System Settings."
+                launchAtLoginFailed = true
             }
             launchAtLoginStatus = launchAtLogin.status
         }
+    }
+
+    public var launchAtLoginError: String? {
+        launchAtLoginFailed ? .localized("macOS couldn’t update the login item. Try again from System Settings.") : nil
+    }
+
+    public var language: AppLanguage {
+        get { current.language }
+        set { preferences.update { $0.language = newValue } }
     }
 
     public func openLoginItemsSettings() {
@@ -180,7 +197,7 @@ public final class SettingsViewModel {
     public func title(for choice: IntervalChoice) -> String {
         switch choice {
         case .preset(let interval): DurationText.spoken(interval.duration)
-        case .custom: "Custom"
+        case .custom: .localized("Custom")
         }
     }
 
@@ -207,7 +224,7 @@ public final class SettingsViewModel {
     public var intervalError: String? {
         guard intervalChoice == .custom, invalidIntervalText != nil else { return nil }
         let range = MovementInterval.range
-        return "Enter a whole number from \(range.lowerBound) to \(range.upperBound) seconds."
+        return .localized("Enter a whole number from \(range.lowerBound) to \(range.upperBound) seconds.")
     }
 
     func clearIntervalDraft() {
@@ -234,7 +251,7 @@ public final class SettingsViewModel {
         Double(MovementDistance.range.lowerBound)...Double(MovementDistance.range.upperBound)
     }
 
-    public var distanceLabel: String { "\(current.configuration.movement.distance.points) pt" }
+    public var distanceLabel: String { current.configuration.movement.distance.label }
     public var distanceEnabled: Bool { style.usesDistance }
     public var isPreviewing: Bool { engine.isMoving }
 
@@ -247,7 +264,7 @@ public final class SettingsViewModel {
     var intervalMenuTitle: String {
         switch intervalChoice {
         case .preset(let interval): title(for: .preset(interval))
-        case .custom: "Custom"
+        case .custom: .localized("Custom")
         }
     }
 
@@ -255,8 +272,8 @@ public final class SettingsViewModel {
 
     /// Movement settings change a running session immediately; say so while one runs.
     var movementNote: String? {
-        if !mode.movesCursor { return "Saved for Move and Both. Awake doesn’t move the pointer." }
-        if isSessionActive { return "Changes apply to the running session right away." }
+        if !mode.movesCursor { return .localized("Saved for Move and Both. Awake doesn’t move the pointer.") }
+        if isSessionActive { return .localized("Changes apply to the running session right away.") }
         return nil
     }
 
@@ -301,7 +318,7 @@ public final class SettingsViewModel {
     var showsSleepOptions: Bool { mode.keepsAwake }
 
     var modeNote: String {
-        isSessionActive ? "Stop the session to change mode. \(mode.effect)" : mode.effect
+        isSessionActive ? [String.localized("Stop the session to change mode."), mode.effect].joined(separator: " ") : mode.effect
     }
 
     /// One keep-awake option is locked on because the other is off.
@@ -309,20 +326,20 @@ public final class SettingsViewModel {
 
     var powerStatus: String {
         guard let session = engine.activeSession else {
-            return "No session running. Nudge isn’t preventing sleep."
+            return .localized("No session running. Nudge isn’t preventing sleep.")
         }
-        guard !session.isPaused else { return "Session paused. Nudge isn’t preventing sleep." }
-        guard session.mode.keepsAwake else { return "Pointer movement only. Nudge isn’t preventing sleep." }
+        guard !session.isPaused else { return .localized("Session paused. Nudge isn’t preventing sleep.") }
+        guard session.mode.keepsAwake else { return .localized("Pointer movement only. Nudge isn’t preventing sleep.") }
 
-        let status = session.isWaitingForIdle ? "Waiting for idle" : "Running"
-        let target: String
+        let status: String = session.isWaitingForIdle ? .localized("Waiting for idle.") : .localized("Running.")
+        let effect: String
         switch (preventSystemSleep, preventDisplaySleep) {
-        case (true, true): target = "your Mac and display"
-        case (true, false): target = "your Mac"
-        case (false, true): target = "your display"
-        case (false, false): return "Nudge isn’t preventing sleep."
+        case (true, true): effect = .localized("Nudge is keeping your Mac and display awake.")
+        case (true, false): effect = .localized("Nudge is keeping your Mac awake.")
+        case (false, true): effect = .localized("Nudge is keeping your display awake.")
+        case (false, false): return .localized("Nudge isn’t preventing sleep.")
         }
-        return "\(status). Nudge is keeping \(target) awake."
+        return [status, effect].joined(separator: " ")
     }
 
     public var preventSystemSleep: Bool {
@@ -357,6 +374,13 @@ public final class SettingsViewModel {
     public var lowBatteryThresholdOptions: [Int] {
         let options = AutomationPreferences.lowBatteryThresholdOptions
         return options.contains(lowBatteryThreshold) ? options : (options + [lowBatteryThreshold]).sorted()
+    }
+
+    var lowBatteryThresholdLabel: String { label(forBatteryPercent: lowBatteryThreshold) }
+
+    /// "20%", with the percent sign placed as the chosen language writes it.
+    func label(forBatteryPercent percent: Int) -> String {
+        (Double(percent) / 100).formatted(.percent.locale(Localization.locale))
     }
 
     public var pauseOnBatteryPower: Bool {
@@ -407,12 +431,12 @@ public final class SettingsViewModel {
     public func setShortcut(_ shortcut: GlobalShortcut?) {
         do {
             try shortcuts.register(shortcut)
-            shortcutError = nil
+            shortcutProblem = nil
             preferences.update { $0.shortcut = shortcut }
         } catch {
-            shortcutError = switch error {
-            case .alreadyInUse: "That shortcut is already used by another app."
-            case .failed: "macOS couldn’t register that shortcut."
+            shortcutProblem = switch error {
+            case .alreadyInUse: .alreadyInUse
+            case .failed: .registrationFailed
             }
             try? shortcuts.register(current.shortcut)
         }
@@ -425,16 +449,25 @@ public final class SettingsViewModel {
         if isRecording {
             do {
                 try shortcuts.register(nil)
-                shortcutError = nil
+                shortcutProblem = nil
                 isRecordingShortcut = true
             } catch {
-                shortcutError = "macOS couldn’t release the current shortcut."
+                shortcutProblem = .releaseFailed
             }
         } else {
             isRecordingShortcut = false
             if shortcuts.activeShortcut != current.shortcut {
                 try? shortcuts.register(current.shortcut)
             }
+        }
+    }
+
+    public var shortcutError: String? {
+        switch shortcutProblem {
+        case .alreadyInUse: .localized("That shortcut is already used by another app.")
+        case .registrationFailed: .localized("macOS couldn’t register that shortcut.")
+        case .releaseFailed: .localized("macOS couldn’t release the current shortcut.")
+        case nil: nil
         }
     }
 

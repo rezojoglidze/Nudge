@@ -24,18 +24,18 @@ struct MovementPane: View {
                 MovementStylePicker(selection: $viewModel.style)
                 Panel {
                     if viewModel.distanceEnabled {
-                        PanelRow("Distance", minHeight: Metrics.settingsRowHeight) {
+                        PanelRow(.localized("Distance"), minHeight: Metrics.settingsRowHeight) {
                             DistanceSlider(value: $viewModel.distance, in: viewModel.distanceRange, label: viewModel.distanceLabel) {
                                 replays &+= 1
                             }
                         }
                     } else {
                         PanelRow(
-                            "Distance",
-                            detail: "Subtle always moves 1 point. Your distance is kept for the other paths.",
+                            .localized("Distance"),
+                            detail: .localized("Subtle always moves 1 point. Your distance is kept for the other paths."),
                             minHeight: Metrics.settingsRowHeight
                         ) {
-                            Text("1 pt")
+                            Text(viewModel.travelLabel)
                                 .font(Typography.numeric)
                                 .foregroundStyle(Palette.secondaryText)
                         }
@@ -49,21 +49,21 @@ struct MovementPane: View {
                     Footnote(note)
                 }
             }
-            SettingsSection("Timing") {
+            SettingsSection(.localized("Timing")) {
                 Panel {
                     interval
                     PanelDivider()
                     ToggleRow(
-                        "Only when idle",
-                        detail: "Wait while you use the keyboard, mouse or trackpad.",
+                        .localized("Only when idle"),
+                        detail: .localized("Wait while you use the keyboard, mouse or trackpad."),
                         minHeight: Metrics.settingsRowHeight,
                         isOn: $viewModel.onlyWhenIdle
                     )
                     if viewModel.onlyWhenIdle {
                         PanelDivider()
-                        PanelRow("Start after", minHeight: Metrics.settingsRowHeight) {
-                            ValueMenu("Start after", value: viewModel.idleThresholdLabel) {
-                                Picker("Start after", selection: $viewModel.idleThreshold) {
+                        PanelRow(.localized("Start after"), minHeight: Metrics.settingsRowHeight) {
+                            ValueMenu(.localized("Start after"), value: viewModel.idleThresholdLabel) {
+                                Picker(String.localized("Start after"), selection: $viewModel.idleThreshold) {
                                     ForEach(viewModel.idleThresholdOptions, id: \.self) { threshold in
                                         Text(DurationText.spoken(threshold.duration)).tag(threshold)
                                     }
@@ -93,38 +93,38 @@ struct MovementPane: View {
             Button {
                 Task { await viewModel.previewMovement() }
             } label: {
-                OrbitLinkLabel("Test real pointer", systemImage: "cursorarrow.rays")
+                OrbitLinkLabel(.localized("Test real pointer"), systemImage: "cursorarrow.rays")
             }
             .buttonStyle(OrbitCopyButtonStyle())
             .disabled(viewModel.isPreviewing)
-            .help("Moves your real pointer once with this path, then puts it back")
+            .help(String.localized("Moves your real pointer once with this path, then puts it back"))
         } else {
             Button(action: viewModel.requestAccessibility) {
-                OrbitLinkLabel("Allow pointer access", systemImage: "hand.raised")
+                OrbitLinkLabel(.localized("Allow pointer access"), systemImage: "hand.raised")
             }
             .buttonStyle(OrbitCopyButtonStyle())
-            .help("Opens System Settings so you can allow Accessibility access")
+            .help(String.localized("Opens System Settings so you can allow Accessibility access"))
         }
     }
 
     private var interval: some View {
-        PanelRow("Interval", minHeight: Metrics.settingsRowHeight) {
+        PanelRow(.localized("Interval"), minHeight: Metrics.settingsRowHeight) {
             HStack(spacing: Spacing.small) {
                 if viewModel.intervalChoice == .custom {
-                    TextField("Seconds", text: $viewModel.customIntervalText)
+                    TextField(String.localized("Seconds"), text: $viewModel.customIntervalText)
                         .textFieldStyle(.roundedBorder)
                         .multilineTextAlignment(.center)
                         .font(Typography.numeric)
                         .frame(width: Metrics.intervalFieldWidth)
-                        .accessibilityLabel("Custom interval in seconds")
+                        .accessibilityLabel(String.localized("Custom interval in seconds"))
                         .onDisappear(perform: viewModel.clearIntervalDraft)
                         .transition(.opacity)
-                    Text("sec")
+                    Text(String.localized("sec"))
                         .font(Typography.label)
                         .foregroundStyle(Palette.secondaryText)
                 }
-                ValueMenu("Interval", value: viewModel.intervalMenuTitle) {
-                    Picker("Interval", selection: $viewModel.intervalChoice) {
+                ValueMenu(.localized("Interval"), value: viewModel.intervalMenuTitle) {
+                    Picker(String.localized("Interval"), selection: $viewModel.intervalChoice) {
                         ForEach(viewModel.intervalChoices, id: \.self) { choice in
                             Text(viewModel.title(for: choice)).tag(choice)
                         }
