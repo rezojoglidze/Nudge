@@ -56,6 +56,8 @@ struct SnapshotRenderer {
         preferences: NudgePreferences = .default,
         setUp: (TestEnvironment, SettingsViewModel) -> Void = { _, _ in }
     ) {
+        var preferences = preferences
+        preferences.language = Localization.language
         let env = TestEnvironment(preferences: preferences)
         let shortcuts = MockShortcutRegistrar()
         try? shortcuts.register(preferences.shortcut)
