@@ -30,12 +30,12 @@
 - **Automation.** Pause on screen lock, low battery, or battery power. Launch at login, a global shortcut
   (⌃⌥⌘N by default), and a notification when a session ends.
 - **Two languages.** English and Georgian, switched in Settings → General and applied immediately.
-- **Private.** No accounts, and it never reads what you type. A few anonymous usage statistics go to PostHog in
-  the EU, with a switch in Settings; see [Analytics](#analytics) and the [Privacy Policy](Docs/Privacy-Policy.md).
+- **Private.** No accounts, and it never reads what you type. A few anonymous usage statistics go to Google Analytics
+  for Firebase, with a switch in Settings; see [Analytics](#analytics) and the [Privacy Policy](Docs/Privacy-Policy.md).
 
 ## Getting started
 
-Requires macOS 14 or later and Xcode 26 or later (the PostHog SDK needs Swift 6.2).
+Requires macOS 14 or later and Xcode 26 or later (the Firebase SDK needs Swift 6.2).
 
 ```sh
 open Nudge.xcodeproj
@@ -50,11 +50,9 @@ open Nudge.xcodeproj
    it and quits, so quit that copy first. Nudge and Nudge Dev can run side by side, but they share the default
    global shortcut, so only the one that started first gets it.
 3. Allow Accessibility access when asked. Keep-awake works without it.
-4. Optional, for usage statistics and remote settings: put each app's files in `Configuration/Prod/` (Nudge)
-   and `Configuration/Dev/` (Nudge Dev). They aren't in the repository; a build copies whichever exist and skips
-   the service otherwise.
-   - `GoogleService-Info.plist` from Firebase, for Remote Config.
-   - `PostHog-Info.plist` with one string key, `ProjectToken`, the PostHog EU project token.
+4. Optional, for usage statistics and remote settings: put each app's `GoogleService-Info.plist` in
+   `Configuration/Prod/` (Nudge) and `Configuration/Dev/` (Nudge Dev). They aren't in the repository; a build
+   copies the one that exists and skips Firebase otherwise.
 
 ```sh
 xcodebuild -project Nudge.xcodeproj -scheme Nudge build          # release app
@@ -80,25 +78,31 @@ Screen Recording permission: it reads only the *time since* the last input, neve
 
 ## Analytics
 
-Release builds send six kinds of anonymous usage events to PostHog's EU cloud: `active_day` (once a day while a
-session runs), `session_started`, `session_ended`, `permission_blocked` (once a day at most),
+Release builds send six kinds of anonymous usage events to Google Analytics for Firebase: `active_day` (once a
+day while a session runs), `session_started`, `session_ended`, `permission_blocked` (once a day at most),
 `onboarding_completed`, and a weekly `settings_snapshot`. They carry presets rather than exact custom values, plus
-the app and macOS versions, the languages, whether it's a laptop, the processor type, a random identifier and the
-country PostHog derives from the IP address. The [Privacy Policy](Docs/Privacy-Policy.md) lists every property.
+Nudge's language, whether it's a laptop and the processor type. Firebase adds its own automatic data: an app
+instance ID, the app and macOS versions, the Mac model, the Mac's language, an approximate location from the IP
+address, and the `first_open`, `session_start`, `user_engagement`, `app_update` and `os_update` events. The
+[Privacy Policy](Docs/Privacy-Policy.md) lists every property.
 
-- **The switch.** Settings → General → Usage statistics. Turning it off stops collection at once and deletes the
-  identifier; the choice is saved with the other preferences.
+- **The switch.** Settings → General → Usage statistics. Turning it off stops collection at once and resets the
+  app instance ID; the choice is saved with the other preferences.
 - **The default.** In the EEA, the UK and Switzerland statistics are off until turned on, because storing an
   analytics identifier needs consent there. Elsewhere they're on until turned off. The region comes from the Mac's
-  settings, not the network. There's no consent prompt or extra onboarding step.
-- **Never.** Keystrokes, pointer positions, app or window names, files, screenshots, names or emails. Session
-  replay, autocapture, feature flags, surveys, crash reporting and advertising identifiers are all off.
+  settings, not the network. There's no consent prompt or extra onboarding step. Collection is off in the
+  Info.plist, so Firebase collects nothing, not even `first_open`, until Nudge allows it.
+- **Never.** Keystrokes, pointer positions, app or window names, files, screenshots, names or emails. Advertising
+  storage, ad personalization, the advertising ID, automatic screen reporting and app-delegate swizzling are off.
 - **Debug builds** log events to the unified log (subsystem `com.joglika.nudge`, category `Analytics`) and send
   nothing.
 
-Firebase is used only for Remote Config: `analytics_enabled` (default `true`) can switch statistics off for
-everyone. Without a network Nudge uses the last fetched values or the defaults. No Firebase Analytics,
-Crashlytics or other Firebase service is included.
+Firebase Remote Config's `analytics_enabled` (default `true`) can switch statistics off for everyone. Without a
+network Nudge uses the last fetched values or the defaults. Remote Config doesn't depend on Analytics. No other
+Firebase service (Crashlytics, Performance, Messaging) is included.
+
+As a menu bar app Nudge is rarely the active app, so Firebase's own engagement time and `session_start` undercount
+use; `active_day` and the session events are the reliable measures.
 
 ## Languages
 
@@ -138,7 +142,7 @@ MVVM with local Swift packages and protocol-based dependency injection:
 | `NudgeServices` | Live CoreGraphics, IOKit, Carbon, `SMAppService` and notification implementations. |
 | `NudgeDesignSystem` | Tokens, components, and presentation of Core values. |
 | `MenuBarFeature` · `SettingsFeature` · `OnboardingFeature` | The panel, the Settings window, and the first-launch flow. |
-| `NudgeCloudServices` | The PostHog and Firebase Remote Config implementations: the only package with third-party code. |
+| `NudgeCloudServices` | The Firebase Analytics and Remote Config implementations: the only package with third-party code. |
 
 Only `NudgeApp` constructs live services. Timing uses one monotonic clock and one cancellable task, with
 no periodic timers, and missed movements after sleep are dropped, never replayed. Movement, idle detection,
