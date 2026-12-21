@@ -11,12 +11,12 @@ Nudge never sends what you type, where the pointer is, which apps or windows you
 your name, your email address or your Mac's serial number. Idle detection reads only the time since your last
 input, and it stays on the Mac. Nudge has no accounts. Your preferences stay on your Mac.
 
-## Usage statistics (PostHog)
+## Usage statistics (Google Analytics for Firebase)
 
 To learn how many people use Nudge and which features help, Nudge can send a small number of anonymous usage
-events to PostHog, hosted in the EU (Frankfurt, Germany).
+events to Google Analytics for Firebase.
 
-**What's sent:**
+**Events Nudge sends:**
 
 | Event | When | Details |
 |---|---|---|
@@ -27,52 +27,52 @@ events to PostHog, hosted in the EU (Frankfurt, Germany).
 | `onboarding_completed` | You finish or close the welcome | whether Accessibility access was granted |
 | `settings_snapshot` | At most once a week | your choices for language, theme, menu bar icon and countdown, launch at login, notifications, shortcut (default, custom or none) and automatic pauses |
 
-Every event also carries: the Nudge version and build, the macOS version, Nudge's language and your Mac's
-preferred language (language only), whether it's a laptop, the processor type, a random identifier created by
-Nudge on your Mac, and an approximate country that PostHog derives from your IP address.
+Every event also carries Nudge's language, whether the Mac is a laptop, and the processor type.
+
+**What Firebase adds on its own:** a random app instance ID created on your Mac, the Nudge and macOS versions,
+the Mac model, your Mac's language, an approximate location (country, region and city) that Google derives from
+your IP address, and Firebase's automatic events: first open, app sessions, engagement time, and app and macOS
+updates. Google doesn't keep the IP address itself. Advertising storage, ad personalization and the advertising
+identifier are always off.
 
 **Your choice:** turn usage statistics on or off at any time in **Settings → General → Usage statistics**.
-Turning them off stops collection at once and deletes the random identifier. Nudge sends each event as soon
-as it happens, so normally nothing is left waiting; only events recorded while you were offline may still be
-delivered.
+Turning them off stops collection at once and resets the app instance ID, deleting analytics data stored on
+your Mac.
 
 - In the European Economic Area, the United Kingdom and Switzerland, usage statistics are **off until you turn
   them on**, because storing an identifier on your device for analytics needs your consent there.
 - Elsewhere they're **on by default**, and you can turn them off. The legal basis is my legitimate interest in
   understanding and improving Nudge, balanced by the minimal data and the switch.
 
-Which rule applies is decided from the region in your Mac's settings, not from the network.
-
-Debug builds never send usage statistics.
+Which rule applies is decided from the region in your Mac's settings, not from the network. Until Nudge has
+decided, Firebase collects nothing. Debug builds never send usage statistics.
 
 ## Remote configuration (Firebase Remote Config)
 
-Nudge asks Google's Firebase Remote Config, at most every 12 hours, for a few settings I can change without
-a release, such as switching usage statistics off for everyone if something goes wrong. To answer, Google
-receives a random Firebase installation ID created on your Mac, the app version and your IP address. Nudge
-uses no other Firebase service: no Firebase Analytics, Crashlytics or advertising. Without a connection Nudge
+Nudge asks Firebase Remote Config, at most every 12 hours, for a few settings I can change without a release,
+such as switching usage statistics off for everyone if something goes wrong. To answer, Google receives a random
+Firebase installation ID created on your Mac, the app version and your IP address. Without a connection Nudge
 uses the last values it received, or built-in defaults. This request is necessary for Nudge to apply those
-settings, so it isn't tied to the usage statistics switch.
+settings, so it isn't tied to the usage statistics switch. Nudge uses no other Firebase service.
 
 ## Processors and transfers
 
-- **PostHog, Inc.** processes usage statistics in its EU Cloud.
-- **Google LLC** processes Remote Config requests and may do so outside your country, under its data
-  processing terms and the EU Standard Contractual Clauses.
-
-Neither receives anything else from Nudge, and no data is sold or used for advertising.
+**Google LLC** processes usage statistics and Remote Config requests, mostly in the United States, under the
+Google Analytics and Firebase data processing terms and the EU Standard Contractual Clauses. Data isn't sold,
+shared with other companies by Nudge, or used for advertising.
 
 ## Retention
 
-Usage events are kept for up to 12 months in PostHog and then deleted. Firebase keeps Remote Config request
+Usage events are kept for the Google Analytics data retention period set for Nudge
+(**[2 or 14 months — to be confirmed before release]**) and then deleted. Firebase keeps Remote Config request
 data according to Google's retention rules.
 
 ## Your rights
 
 Depending on where you live, you can ask to access, correct or delete data about you, object to processing,
-or complain to your data protection authority. Because statistics aren't linked to your identity, the
-simplest way to stop and erase them is to turn the switch off, which deletes the identifier on your Mac. For
-anything else, write to the contact above.
+or complain to your data protection authority. Because statistics aren't linked to your identity, the simplest
+way to stop them is to turn the switch off, which also resets the identifier on your Mac. For anything else,
+write to the contact above.
 
 ## Changes
 

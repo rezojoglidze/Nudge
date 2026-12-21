@@ -46,7 +46,8 @@ separate from Nudge's, so it asks for access again.
 - [ ] With the Mac's region set to Germany, the switch starts off and nothing is logged until it's turned on. With
       the United States, it starts on. Turning it off logs "Analytics off" and stops events at once; the choice
       survives a relaunch.
-- [ ] Release build with `Configuration/Prod/PostHog-Info.plist`: events appear in the PostHog EU project. Without
+- [ ] Release build with `Configuration/Prod/GoogleService-Info.plist`, launched with `-FIRDebugEnabled`: events
+      appear in Firebase DebugView, and nothing (not even `first_open`) appears while the switch is off. Without
       the file the Usage statistics section is hidden.
 - [ ] With `GoogleService-Info.plist`, setting `analytics_enabled` to false in Remote Config stops events after the
       next fetch (12 h in Nudge, every launch in Nudge Dev). Offline, the last fetched value still applies.
