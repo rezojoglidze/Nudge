@@ -10,6 +10,9 @@ defaults delete com.joglika.nudge          # preferences
 tccutil reset Accessibility com.joglika.nudge
 ```
 
+For **Nudge Dev** use `com.joglika.nudge.dev` instead. Its preferences and Accessibility permission are
+separate from Nudge's, so it asks for access again.
+
 ## First launch and permissions
 
 - [ ] Launching shows the menu bar icon and the welcome window, and no Dock icon.
@@ -37,6 +40,8 @@ tccutil reset Accessibility com.joglika.nudge
 - [ ] Opening Nudge from Finder, Spotlight or Launchpad while it runs shows its panel; there is still one
       icon. With the welcome still open, it brings the welcome back instead.
 - [ ] Starting a second copy (`open -n`, or another build) leaves one copy, one icon, and shows the first copy's panel.
+- [ ] Nudge and Nudge Dev run side by side: two icons, separate preferences and Accessibility permission, and the
+      second one doesn't hand over to the first. Only the one that started first owns the default shortcut.
 - [ ] Quit Nudge in the More menu and ⌘Q quit; assertions disappear from `pmset -g assertions`, the icon goes,
       and the global shortcut is free.
 - [ ] Launch at login stays off until you turn it on; logging in with it on starts Nudge quietly in the menu bar.

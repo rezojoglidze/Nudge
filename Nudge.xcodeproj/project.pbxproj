@@ -13,12 +13,19 @@
 		B7A100000000000000000103 /* MenuBarFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000203 /* MenuBarFeature */; };
 		B7A100000000000000000104 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000204 /* SettingsFeature */; };
 		B7A100000000000000000105 /* OnboardingFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000205 /* OnboardingFeature */; };
+		B7A100000000000000000120 /* NudgeCore in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000220 /* NudgeCore */; };
+		B7A100000000000000000121 /* NudgeServices in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000221 /* NudgeServices */; };
+		B7A100000000000000000122 /* NudgeDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000222 /* NudgeDesignSystem */; };
+		B7A100000000000000000123 /* MenuBarFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000223 /* MenuBarFeature */; };
+		B7A100000000000000000124 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000224 /* SettingsFeature */; };
+		B7A100000000000000000125 /* OnboardingFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000225 /* OnboardingFeature */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		B7A100000000000000000002 /* Nudge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nudge.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B7A100000000000000000010 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		B7A100000000000000000011 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
+		B7A100000000000000000022 /* Nudge Dev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Nudge Dev.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B7A100000000000000000400 /* NudgeCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = NudgeCore; sourceTree = "<group>"; };
 		B7A100000000000000000401 /* NudgeServices */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = NudgeServices; sourceTree = "<group>"; };
 		B7A100000000000000000402 /* NudgeDesignSystem */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = NudgeDesignSystem; sourceTree = "<group>"; };
@@ -54,6 +61,19 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B7A100000000000000000028 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7A100000000000000000120 /* NudgeCore in Frameworks */,
+				B7A100000000000000000121 /* NudgeServices in Frameworks */,
+				B7A100000000000000000122 /* NudgeDesignSystem in Frameworks */,
+				B7A100000000000000000123 /* MenuBarFeature in Frameworks */,
+				B7A100000000000000000124 /* SettingsFeature in Frameworks */,
+				B7A100000000000000000125 /* OnboardingFeature in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -73,6 +93,7 @@
 			isa = PBXGroup;
 			children = (
 				B7A100000000000000000002 /* Nudge.app */,
+				B7A100000000000000000022 /* Nudge Dev.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -121,6 +142,34 @@
 			productReference = B7A100000000000000000002 /* Nudge.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B7A100000000000000000026 /* Nudge Dev */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B7A10000000000000000002B /* Build configuration list for PBXNativeTarget "Nudge Dev" */;
+			buildPhases = (
+				B7A100000000000000000027 /* Sources */,
+				B7A100000000000000000028 /* Frameworks */,
+				B7A100000000000000000029 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B7A100000000000000000003 /* NudgeApp */,
+			);
+			name = "Nudge Dev";
+			packageProductDependencies = (
+				B7A100000000000000000220 /* NudgeCore */,
+				B7A100000000000000000221 /* NudgeServices */,
+				B7A100000000000000000222 /* NudgeDesignSystem */,
+				B7A100000000000000000223 /* MenuBarFeature */,
+				B7A100000000000000000224 /* SettingsFeature */,
+				B7A100000000000000000225 /* OnboardingFeature */,
+			);
+			productName = "Nudge Dev";
+			productReference = B7A100000000000000000022 /* Nudge Dev.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -132,6 +181,9 @@
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					B7A100000000000000000006 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					B7A100000000000000000026 = {
 						CreatedOnToolsVersion = 27.0;
 					};
 				};
@@ -160,6 +212,7 @@
 			projectRoot = "";
 			targets = (
 				B7A100000000000000000006 /* Nudge */,
+				B7A100000000000000000026 /* Nudge Dev */,
 			);
 		};
 /* End PBXProject section */
@@ -172,10 +225,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B7A100000000000000000029 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B7A100000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B7A100000000000000000027 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -347,6 +414,64 @@
 			};
 			name = Release;
 		};
+		B7A10000000000000000002E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YC9A76K73N;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Nudge Dev";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Rezo Joglidze";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.nudge.dev;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "NUDGE_DEV $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		B7A10000000000000000002F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YC9A76K73N;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Nudge Dev";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Rezo Joglidze";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.nudge.dev;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "NUDGE_DEV $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -364,6 +489,15 @@
 			buildConfigurations = (
 				B7A10000000000000000000E /* Debug */,
 				B7A10000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B7A10000000000000000002B /* Build configuration list for PBXNativeTarget "Nudge Dev" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B7A10000000000000000002E /* Debug */,
+				B7A10000000000000000002F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -424,6 +558,36 @@
 			productName = SettingsFeature;
 		};
 		B7A100000000000000000205 /* OnboardingFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7A100000000000000000305 /* XCLocalSwiftPackageReference "Packages/OnboardingFeature" */;
+			productName = OnboardingFeature;
+		};
+		B7A100000000000000000220 /* NudgeCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7A100000000000000000300 /* XCLocalSwiftPackageReference "Packages/NudgeCore" */;
+			productName = NudgeCore;
+		};
+		B7A100000000000000000221 /* NudgeServices */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7A100000000000000000301 /* XCLocalSwiftPackageReference "Packages/NudgeServices" */;
+			productName = NudgeServices;
+		};
+		B7A100000000000000000222 /* NudgeDesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7A100000000000000000302 /* XCLocalSwiftPackageReference "Packages/NudgeDesignSystem" */;
+			productName = NudgeDesignSystem;
+		};
+		B7A100000000000000000223 /* MenuBarFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7A100000000000000000303 /* XCLocalSwiftPackageReference "Packages/MenuBarFeature" */;
+			productName = MenuBarFeature;
+		};
+		B7A100000000000000000224 /* SettingsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7A100000000000000000304 /* XCLocalSwiftPackageReference "Packages/SettingsFeature" */;
+			productName = SettingsFeature;
+		};
+		B7A100000000000000000225 /* OnboardingFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = B7A100000000000000000305 /* XCLocalSwiftPackageReference "Packages/OnboardingFeature" */;
 			productName = OnboardingFeature;

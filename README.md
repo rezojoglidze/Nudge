@@ -40,14 +40,19 @@ Requires macOS 14 or later and Xcode 16 or later.
 open Nudge.xcodeproj
 ```
 
-1. Choose your team under the **Nudge** target → *Signing & Capabilities*. A real team keeps the
-   Accessibility permission valid across rebuilds; ad-hoc builds lose it every time.
-2. Run the **Nudge** scheme. Nudge appears in the menu bar (no Dock icon) with a short welcome. If another
-   copy is already running, the new one hands over to it and quits, so quit the other copy first.
+1. Choose your team under the **Nudge** and **Nudge Dev** targets → *Signing & Capabilities*. A real team
+   keeps the Accessibility permission valid across rebuilds; ad-hoc builds lose it every time.
+2. Run the **Nudge Dev** scheme while developing. It builds *Nudge Dev* (`com.joglika.nudge.dev`), which keeps
+   its own preferences, Accessibility permission and login item, so it never touches an installed Nudge. The
+   **Nudge** scheme builds the release app (`com.joglika.nudge`). Either one appears in the menu bar (no Dock
+   icon) with a short welcome. If another copy of the *same* app is already running, the new one hands over to
+   it and quits, so quit that copy first. Nudge and Nudge Dev can run side by side, but they share the default
+   global shortcut, so only the one that started first gets it.
 3. Allow Accessibility access when asked. Keep-awake works without it.
 
 ```sh
-xcodebuild -project Nudge.xcodeproj -scheme Nudge build
+xcodebuild -project Nudge.xcodeproj -scheme Nudge build          # release app
+xcodebuild -project Nudge.xcodeproj -scheme "Nudge Dev" build    # dev app
 xcodebuild -project Nudge.xcodeproj -scheme Nudge test     # all package tests
 Scripts/test.sh                                            # same tests via SwiftPM
 ```

@@ -59,7 +59,8 @@ process ever exits unexpectedly). Explicit sleep, closing the lid, and locking t
 - Opening Nudge again from Finder, Spotlight or Launchpad reaches the running copy, which shows its panel.
   A second copy started some other way (another build, `open -n`) hands activation to the first one,
   asks it to show its panel through a local distributed notification, and quits before it creates an
-  icon, a global shortcut or any timer.
+  icon, a global shortcut or any timer. Copies are matched by bundle identifier, so the dev build
+  (`com.joglika.nudge.dev`) runs next to the release app instead of handing over to it.
 - Quitting stops the scheduler, releases power assertions, unregisters the global shortcut and removes
   the status item. Launch at login only changes when you turn it on in Settings.
 - With the panel closed and no session running, Nudge does no periodic work.

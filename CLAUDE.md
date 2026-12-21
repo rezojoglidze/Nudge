@@ -23,12 +23,18 @@ Swift 6, SwiftUI, Observation, Swift Concurrency. macOS 14+, Liquid Glass on mac
 
 ```sh
 open Nudge.xcodeproj                                                    # develop in Xcode
-xcodebuild -project Nudge.xcodeproj -scheme Nudge build                 # build the app
+xcodebuild -project Nudge.xcodeproj -scheme Nudge build                 # build the app (prod)
+xcodebuild -project Nudge.xcodeproj -scheme "Nudge Dev" build           # build the dev app
 xcodebuild -project Nudge.xcodeproj -scheme Nudge test                  # all package tests
 Scripts/test.sh                                                         # same, via SwiftPM (fast)
 xcrun swift test --package-path Packages/NudgeCore                      # one package
 Scripts/snapshots.sh /tmp/nudge-snapshots [en|ka]                       # render every screen, light + dark
 ```
+
+Two app targets share the `NudgeApp/` folder and the same packages: **Nudge** (prod, `com.joglika.nudge`) and
+**Nudge Dev** (`com.joglika.nudge.dev`, display name "Nudge Dev", compiled with the `NUDGE_DEV` condition). They
+differ only in their build settings, so a build setting that applies to the app belongs in both targets, and
+dev/prod behavior is chosen with `#if NUDGE_DEV`, never by comparing bundle identifier strings.
 
 ## Architecture
 
