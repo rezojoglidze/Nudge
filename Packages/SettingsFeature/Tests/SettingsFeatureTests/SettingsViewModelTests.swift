@@ -14,6 +14,8 @@ struct SettingsViewModelTests {
         let shortcuts: MockShortcutRegistrar
         let viewModel: SettingsViewModel
 
+        let usage = MockUsageRecorder()
+
         init(preferences: NudgePreferences = .default, analyticsPolicy: AnalyticsPolicy? = nil) {
             env = TestEnvironment(preferences: preferences)
             launchAtLogin = MockLaunchAtLogin()
@@ -26,7 +28,8 @@ struct SettingsViewModelTests {
                 permissions: env.permissions,
                 notifier: env.notifier,
                 appInfo: AppInfo(name: "Nudge", version: "1.0", build: "1", copyright: "©"),
-                analyticsPolicy: analyticsPolicy
+                analyticsPolicy: analyticsPolicy,
+                usage: usage
             )
         }
     }
@@ -43,6 +46,31 @@ struct SettingsViewModelTests {
         fixture.viewModel.language = .georgian
         #expect(fixture.viewModel.language == .georgian)
         #expect(fixture.env.store.load().language == .georgian)
+    }
+
+    @Test func onlyAVisiblePageCountsAsViewed() {
+        let fixture = Fixture()
+        let viewModel = fixture.viewModel
+        viewModel.selectedPane = .power
+        #expect(fixture.usage.screens.isEmpty)
+
+        viewModel.setVisible(true)
+        viewModel.selectedPane = .power
+        viewModel.selectedPane = .about
+        #expect(fixture.usage.screens == [.settingsPower, .settingsAbout])
+
+        viewModel.setVisible(false)
+        viewModel.setVisible(true)
+        #expect(fixture.usage.screens == [.settingsPower, .settingsAbout, .settingsAbout])
+    }
+
+    @Test func aLaunchAtLoginChangeIsReportedOnlyWhenItWorks() {
+        let fixture = Fixture()
+        fixture.viewModel.launchesAtLogin = true
+        fixture.launchAtLogin.shouldFail = true
+        fixture.viewModel.launchesAtLogin = false
+        #expect(fixture.usage.settings.map(\.0) == [.launchAtLogin])
+        #expect(fixture.usage.settings.map(\.1) == [.bool(true)])
     }
 
     @Test func eachOpeningAsksTheWindowToComeForward() {

@@ -73,6 +73,9 @@ public final class MenuBarViewModel {
     private let shortcuts: any GlobalShortcutRegistering
     private let onQuit: @MainActor () -> Void
     private let onOpenSettings: @MainActor (SettingsDestination) -> Void
+    private let usage: (any UsageRecording)?
+    /// The screen last reported while the panel has been open, so re-renders don't report it again.
+    @ObservationIgnored private var reportedScreen: AnalyticsScreen?
 
     public private(set) var isPresented = false
     /// The path editor under the illustration.
@@ -95,7 +98,8 @@ public final class MenuBarViewModel {
         permissions: any AccessibilityPermissionProviding,
         shortcuts: any GlobalShortcutRegistering,
         onQuit: @escaping @MainActor () -> Void,
-        onOpenSettings: @escaping @MainActor (SettingsDestination) -> Void = { _ in }
+        onOpenSettings: @escaping @MainActor (SettingsDestination) -> Void = { _ in },
+        usage: (any UsageRecording)? = nil
     ) {
         self.engine = engine
         self.preferences = preferences
@@ -103,6 +107,7 @@ public final class MenuBarViewModel {
         self.shortcuts = shortcuts
         self.onQuit = onQuit
         self.onOpenSettings = onOpenSettings
+        self.usage = usage
         isAccessibilityTrusted = permissions.isTrusted
         if case .length(let length) = preferences.configuration.duration {
             prefersCustomDuration = !length.isPreset
@@ -496,11 +501,25 @@ public final class MenuBarViewModel {
             isAccessibilityTrusted = permissions.isTrusted
             engine.refreshPermissionStatus()
             showedMenuBarTip = showsMenuBarTip
+            recordScreen()
         } else {
+            reportedScreen = nil
             pointerTestResult = nil
             engine.acknowledgeCompletion()
             if showedMenuBarTip { dismissMenuBarTip() }
         }
+    }
+
+    /// Reports the panel's screen while it's open, once per change of what it shows.
+    public func recordScreen() {
+        let screen: AnalyticsScreen = switch content {
+        case .setup: .panelSetup
+        case .live: .panelSession
+        case .completed: .panelCompleted
+        }
+        guard isPresented, screen != reportedScreen else { return }
+        reportedScreen = screen
+        usage?.screenViewed(screen)
     }
 
     // MARK: - Helpers

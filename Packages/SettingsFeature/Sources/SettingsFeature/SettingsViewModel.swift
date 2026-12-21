@@ -64,12 +64,18 @@ public final class SettingsViewModel {
         case custom
     }
 
-    public var selectedPane: Pane = .general
+    public var selectedPane: Pane = .general {
+        didSet { recordScreen() }
+    }
     /// Bumped each time Settings is opened, so the window comes to the front over other apps' windows.
     public private(set) var frontRequest = 0
     public let appInfo: AppInfo
     /// `nil` in builds that can't send statistics, which then don't offer the switch.
     private let analyticsPolicy: AnalyticsPolicy?
+    private let usage: (any UsageRecording)?
+    @ObservationIgnored private var isVisible = false
+    /// The page last reported while the window has been visible, so re-renders don't report it again.
+    @ObservationIgnored private var reportedScreen: AnalyticsScreen?
 
     /// Why the last shortcut change failed. Kept as a reason rather than text, so messages follow a
     /// language change.
@@ -102,7 +108,8 @@ public final class SettingsViewModel {
         permissions: any AccessibilityPermissionProviding,
         notifier: any SessionNotifying,
         appInfo: AppInfo,
-        analyticsPolicy: AnalyticsPolicy? = nil
+        analyticsPolicy: AnalyticsPolicy? = nil,
+        usage: (any UsageRecording)? = nil
     ) {
         self.preferences = preferences
         self.engine = engine
@@ -112,6 +119,7 @@ public final class SettingsViewModel {
         self.notifier = notifier
         self.appInfo = appInfo
         self.analyticsPolicy = analyticsPolicy
+        self.usage = usage
         launchAtLoginStatus = launchAtLogin.status
         isAccessibilityTrusted = permissions.isTrusted
     }
@@ -122,6 +130,30 @@ public final class SettingsViewModel {
     /// while another one is in front, so the window has to bring itself forward.
     public func bringToFront() {
         frontRequest += 1
+    }
+
+    /// The window became visible or hidden. Only a visible page counts as viewed.
+    public func setVisible(_ visible: Bool) {
+        isVisible = visible
+        if visible {
+            recordScreen()
+        } else {
+            reportedScreen = nil
+        }
+    }
+
+    private func recordScreen() {
+        let screen: AnalyticsScreen = switch selectedPane {
+        case .general: .settingsGeneral
+        case .movement: .settingsMovement
+        case .power: .settingsPower
+        case .appearance: .settingsAppearance
+        case .shortcuts: .settingsShortcuts
+        case .about: .settingsAbout
+        }
+        guard isVisible, screen != reportedScreen else { return }
+        reportedScreen = screen
+        usage?.screenViewed(screen)
     }
 
     /// Re-reads state owned by macOS, which can change while Settings is closed.
@@ -146,6 +178,9 @@ public final class SettingsViewModel {
                 launchAtLoginFailed = true
             }
             launchAtLoginStatus = launchAtLogin.status
+            if !launchAtLoginFailed {
+                usage?.settingChanged(.launchAtLogin, to: .bool(launchesAtLogin))
+            }
         }
     }
 

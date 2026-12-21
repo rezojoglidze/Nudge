@@ -18,6 +18,7 @@ struct OnboardingViewModelTests {
         let permissions = MockPermissions()
         let shortcuts = MockShortcutRegistrar()
         let recorder = Recorder()
+        let usage = MockUsageRecorder()
         let viewModel: OnboardingViewModel
 
         var finishCount: Int { recorder.finishCount }
@@ -26,7 +27,7 @@ struct OnboardingViewModelTests {
         init(trusted: Bool = false) {
             permissions.isTrusted = trusted
             let recorder = recorder
-            viewModel = OnboardingViewModel(permissions: permissions, shortcuts: shortcuts, clock: clock) {
+            viewModel = OnboardingViewModel(permissions: permissions, shortcuts: shortcuts, clock: clock, usage: usage) {
                 recorder.finishCount += 1
             }
             viewModel.onPermissionGranted = { recorder.grantedCount += 1 }
@@ -47,6 +48,18 @@ struct OnboardingViewModelTests {
         )
         #expect(model.menuBarIcon == .mouse)
         #expect(Fixture().viewModel.menuBarIcon == AppearancePreferences.default.menuBarIcon)
+    }
+
+    @Test func eachVisibleStepIsReportedOnce() {
+        let fixture = Fixture()
+        let viewModel = fixture.viewModel
+        viewModel.advance()
+        #expect(fixture.usage.screens.isEmpty)
+
+        viewModel.setVisible(true)
+        viewModel.setVisible(true)
+        viewModel.goBack()
+        #expect(fixture.usage.screens == [.onboardingPermission, .onboardingWelcome])
     }
 
     @Test func walksThroughEveryStep() {
