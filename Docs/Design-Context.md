@@ -3,7 +3,7 @@
 Handoff for anyone changing how Nudge looks. Read this before changing layout, color, type, or components.
 Product behavior, copy meaning, and architecture stay as they are. The look can change.
 
-Nudge is a native macOS menu bar utility. It gently moves the pointer on an interval, and can keep the Mac awake, only while the person is away. There is no Dock icon, no main window, no network, no accounts, and no analytics. English and Georgian, switched in Settings without relaunching. Every user-facing string goes through the module's `String.localized("…")` and its `Resources/Localizable.xcstrings`; keep Georgian copy short enough for pills, segments and buttons.
+Nudge is a native macOS menu bar utility. It gently moves the pointer on an interval, and can keep the Mac awake, only while the person is away. There is no Dock icon, no main window, and no accounts. The only network traffic is anonymous usage statistics (PostHog, with a switch in Settings → General) and Firebase Remote Config; see the README. English and Georgian, switched in Settings without relaunching. Every user-facing string goes through the module's `String.localized("…")` and its `Resources/Localizable.xcstrings`; keep Georgian copy short enough for pills, segments and buttons.
 
 The design direction is **Orbit**: deep plum and graphite surfaces, a warm peach accent, rose and lilac highlights, and a plum "night sky" illustration with thin orbital contour lines that shows the pointer's path. The identity is a folded pointer with a crescent trail. The panel changes with the task: setup shows only the controls the selected mode uses, and a running session becomes a centered dial, a labeled clock, what the session is doing, Pause or Resume, and Stop.
 
@@ -116,7 +116,7 @@ A persistent sidebar (brand, six destinations, ⌘1–⌘6) and a page with a 24
 - VoiceOver: status, the meter as one element that updates without announcing every tick, pickers for every custom selector, switches for every switch, labels for every symbol button, keycaps read as words.
 - The menu bar image stays a template image with stable width.
 - The illustration never moves the pointer. Test real pointer moves it once and asks for access if it's missing. Awake works without Accessibility.
-- No new permissions, network, analytics, or reading of what the person types.
+- No new permissions, network use beyond usage statistics and Remote Config, or reading of what the person types.
 
 ## How to review
 

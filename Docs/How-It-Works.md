@@ -105,11 +105,11 @@ MVVM with local Swift packages and protocol-based dependency injection. Arrows p
 
 ```
                          NudgeApp (composition root: AppEnvironment)
-              ┌───────────────┬───────┴────────┬──────────────────┐
-       MenuBarFeature   SettingsFeature   OnboardingFeature   NudgeServices
-              └───────┬───────┴────────────────┘                   │
-              NudgeDesignSystem                                    │
-                      └──────────────────► NudgeCore ◄─────────────┘
+              ┌───────────────┬───────┴────────┬──────────────────┬────────────────────┐
+       MenuBarFeature   SettingsFeature   OnboardingFeature   NudgeServices   NudgeCloudServices
+              └───────┬───────┴────────────────┘                   │                    │
+              NudgeDesignSystem                                    │                    │
+                      └──────────────────► NudgeCore ◄─────────────┴────────────────────┘
 ```
 
 | Package | Responsibility |
@@ -120,6 +120,7 @@ MVVM with local Swift packages and protocol-based dependency injection. Arrows p
 | `MenuBarFeature` | Menu bar panel and status item: `MenuBarViewModel`, `StatusItemModel`, views. |
 | `SettingsFeature` | Settings window: `SettingsViewModel`, panes, shortcut recorder. |
 | `OnboardingFeature` | Welcome, Accessibility, and ready steps: `OnboardingViewModel`, views. |
+| `NudgeCloudServices` | `PostHogAnalyticsService` (EU cloud, every automatic capture off) and `FirebaseRemoteSettingsService`. The only package with third-party dependencies; it holds no logic. Event building, consent and scheduling live in `NudgeCore`'s `UsageReporter` and `AnalyticsPolicy`, fed by `SessionEngine.onLifecycleEvent`. |
 
 Notes:
 - **Menu bar:** `MenuBarPanelController` owns one `NSStatusItem` and a borderless, non-activating panel

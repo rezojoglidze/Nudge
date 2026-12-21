@@ -34,7 +34,9 @@ Scripts/snapshots.sh /tmp/nudge-snapshots [en|ka]                       # render
 Two app targets share the `NudgeApp/` folder and the same packages: **Nudge** (prod, `com.joglika.nudge`) and
 **Nudge Dev** (`com.joglika.nudge.dev`, display name "Nudge Dev", compiled with the `NUDGE_DEV` condition). They
 differ only in their build settings, so a build setting that applies to the app belongs in both targets, and
-dev/prod behavior is chosen with `#if NUDGE_DEV`, never by comparing bundle identifier strings.
+dev/prod behavior is chosen with `#if NUDGE_DEV`, never by comparing bundle identifier strings. Each target's
+"Copy Service Configuration" phase copies `Configuration/<Prod|Dev>/` (Firebase and PostHog plists, git-ignored)
+into the bundle when present; builds without them skip those services.
 
 ## Architecture
 
@@ -46,6 +48,7 @@ NudgeServices        CoreGraphics / IOKit / Carbon / SMAppService / UN impls →
 MenuBarFeature       popover + status item                                  → Core, DesignSystem
 SettingsFeature      Settings scene                                         → Core, DesignSystem
 OnboardingFeature    first-launch flow                                      → Core, DesignSystem
+NudgeCloudServices   PostHog analytics, Firebase Remote Config (only 3rd-party code) → NudgeCore
 NudgeApp (Xcode)     composition root only (AppEnvironment)                 → everything
 ```
 
@@ -104,6 +107,9 @@ Read it before changing layout, color, type, or components.
 - [ ] Every Task cancelled or bounded; closures capture `[weak self]` where they outlive the call.
 - [ ] Power assertions released on pause, stop, completion, failure, and quit.
 - [ ] Nothing ticks while the popover is closed, except an enabled menu bar countdown.
-- [ ] No network, analytics, or keystroke contents. Only input *timestamps* are read.
+- [ ] Network only through `NudgeCloudServices` (PostHog EU analytics, Firebase Remote Config), started only in
+      `AppEnvironment`. New events go through `AnalyticsEvent` factories with closed values, respect
+      `AnalyticsPolicy`, and are listed in `Docs/Privacy-Policy.md`. Never send keystrokes, pointer positions,
+      app or window names, or files. Only input *timestamps* are read.
 - [ ] VoiceOver labels, keyboard access, Reduce Motion, and contrast checked.
 - [ ] Light and dark mode reviewed; macOS 14 fallback considered for any macOS 26 API.
