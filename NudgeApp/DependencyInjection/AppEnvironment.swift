@@ -34,7 +34,7 @@ final class AppEnvironment {
     private let shortcuts: any GlobalShortcutRegistering
     /// `nil` in release builds without the Firebase configuration, which then don't show the switch.
     private let usage: UsageReporter?
-    /// Created at launch, so a copy that hands over to a running one never starts Firebase.
+    /// Created in `configureServices()`, which a copy that hands over to a running one never reaches.
     private var remoteSettings: (any RemoteSettingsProviding)?
     private let onboardingWindow = OnboardingWindowController()
     private let logger = Logger.nudge("App")
@@ -125,7 +125,17 @@ final class AppEnvironment {
         instances.requestPanelFromRunningCopy()
     }
 
+    /// Firebase checks for its configuration when launching finishes, before the app delegate hears about
+    /// it, so this runs from `applicationWillFinishLaunching`. It only reads the plist.
+    func configureServices() {
+        remoteSettings = FirebaseRemoteSettingsService.fromMainBundle(minimumFetchInterval: Self.remoteFetchInterval)
+        #if DEBUG
+        FirebaseAnalyticsService.keepCollectionOff()
+        #endif
+    }
+
     func launch() {
+        startUsageReporting()
         panelController = MenuBarPanelController(viewModel: menuBarViewModel, statusModel: statusItemModel)
         instances.handlePanelRequests { [weak self] in self?.reopenFromAnotherCopy() }
         engine.startMonitoring()
@@ -139,8 +149,6 @@ final class AppEnvironment {
         if !preferences.preferences.hasCompletedOnboarding {
             showOnboarding()
         }
-        // After the icon and panel exist, so services never hold up launch.
-        Task { @MainActor [weak self] in self?.startUsageReporting() }
     }
 
     /// Nudge was opened again: finish the welcome flow if it's still open, otherwise show the panel.
@@ -208,10 +216,6 @@ final class AppEnvironment {
     /// Remote settings apply their stored values at once and update in the background; statistics follow
     /// them, the regional policy and the person's choice.
     private func startUsageReporting() {
-        remoteSettings = FirebaseRemoteSettingsService.fromMainBundle(minimumFetchInterval: Self.remoteFetchInterval)
-        #if DEBUG
-        FirebaseAnalyticsService.keepCollectionOff()
-        #endif
         remoteSettings?.start { [weak self] _ in self?.updateUsageReporting() }
         updateUsageReporting()
     }
