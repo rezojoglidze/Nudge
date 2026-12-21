@@ -389,6 +389,13 @@ public final class SessionEngine {
         if machine.phase == .permissionRequired, before.phase != .permissionRequired {
             onLifecycleEvent(.accessNeeded(duringSession: machine.isActive))
         }
+        if let previous = before.activeSession, let session = machine.activeSession, previous.id == session.id {
+            if !previous.isPaused, let reason = session.pauseReasons.min(), reason != .accessibilityRevoked {
+                onLifecycleEvent(.paused(reason))
+            } else if previous.isPaused, !session.isPaused, let reason = previous.pauseReasons.min() {
+                onLifecycleEvent(.resumed(after: reason))
+            }
+        }
     }
 
     private func updatePermissionWatch() {

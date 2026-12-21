@@ -6,8 +6,11 @@ import Foundation
 /// It never ticks: the one timer is a single sleep until local midnight while a session runs, so a session
 /// left on for days still counts each day it was active.
 @MainActor
-public final class UsageReporter {
+public final class UsageReporter: UsageRecording {
     private static let snapshotInterval: TimeInterval = 7 * 24 * 60 * 60
+    /// Dragging a slider or stepping through values changes a setting many times; only where it settles
+    /// is reported.
+    static let settingsSettleDelay: Duration = .seconds(2)
     /// Wakes just after midnight, so the new day has begun even with a coarse clock.
     private static let rolloverMargin: TimeInterval = 1
 
@@ -26,6 +29,8 @@ public final class UsageReporter {
     private var state: UsageReportState
     private var isSessionActive = false
     private var dayRollover: Task<Void, Never>?
+    private var pendingSettings: [AnalyticsSetting: AnalyticsValue] = [:]
+    private var settingsFlush: Task<Void, Never>?
 
     /// - Parameter context: properties added to every event, such as the app language.
     public init(
@@ -80,8 +85,33 @@ public final class UsageReporter {
             guard isEnabled, state.lastAccessNeededDay != today else { return }
             state.lastAccessNeededDay = today
             send(.accessNeeded(duringSession: duringSession))
+        case .paused(let reason):
+            guard isEnabled else { return }
+            send(.sessionPaused(reason))
+        case .resumed(let reason):
+            guard isEnabled else { return }
+            send(.sessionResumed(after: reason))
         }
         commit()
+    }
+
+    public func screenViewed(_ screen: AnalyticsScreen) {
+        guard isEnabled else { return }
+        send(.screenView(screen))
+    }
+
+    public func settingChanged(_ setting: AnalyticsSetting, to value: AnalyticsValue) {
+        guard isEnabled else { return }
+        pendingSettings[setting] = value
+        scheduleSettingsFlush()
+    }
+
+    /// Reports each preference that changed, once it settles.
+    public func preferencesChanged(from old: NudgePreferences, to new: NudgePreferences) {
+        let before = AnalyticsSetting.values(of: old)
+        for (setting, value) in AnalyticsSetting.values(of: new) where before[setting] != value {
+            settingChanged(setting, to: value)
+        }
     }
 
     public func onboardingCompleted(accessibilityGranted: Bool, finishedAllSteps: Bool) {
@@ -109,6 +139,9 @@ public final class UsageReporter {
     /// Turning statistics off forgets everything, so turning them on again starts fresh.
     private func end() {
         cancelDayRollover()
+        settingsFlush?.cancel()
+        settingsFlush = nil
+        pendingSettings = [:]
         analytics.stop()
         state = .initial
         store.save(state)
@@ -156,6 +189,28 @@ public final class UsageReporter {
                 commit()
             }
         }
+    }
+
+    private func scheduleSettingsFlush() {
+        settingsFlush?.cancel()
+        let clock = clock
+        let deadline = clock.now + Self.settingsSettleDelay
+        settingsFlush = Task { [weak self] in
+            do {
+                try await clock.sleep(until: deadline)
+            } catch {
+                return
+            }
+            self?.flushSettings()
+        }
+    }
+
+    private func flushSettings() {
+        settingsFlush = nil
+        for (setting, value) in pendingSettings.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+            send(.settingChanged(setting, to: value))
+        }
+        pendingSettings = [:]
     }
 
     private func cancelDayRollover() {
