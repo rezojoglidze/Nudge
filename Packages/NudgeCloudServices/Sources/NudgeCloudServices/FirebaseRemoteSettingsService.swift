@@ -1,10 +1,10 @@
-import FirebaseCore
 @preconcurrency import FirebaseRemoteConfig
 import Foundation
 import NudgeCore
 import os
 
-/// Reads `RemoteSettings` from Firebase Remote Config, the only Firebase service Nudge uses.
+/// Reads `RemoteSettings` from Firebase Remote Config. It doesn't depend on Analytics and works whether
+/// or not usage statistics are on.
 ///
 /// Offline it keeps working: values come from the last successful fetch, which Firebase stores on disk,
 /// or from the local defaults on a first launch without a network.
@@ -17,12 +17,10 @@ public final class FirebaseRemoteSettingsService: RemoteSettingsProviding {
     private let remoteConfig: RemoteConfig
     private let logger = Logger.nudge("RemoteSettings")
 
-    /// The Firebase configuration isn't in the public repository. Builds without it use the defaults.
+    /// Builds without the Firebase configuration use the defaults.
     public static func fromMainBundle(minimumFetchInterval: TimeInterval) -> FirebaseRemoteSettingsService? {
-        guard Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist") != nil else { return nil }
-        if FirebaseApp.app() == nil {
-            FirebaseApp.configure()
-        }
+        guard FirebaseSetup.isAvailable else { return nil }
+        FirebaseSetup.configureIfNeeded()
         return FirebaseRemoteSettingsService(minimumFetchInterval: minimumFetchInterval)
     }
 

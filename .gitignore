@@ -6,5 +6,5 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 
-# Firebase and PostHog configuration: kept out of the public repository. See README → Analytics.
+# Firebase configuration: kept out of the public repository. See README → Analytics.
 /Configuration/

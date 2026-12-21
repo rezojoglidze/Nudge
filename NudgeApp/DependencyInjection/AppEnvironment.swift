@@ -32,7 +32,7 @@ final class AppEnvironment {
     private let engine: SessionEngine
     private let permissions: any AccessibilityPermissionProviding
     private let shortcuts: any GlobalShortcutRegistering
-    /// `nil` in release builds without a PostHog configuration, which then don't show the switch.
+    /// `nil` in release builds without the Firebase configuration, which then don't show the switch.
     private let usage: UsageReporter?
     /// Created at launch, so a copy that hands over to a running one never starts Firebase.
     private var remoteSettings: (any RemoteSettingsProviding)?
@@ -201,7 +201,7 @@ final class AppEnvironment {
         #if DEBUG
         LoggingAnalyticsService()
         #else
-        PostHogAnalyticsService.fromMainBundle()
+        FirebaseAnalyticsService.fromMainBundle()
         #endif
     }
 
@@ -209,6 +209,9 @@ final class AppEnvironment {
     /// them, the regional policy and the person's choice.
     private func startUsageReporting() {
         remoteSettings = FirebaseRemoteSettingsService.fromMainBundle(minimumFetchInterval: Self.remoteFetchInterval)
+        #if DEBUG
+        FirebaseAnalyticsService.keepCollectionOff()
+        #endif
         remoteSettings?.start { [weak self] _ in self?.updateUsageReporting() }
         updateUsageReporting()
     }
@@ -217,18 +220,14 @@ final class AppEnvironment {
         usage?.apply(consent: preferences.preferences.analyticsConsent, remote: remoteSettings?.current ?? .defaults)
     }
 
-    /// Added to every event. Coarse on purpose: the language, whether it's a laptop, and the build.
+    /// Added to every event: what Firebase doesn't record itself. It already has the app and macOS versions,
+    /// the Mac's language and country, and Nudge and Nudge Dev report to separate Firebase apps.
     private static func analyticsContext(hasBattery: Bool) -> [String: AnalyticsValue] {
-        var context: [String: AnalyticsValue] = [
+        [
             "app_language": .string(Localization.language.rawValue),
             "is_laptop": .bool(hasBattery),
             "arch": .string(architecture),
-            "environment": .string(environment),
         ]
-        if let system = Locale.preferredLanguages.first.flatMap({ Locale.Language(identifier: $0).languageCode?.identifier }) {
-            context["system_language"] = .string(system)
-        }
-        return context
     }
 
     private static var architecture: String {
@@ -236,14 +235,6 @@ final class AppEnvironment {
         "arm64"
         #else
         "x86_64"
-        #endif
-    }
-
-    private static var environment: String {
-        #if NUDGE_DEV
-        "dev"
-        #else
-        "prod"
         #endif
     }
 

@@ -23,6 +23,23 @@
 		B7A100000000000000000126 /* NudgeCloudServices in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000226 /* NudgeCloudServices */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		B7A100000000000000000014 /* Exceptions for "NudgeApp" folder in "Nudge" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B7A100000000000000000006 /* Nudge */;
+		};
+		B7A100000000000000000034 /* Exceptions for "NudgeApp" folder in "Nudge Dev" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B7A100000000000000000026 /* Nudge Dev */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileReference section */
 		B7A100000000000000000002 /* Nudge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nudge.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B7A100000000000000000010 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
@@ -40,6 +57,10 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B7A100000000000000000003 /* NudgeApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B7A100000000000000000014 /* Exceptions for "NudgeApp" folder in "Nudge" target */,
+				B7A100000000000000000034 /* Exceptions for "NudgeApp" folder in "Nudge Dev" target */,
+			);
 			path = NudgeApp;
 			sourceTree = "<group>";
 		};
@@ -263,7 +284,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The service configuration is not in the public repository. Builds without it skip those services.\nsource=\"${SRCROOT}/Configuration/${NUDGE_CONFIGURATION}\"\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor file in GoogleService-Info.plist PostHog-Info.plist; do\n  if [ -f \"${source}/${file}\" ]; then\n    cp \"${source}/${file}\" \"${destination}/${file}\"\n  else\n    rm -f \"${destination}/${file}\"\n  fi\ndone\n";
+			shellScript = "# The service configuration is not in the public repository. Builds without it skip those services.\nsource=\"${SRCROOT}/Configuration/${NUDGE_CONFIGURATION}\"\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor file in GoogleService-Info.plist; do\n  if [ -f \"${source}/${file}\" ]; then\n    cp \"${source}/${file}\" \"${destination}/${file}\"\n  else\n    rm -f \"${destination}/${file}\"\n  fi\ndone\n";
 		};
 		B7A100000000000000000035 /* Copy Service Configuration */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -282,7 +303,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The service configuration is not in the public repository. Builds without it skip those services.\nsource=\"${SRCROOT}/Configuration/${NUDGE_CONFIGURATION}\"\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor file in GoogleService-Info.plist PostHog-Info.plist; do\n  if [ -f \"${source}/${file}\" ]; then\n    cp \"${source}/${file}\" \"${destination}/${file}\"\n  else\n    rm -f \"${destination}/${file}\"\n  fi\ndone\n";
+			shellScript = "# The service configuration is not in the public repository. Builds without it skip those services.\nsource=\"${SRCROOT}/Configuration/${NUDGE_CONFIGURATION}\"\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor file in GoogleService-Info.plist; do\n  if [ -f \"${source}/${file}\" ]; then\n    cp \"${source}/${file}\" \"${destination}/${file}\"\n  else\n    rm -f \"${destination}/${file}\"\n  fi\ndone\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -423,6 +444,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NudgeApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Nudge;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -453,6 +475,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NudgeApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Nudge;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -483,6 +506,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NudgeApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Nudge Dev";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -514,6 +538,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NudgeApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Nudge Dev";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
