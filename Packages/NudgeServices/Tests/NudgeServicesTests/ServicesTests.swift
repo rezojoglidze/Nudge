@@ -35,6 +35,23 @@ struct UserDefaultsPreferencesStoreTests {
     }
 }
 
+@Suite("Usage state store")
+@MainActor
+struct UserDefaultsUsageStateStoreTests {
+    @Test func savedStateLoadsBackAndBadDataStartsFresh() throws {
+        let defaults = try #require(UserDefaults(suiteName: "NudgeServicesTests.\(UUID().uuidString)"))
+        let store = UserDefaultsUsageStateStore(defaults: defaults)
+        #expect(store.load() == .initial)
+
+        let state = UsageReportState(lastActiveDay: "2026-12-22", lastAccessNeededDay: nil, lastSettingsSnapshot: Date(timeIntervalSince1970: 0), hasOpenSession: true)
+        store.save(state)
+        #expect(UserDefaultsUsageStateStore(defaults: defaults).load() == state)
+
+        defaults.set(Data("not json".utf8), forKey: UserDefaultsUsageStateStore.defaultKey)
+        #expect(store.load() == .initial)
+    }
+}
+
 @Suite("Power source parsing")
 struct PowerStatusParserTests {
     private let battery: [String: Any] = ["Type": "InternalBattery", "Current Capacity": 42, "Max Capacity": 100]
