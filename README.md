@@ -164,7 +164,11 @@ Behavior that needs a real Mac (pointer movement, sleep and wake, locking, batte
 
 Nudge is unsandboxed, because posting input events isn't allowed in the App Sandbox, so it can't ship on the
 Mac App Store. Distribute it with a Developer ID certificate and notarization. The Hardened Runtime is
-enabled and no entitlements are required.
+enabled. The only entitlement is a keychain access group for the app's own bundle identifier
+(`NudgeApp/Nudge.entitlements`): Firebase keeps its installation ID in the data-protection keychain, which on
+macOS fails with `-34018` without one. Because of it, each build needs a provisioning profile: Xcode's automatic
+signing creates development profiles, and a Developer ID release needs a Developer ID provisioning profile for
+`com.joglika.nudge`.
 
 ## Known limitations
 
