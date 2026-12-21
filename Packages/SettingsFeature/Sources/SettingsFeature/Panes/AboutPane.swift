@@ -6,7 +6,7 @@ struct AboutPane: View {
 
     private static var privacyPoints: [(symbol: String, title: String, detail: String)] {
         [
-            ("chart.bar", .localized("Usage statistics"), .localized("Anonymous usage goes to PostHog in the EU, as you choose in Settings → General. No accounts.")),
+            ("chart.bar", .localized("Usage statistics"), .localized("Anonymous usage goes to Google Analytics for Firebase, as you choose in Settings → General. No accounts.")),
             ("eye.slash", .localized("No personal data"), .localized("Never what you type, where the pointer is, or which apps you use.")),
             ("keyboard", .localized("Private idle detection"), .localized("Only the time since your last input is checked.")),
             ("internaldrive", .localized("Local preferences"), .localized("Settings stay on this Mac.")),
