@@ -1,5 +1,5 @@
 {
-  "originHash" : "6310d758d987a089e6efec4f7b14a22c6607de4c3b82cccf9ac0fcbab1cb87e8",
+  "originHash" : "e4dd17fcb700409e4fa202db22aeb2edae2aa1e62c15aeef9a6a8c3549def0d9",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -107,15 +107,6 @@
       "state" : {
         "revision" : "3851d94a41890dea16dc3db34caf60e585cb4163",
         "version" : "2.30910.1"
-      }
-    },
-    {
-      "identity" : "posthog-ios",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/PostHog/posthog-ios.git",
-      "state" : {
-        "revision" : "6f5265ef5a12122e55c808daa980b2b690d26d4c",
-        "version" : "4.6.2"
       }
     },
     {

@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.0
 import PackageDescription
 
 /// The only package that talks to third-party services, so the rest of Nudge and its tests build
@@ -11,8 +11,6 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../NudgeCore"),
-        // No traits: session replay, crash reporting and surveys stay out of the binary.
-        .package(url: "https://github.com/PostHog/posthog-ios.git", from: "4.6.2", traits: []),
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "13.3.0"),
     ],
     targets: [
@@ -20,7 +18,8 @@ let package = Package(
             name: "NudgeCloudServices",
             dependencies: [
                 .product(name: "NudgeCore", package: "NudgeCore"),
-                .product(name: "PostHog", package: "posthog-ios"),
+                // The Core variant leaves out advertising-ID support and on-device ad conversion.
+                .product(name: "FirebaseAnalyticsCore", package: "firebase-ios-sdk"),
                 .product(name: "FirebaseRemoteConfig", package: "firebase-ios-sdk"),
             ]
         ),
