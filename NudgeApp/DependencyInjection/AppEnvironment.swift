@@ -98,7 +98,8 @@ final class AppEnvironment {
             permissions: permissions,
             notifier: notifier,
             appInfo: .fromMainBundle(),
-            analyticsPolicy: usage == nil ? nil : analyticsPolicy
+            analyticsPolicy: usage == nil ? nil : analyticsPolicy,
+            usage: usage
         )
         self.settingsViewModel = settingsViewModel
         menuBarViewModel = MenuBarViewModel(
@@ -113,7 +114,8 @@ final class AppEnvironment {
                     settingsViewModel.selectedPane = pane
                 }
                 settingsViewModel.bringToFront()
-            }
+            },
+            usage: usage
         )
         statusItemModel = StatusItemModel(engine: engine, preferences: preferences, clock: clock)
         preferences.onChange = { [weak self] old, new in
@@ -132,7 +134,7 @@ final class AppEnvironment {
     /// it, so this runs from `applicationWillFinishLaunching`. It only reads the plist.
     func configureServices() {
         remoteSettings = FirebaseRemoteSettingsService.fromMainBundle(minimumFetchInterval: Self.remoteFetchInterval)
-        #if DEBUG
+        #if DEBUG && !NUDGE_DEV
         FirebaseAnalyticsService.keepCollectionOff()
         #endif
     }
@@ -207,10 +209,11 @@ final class AppEnvironment {
         panelController?.invalidate()
     }
 
-    /// Every event shows in the Xcode console. Debug builds, previews and tests stop there and never send
-    /// statistics; release builds also hand them to Firebase.
+    /// Every event shows in the Xcode console. Nudge Dev, in any configuration, and release builds of Nudge
+    /// also hand them to Firebase: Nudge Dev reports to its own Firebase app, so the release app's data stays
+    /// clean. Debug builds of Nudge, previews and tests only log them.
     private static func makeAnalytics() -> (any AnalyticsTracking)? {
-        #if DEBUG
+        #if DEBUG && !NUDGE_DEV
         LoggingAnalyticsService()
         #else
         FirebaseAnalyticsService.fromMainBundle().map { LoggingAnalyticsService(forwardingTo: $0) }
@@ -251,7 +254,8 @@ final class AppEnvironment {
             permissions: permissions,
             shortcuts: shortcuts,
             clock: clock,
-            iconStyle: { [preferences] in preferences.preferences.appearance.menuBarIcon }
+            iconStyle: { [preferences] in preferences.preferences.appearance.menuBarIcon },
+            usage: usage
         ) { [weak self] in
             self?.onboardingWindow.dismiss()
             self?.completeOnboarding(finishedAllSteps: true)
@@ -282,6 +286,7 @@ final class AppEnvironment {
         if old.analyticsConsent != new.analyticsConsent {
             updateUsageReporting()
         }
+        usage?.preferencesChanged(from: old, to: new)
         if old.language != new.language {
             Localization.language = new.language
         }
