@@ -65,6 +65,8 @@ public final class SettingsViewModel {
     }
 
     public var selectedPane: Pane = .general
+    /// Bumped each time Settings is opened, so the window comes to the front over other apps' windows.
+    public private(set) var frontRequest = 0
     public let appInfo: AppInfo
     /// `nil` in builds that can't send statistics, which then don't offer the switch.
     private let analyticsPolicy: AnalyticsPolicy?
@@ -115,6 +117,12 @@ public final class SettingsViewModel {
     }
 
     private var current: NudgePreferences { preferences.preferences }
+
+    /// Nudge opens Settings from a panel that never activates it, and macOS may refuse to activate an app
+    /// while another one is in front, so the window has to bring itself forward.
+    public func bringToFront() {
+        frontRequest += 1
+    }
 
     /// Re-reads state owned by macOS, which can change while Settings is closed.
     public func refresh() {

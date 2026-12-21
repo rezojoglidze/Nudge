@@ -33,7 +33,7 @@ public struct SettingsView: View {
         .tint(Palette.accent)
         .appLocale()
         .ignoresSafeArea()
-        .background(SettingsWindowChrome())
+        .background(SettingsWindowChrome(frontRequest: viewModel.frontRequest))
         .onAppear(perform: viewModel.refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             viewModel.refresh()

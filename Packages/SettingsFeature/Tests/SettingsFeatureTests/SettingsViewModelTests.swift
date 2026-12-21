@@ -45,6 +45,14 @@ struct SettingsViewModelTests {
         #expect(fixture.env.store.load().language == .georgian)
     }
 
+    @Test func eachOpeningAsksTheWindowToComeForward() {
+        let fixture = Fixture()
+        #expect(fixture.viewModel.frontRequest == 0)
+        fixture.viewModel.bringToFront()
+        fixture.viewModel.bringToFront()
+        #expect(fixture.viewModel.frontRequest == 2)
+    }
+
     @Test func buildsWithoutAnalyticsHideTheSwitch() {
         let fixture = Fixture()
         #expect(!fixture.viewModel.isAnalyticsAvailable)
