@@ -94,8 +94,9 @@ address, and the `first_open`, `session_start`, `user_engagement`, `app_update` 
   Info.plist, so Firebase collects nothing, not even `first_open`, until Nudge allows it.
 - **Never.** Keystrokes, pointer positions, app or window names, files, screenshots, names or emails. Advertising
   storage, ad personalization, the advertising ID, automatic screen reporting and app-delegate swizzling are off.
-- **Debug builds** log events to the unified log (subsystem `com.joglika.nudge`, category `Analytics`) and send
-  nothing.
+- **The Xcode console** shows every event as `[Analytics] <name>` with one aligned property per line (debug level, subsystem
+  `com.joglika.nudge`, category `Analytics`, not stored on disk). Debug builds stop there and send nothing; release
+  builds also send it to Firebase.
 
 Firebase Remote Config's `analytics_enabled` (default `true`) can switch statistics off for everyone. Without a
 network Nudge uses the last fetched values or the defaults. Remote Config doesn't depend on Analytics. No other

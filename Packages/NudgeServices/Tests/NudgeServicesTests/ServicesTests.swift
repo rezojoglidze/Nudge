@@ -1,6 +1,6 @@
 import Carbon.HIToolbox
 import Foundation
-import NudgeCore
+@testable import NudgeCore
 @testable import NudgeServices
 import Testing
 
@@ -32,6 +32,37 @@ struct UserDefaultsPreferencesStoreTests {
         let defaults = try makeDefaults()
         defaults.set(Data("not json".utf8), forKey: UserDefaultsPreferencesStore.defaultKey)
         #expect(UserDefaultsPreferencesStore(defaults: defaults).load() == .default)
+    }
+}
+
+@Suite("Logging analytics")
+@MainActor
+struct LoggingAnalyticsServiceTests {
+    @MainActor
+    private final class Spy: AnalyticsTracking {
+        var calls: [String] = []
+        func start() { calls.append("start") }
+        func stop() { calls.append("stop") }
+        func track(_ event: AnalyticsEvent) { calls.append(event.name) }
+    }
+
+    @Test func everythingReachesTheProviderAfterBeingLogged() {
+        let spy = Spy()
+        let service = LoggingAnalyticsService(forwardingTo: spy)
+        service.start()
+        service.track(AnalyticsEvent.activeDay)
+        service.stop()
+        #expect(spy.calls == ["start", "active_day", "stop"])
+    }
+
+    @Test func eventsArePrintedAsATreeWithAlignedValues() {
+        let event = AnalyticsEvent.accessNeeded(duringSession: false).adding(["is_laptop": .bool(true)])
+        #expect(LoggingAnalyticsService.describe(event) == """
+        [Analytics] permission_blocked
+          ├ context   : start
+          └ is_laptop : true
+        """)
+        #expect(LoggingAnalyticsService.describe(.activeDay) == "[Analytics] active_day")
     }
 }
 

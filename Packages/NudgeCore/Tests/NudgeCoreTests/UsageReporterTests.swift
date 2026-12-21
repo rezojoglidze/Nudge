@@ -269,6 +269,12 @@ struct AnalyticsEventTests {
         #expect(event.properties["duration"] == .string("60m"))
     }
 
+    @Test func valuesReadPlainlyInTheLog() {
+        #expect("\(AnalyticsValue.string("en"))" == "en")
+        #expect("\(AnalyticsValue.int(91))" == "91")
+        #expect("\(AnalyticsValue.bool(true))" == "true")
+    }
+
     @Test func failuresNameTheirCause() {
         let summary = SessionSummary(mode: .keepAwake, startDate: Date(), endDate: Date(), activeDuration: .zero, movementCount: 0)
         let event = AnalyticsEvent.sessionEnded(summary, reason: .failed(.sleepPreventionUnavailable))

@@ -207,12 +207,13 @@ final class AppEnvironment {
         panelController?.invalidate()
     }
 
-    /// Debug builds, previews and tests never send statistics: debug builds only log them locally.
+    /// Every event shows in the Xcode console. Debug builds, previews and tests stop there and never send
+    /// statistics; release builds also hand them to Firebase.
     private static func makeAnalytics() -> (any AnalyticsTracking)? {
         #if DEBUG
         LoggingAnalyticsService()
         #else
-        FirebaseAnalyticsService.fromMainBundle()
+        FirebaseAnalyticsService.fromMainBundle().map { LoggingAnalyticsService(forwardingTo: $0) }
         #endif
     }
 
