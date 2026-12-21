@@ -13,12 +13,14 @@
 		B7A100000000000000000103 /* MenuBarFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000203 /* MenuBarFeature */; };
 		B7A100000000000000000104 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000204 /* SettingsFeature */; };
 		B7A100000000000000000105 /* OnboardingFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000205 /* OnboardingFeature */; };
+		B7A100000000000000000106 /* NudgeCloudServices in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000206 /* NudgeCloudServices */; };
 		B7A100000000000000000120 /* NudgeCore in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000220 /* NudgeCore */; };
 		B7A100000000000000000121 /* NudgeServices in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000221 /* NudgeServices */; };
 		B7A100000000000000000122 /* NudgeDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000222 /* NudgeDesignSystem */; };
 		B7A100000000000000000123 /* MenuBarFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000223 /* MenuBarFeature */; };
 		B7A100000000000000000124 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000224 /* SettingsFeature */; };
 		B7A100000000000000000125 /* OnboardingFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000225 /* OnboardingFeature */; };
+		B7A100000000000000000126 /* NudgeCloudServices in Frameworks */ = {isa = PBXBuildFile; productRef = B7A100000000000000000226 /* NudgeCloudServices */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +34,7 @@
 		B7A100000000000000000403 /* MenuBarFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = MenuBarFeature; sourceTree = "<group>"; };
 		B7A100000000000000000404 /* SettingsFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = SettingsFeature; sourceTree = "<group>"; };
 		B7A100000000000000000405 /* OnboardingFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = OnboardingFeature; sourceTree = "<group>"; };
+		B7A100000000000000000406 /* NudgeCloudServices */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = NudgeCloudServices; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -58,6 +61,7 @@
 				B7A100000000000000000103 /* MenuBarFeature in Frameworks */,
 				B7A100000000000000000104 /* SettingsFeature in Frameworks */,
 				B7A100000000000000000105 /* OnboardingFeature in Frameworks */,
+				B7A100000000000000000106 /* NudgeCloudServices in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -71,6 +75,7 @@
 				B7A100000000000000000123 /* MenuBarFeature in Frameworks */,
 				B7A100000000000000000124 /* SettingsFeature in Frameworks */,
 				B7A100000000000000000125 /* OnboardingFeature in Frameworks */,
+				B7A100000000000000000126 /* NudgeCloudServices in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -107,6 +112,7 @@
 				B7A100000000000000000403 /* MenuBarFeature */,
 				B7A100000000000000000404 /* SettingsFeature */,
 				B7A100000000000000000405 /* OnboardingFeature */,
+				B7A100000000000000000406 /* NudgeCloudServices */,
 			);
 			path = Packages;
 			sourceTree = "<group>";
@@ -121,6 +127,7 @@
 				B7A100000000000000000007 /* Sources */,
 				B7A100000000000000000008 /* Frameworks */,
 				B7A100000000000000000009 /* Resources */,
+				B7A100000000000000000015 /* Copy Service Configuration */,
 			);
 			buildRules = (
 			);
@@ -137,6 +144,7 @@
 				B7A100000000000000000203 /* MenuBarFeature */,
 				B7A100000000000000000204 /* SettingsFeature */,
 				B7A100000000000000000205 /* OnboardingFeature */,
+				B7A100000000000000000206 /* NudgeCloudServices */,
 			);
 			productName = Nudge;
 			productReference = B7A100000000000000000002 /* Nudge.app */;
@@ -149,6 +157,7 @@
 				B7A100000000000000000027 /* Sources */,
 				B7A100000000000000000028 /* Frameworks */,
 				B7A100000000000000000029 /* Resources */,
+				B7A100000000000000000035 /* Copy Service Configuration */,
 			);
 			buildRules = (
 			);
@@ -165,6 +174,7 @@
 				B7A100000000000000000223 /* MenuBarFeature */,
 				B7A100000000000000000224 /* SettingsFeature */,
 				B7A100000000000000000225 /* OnboardingFeature */,
+				B7A100000000000000000226 /* NudgeCloudServices */,
 			);
 			productName = "Nudge Dev";
 			productReference = B7A100000000000000000022 /* Nudge Dev.app */;
@@ -205,6 +215,7 @@
 				B7A100000000000000000303 /* XCLocalSwiftPackageReference "Packages/MenuBarFeature" */,
 				B7A100000000000000000304 /* XCLocalSwiftPackageReference "Packages/SettingsFeature" */,
 				B7A100000000000000000305 /* XCLocalSwiftPackageReference "Packages/OnboardingFeature" */,
+				B7A100000000000000000307 /* XCLocalSwiftPackageReference "Packages/NudgeCloudServices" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B7A100000000000000000005 /* Products */;
@@ -233,6 +244,47 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		B7A100000000000000000015 /* Copy Service Configuration */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Service Configuration";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The service configuration is not in the public repository. Builds without it skip those services.\nsource=\"${SRCROOT}/Configuration/${NUDGE_CONFIGURATION}\"\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor file in GoogleService-Info.plist PostHog-Info.plist; do\n  if [ -f \"${source}/${file}\" ]; then\n    cp \"${source}/${file}\" \"${destination}/${file}\"\n  else\n    rm -f \"${destination}/${file}\"\n  fi\ndone\n";
+		};
+		B7A100000000000000000035 /* Copy Service Configuration */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Service Configuration";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The service configuration is not in the public repository. Builds without it skip those services.\nsource=\"${SRCROOT}/Configuration/${NUDGE_CONFIGURATION}\"\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor file in GoogleService-Info.plist PostHog-Info.plist; do\n  if [ -f \"${source}/${file}\" ]; then\n    cp \"${source}/${file}\" \"${destination}/${file}\"\n  else\n    rm -f \"${destination}/${file}\"\n  fi\ndone\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B7A100000000000000000007 /* Sources */ = {
@@ -380,6 +432,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				NUDGE_CONFIGURATION = Prod;
 				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.nudge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -408,6 +462,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				NUDGE_CONFIGURATION = Prod;
 				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.nudge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -436,6 +492,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				NUDGE_CONFIGURATION = Dev;
 				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.nudge.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "NUDGE_DEV $(inherited)";
@@ -465,6 +523,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				NUDGE_CONFIGURATION = Dev;
 				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.nudge.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "NUDGE_DEV $(inherited)";
@@ -529,6 +589,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/OnboardingFeature;
 		};
+		B7A100000000000000000307 /* XCLocalSwiftPackageReference "Packages/NudgeCloudServices" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/NudgeCloudServices;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -562,6 +626,11 @@
 			package = B7A100000000000000000305 /* XCLocalSwiftPackageReference "Packages/OnboardingFeature" */;
 			productName = OnboardingFeature;
 		};
+		B7A100000000000000000206 /* NudgeCloudServices */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7A100000000000000000307 /* XCLocalSwiftPackageReference "Packages/NudgeCloudServices" */;
+			productName = NudgeCloudServices;
+		};
 		B7A100000000000000000220 /* NudgeCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = B7A100000000000000000300 /* XCLocalSwiftPackageReference "Packages/NudgeCore" */;
@@ -591,6 +660,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B7A100000000000000000305 /* XCLocalSwiftPackageReference "Packages/OnboardingFeature" */;
 			productName = OnboardingFeature;
+		};
+		B7A100000000000000000226 /* NudgeCloudServices */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7A100000000000000000307 /* XCLocalSwiftPackageReference "Packages/NudgeCloudServices" */;
+			productName = NudgeCloudServices;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
