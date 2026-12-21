@@ -1,14 +1,15 @@
 import Foundation
 
 /// Sends usage statistics. Implementations never block or throw: analytics must not affect a session.
+/// Delivery is the provider's job: it batches and retries on its own schedule.
 @MainActor
 public protocol AnalyticsTracking: AnyObject {
-    /// Starts sending. Called only after the person opted in.
+    /// Starts collecting. Called only when the policy and the person's choice allow it.
     func start()
-    /// Stops sending and forgets the anonymous identity and anything not yet sent.
+    /// Stops collecting and forgets the anonymous identity. Also called when collection was never allowed,
+    /// so a provider that remembers an earlier choice can't keep collecting.
     func stop()
     func track(_ event: AnalyticsEvent)
-    func flush()
 }
 
 /// Values Nudge can change without a release. Every field has a local default, used offline and until
