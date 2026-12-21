@@ -167,3 +167,32 @@ public final class MockShortcutRegistrar: GlobalShortcutRegistering {
         activeShortcut = shortcut
     }
 }
+
+@MainActor
+public final class MockAnalytics: AnalyticsTracking {
+    public private(set) var events: [AnalyticsEvent] = []
+    public private(set) var startCount = 0
+    public private(set) var stopCount = 0
+    public private(set) var flushCount = 0
+
+    public init() {}
+
+    public var eventNames: [String] { events.map(\.name) }
+
+    public func start() { startCount += 1 }
+    public func stop() { stopCount += 1 }
+    public func track(_ event: AnalyticsEvent) { events.append(event) }
+    public func flush() { flushCount += 1 }
+}
+
+@MainActor
+public final class InMemoryUsageStateStore: UsageStateStoring {
+    public private(set) var stored: UsageReportState
+
+    public init(_ state: UsageReportState = .initial) {
+        stored = state
+    }
+
+    public func load() -> UsageReportState { stored }
+    public func save(_ state: UsageReportState) { stored = state }
+}
