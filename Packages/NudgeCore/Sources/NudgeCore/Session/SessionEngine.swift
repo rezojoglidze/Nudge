@@ -54,6 +54,9 @@ public final class SessionEngine {
     public private(set) var machine = SessionStateMachine()
     public private(set) var isMoving = false
 
+    /// Called when a session starts or ends and when it needs access. Set once by the composition root.
+    @ObservationIgnored public var onLifecycleEvent: (@MainActor (SessionLifecycleEvent) -> Void)?
+
     private let preferences: PreferencesController
     private let dependencies: Dependencies
     private let logger = Logger.nudge("Session")
@@ -98,6 +101,10 @@ public final class SessionEngine {
 
     /// Stops all work and releases every power assertion. Call before the app exits.
     public func shutdown() {
+        if let session = activeSession {
+            let summary = session.summary(endedAt: dependencies.clock.now, date: dependencies.clock.date)
+            onLifecycleEvent?(.ended(summary, reason: .appQuit))
+        }
         schedulerTask?.cancel()
         schedulerTask = nil
         permissionWatchTask?.cancel()
@@ -329,12 +336,14 @@ public final class SessionEngine {
     // MARK: - Transitions and side effects
 
     private func transition(_ change: (inout SessionStateMachine) throws -> Void) {
+        let before = machine
         do {
             try change(&machine)
         } catch {
             logger.debug("Ignored transition: \(String(describing: error), privacy: .public)")
             return
         }
+        reportLifecycle(since: before)
         updateSleepPrevention()
         rescheduleTimer()
         updatePermissionWatch()
@@ -354,9 +363,31 @@ public final class SessionEngine {
         } catch {
             logger.error("Power assertion failed with code \(error.code, privacy: .public)")
             dependencies.sleepPreventer.releaseAll()
+            let before = machine
             machine.fail(.sleepPreventionUnavailable)
+            reportLifecycle(since: before)
             rescheduleTimer()
             updatePermissionWatch()
+        }
+    }
+
+    /// Compares the state before a change with the state now, so every path into or out of a session
+    /// reports exactly once.
+    private func reportLifecycle(since before: SessionStateMachine) {
+        guard let onLifecycleEvent else { return }
+        if let ended = before.activeSession, machine.activeSession?.id != ended.id {
+            let fallback = ended.summary(endedAt: dependencies.clock.now, date: dependencies.clock.date)
+            switch machine.state {
+            case .completed(let summary): onLifecycleEvent(.ended(summary, reason: .completed))
+            case .failed(let failure): onLifecycleEvent(.ended(fallback, reason: .failed(failure)))
+            default: onLifecycleEvent(.ended(fallback, reason: .stopped))
+            }
+        }
+        if let started = machine.activeSession, before.activeSession?.id != started.id {
+            onLifecycleEvent(.started(preferences.configuration, keepAwake: preferences.preferences.keepAwake))
+        }
+        if machine.phase == .permissionRequired, before.phase != .permissionRequired {
+            onLifecycleEvent(.accessNeeded(duringSession: machine.isActive))
         }
     }
 
