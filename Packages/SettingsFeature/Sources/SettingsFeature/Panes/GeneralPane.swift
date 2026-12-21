@@ -39,6 +39,18 @@ struct GeneralPane: View {
                     ToggleRow(.localized("Notify when a session ends"), minHeight: Metrics.settingsRowHeight, isOn: $viewModel.notifiesOnCompletion)
                 }
             }
+            if viewModel.isAnalyticsAvailable {
+                SettingsSection(.localized("Usage statistics")) {
+                    Panel {
+                        ToggleRow(
+                            .localized("Share anonymous usage statistics"),
+                            detail: .localized("Session length, mode and app version, sent to PostHog in the EU. Never what you type, where the pointer is, or which apps you use."),
+                            minHeight: Metrics.settingsRowHeight,
+                            isOn: $viewModel.sharesAnalytics
+                        )
+                    }
+                }
+            }
             SettingsSection(.localized("Permissions")) {
                 Panel {
                     PanelRow(

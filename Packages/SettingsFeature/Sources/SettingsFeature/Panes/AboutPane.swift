@@ -6,8 +6,8 @@ struct AboutPane: View {
 
     private static var privacyPoints: [(symbol: String, title: String, detail: String)] {
         [
-            ("wifi.slash", .localized("Works offline"), .localized("No accounts or network requests.")),
-            ("eye.slash", .localized("No tracking"), .localized("Nudge doesn’t collect analytics.")),
+            ("chart.bar", .localized("Usage statistics"), .localized("Anonymous usage goes to PostHog in the EU, as you choose in Settings → General. No accounts.")),
+            ("eye.slash", .localized("No personal data"), .localized("Never what you type, where the pointer is, or which apps you use.")),
             ("keyboard", .localized("Private idle detection"), .localized("Only the time since your last input is checked.")),
             ("internaldrive", .localized("Local preferences"), .localized("Settings stay on this Mac.")),
         ]
