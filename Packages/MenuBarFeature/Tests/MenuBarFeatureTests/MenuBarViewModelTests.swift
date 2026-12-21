@@ -16,6 +16,7 @@ struct MenuBarViewModelTests {
         let quitCounter: Counter
 
         let destinations: Destinations
+        let usage = MockUsageRecorder()
 
         init(preferences: NudgePreferences = .default) {
             env = TestEnvironment(preferences: preferences)
@@ -30,9 +31,29 @@ struct MenuBarViewModelTests {
                 permissions: env.permissions,
                 shortcuts: shortcuts,
                 onQuit: { counter.value += 1 },
-                onOpenSettings: { destinations.opened.append($0) }
+                onOpenSettings: { destinations.opened.append($0) },
+                usage: usage
             )
         }
+    }
+
+    @Test func thePanelReportsWhatItShowsOncePerChange() {
+        let fixture = Fixture()
+        let viewModel = fixture.viewModel
+        viewModel.recordScreen()
+        #expect(fixture.usage.screens.isEmpty)
+
+        viewModel.setPresented(true)
+        viewModel.recordScreen()
+        #expect(fixture.usage.screens == [.panelSetup])
+
+        fixture.env.engine.start()
+        viewModel.recordScreen()
+        #expect(fixture.usage.screens == [.panelSetup, .panelSession])
+
+        viewModel.setPresented(false)
+        viewModel.setPresented(true)
+        #expect(fixture.usage.screens == [.panelSetup, .panelSession, .panelSession])
     }
 
     @MainActor

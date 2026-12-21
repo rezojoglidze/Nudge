@@ -34,6 +34,7 @@ public struct SettingsView: View {
         .appLocale()
         .ignoresSafeArea()
         .background(SettingsWindowChrome(frontRequest: viewModel.frontRequest))
+        .background(WindowVisibilityReader { viewModel.setVisible($0) })
         .onAppear(perform: viewModel.refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             viewModel.refresh()

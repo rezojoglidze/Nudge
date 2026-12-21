@@ -42,6 +42,7 @@ public struct MenuBarView: View {
         .appLocale()
         .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.page), value: viewModel.content)
         .background(WindowVisibilityReader { viewModel.setPresented($0) })
+        .onChange(of: viewModel.content) { viewModel.recordScreen() }
         .background(QuitShortcut(action: viewModel.quit))
     }
 

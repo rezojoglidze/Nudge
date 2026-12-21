@@ -26,6 +26,8 @@ public final class OnboardingViewModel {
     private let clock: any SessionClock
     private let iconStyle: @MainActor () -> MenuBarIconStyle
     private let onFinish: @MainActor () -> Void
+    private let usage: (any UsageRecording)?
+    @ObservationIgnored private var reportedScreen: AnalyticsScreen?
     @ObservationIgnored private var isVisible = false
     @ObservationIgnored private var pollTask: Task<Void, Never>?
 
@@ -34,6 +36,7 @@ public final class OnboardingViewModel {
         shortcuts: any GlobalShortcutRegistering,
         clock: any SessionClock,
         iconStyle: @escaping @MainActor () -> MenuBarIconStyle = { AppearancePreferences.default.menuBarIcon },
+        usage: (any UsageRecording)? = nil,
         onFinish: @escaping @MainActor () -> Void
     ) {
         self.permissions = permissions
@@ -41,6 +44,7 @@ public final class OnboardingViewModel {
         self.clock = clock
         self.iconStyle = iconStyle
         self.onFinish = onFinish
+        self.usage = usage
         isPermissionGranted = permissions.isTrusted
     }
 
@@ -56,12 +60,14 @@ public final class OnboardingViewModel {
         }
         step = next
         updatePolling()
+        recordScreen()
     }
 
     public func goBack() {
         guard let previous = Step(rawValue: step.rawValue - 1) else { return }
         step = previous
         updatePolling()
+        recordScreen()
     }
 
     public func requestAccess() {
@@ -78,6 +84,23 @@ public final class OnboardingViewModel {
         isVisible = visible
         if visible { checkPermission() }
         updatePolling()
+        if visible {
+            recordScreen()
+        } else {
+            reportedScreen = nil
+        }
+    }
+
+    /// Reports the visible step, once per change.
+    private func recordScreen() {
+        let screen: AnalyticsScreen = switch step {
+        case .welcome: .onboardingWelcome
+        case .permission: .onboardingPermission
+        case .ready: .onboardingReady
+        }
+        guard isVisible, screen != reportedScreen else { return }
+        reportedScreen = screen
+        usage?.screenViewed(screen)
     }
 
     private func updatePolling() {
