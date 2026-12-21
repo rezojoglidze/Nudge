@@ -14,7 +14,7 @@ struct SettingsViewModelTests {
         let shortcuts: MockShortcutRegistrar
         let viewModel: SettingsViewModel
 
-        init(preferences: NudgePreferences = .default) {
+        init(preferences: NudgePreferences = .default, analyticsPolicy: AnalyticsPolicy? = nil) {
             env = TestEnvironment(preferences: preferences)
             launchAtLogin = MockLaunchAtLogin()
             shortcuts = MockShortcutRegistrar()
@@ -25,7 +25,8 @@ struct SettingsViewModelTests {
                 shortcuts: shortcuts,
                 permissions: env.permissions,
                 notifier: env.notifier,
-                appInfo: AppInfo(name: "Nudge", version: "1.0", build: "1", copyright: "©")
+                appInfo: AppInfo(name: "Nudge", version: "1.0", build: "1", copyright: "©"),
+                analyticsPolicy: analyticsPolicy
             )
         }
     }
@@ -42,6 +43,26 @@ struct SettingsViewModelTests {
         fixture.viewModel.language = .georgian
         #expect(fixture.viewModel.language == .georgian)
         #expect(fixture.env.store.load().language == .georgian)
+    }
+
+    @Test func buildsWithoutAnalyticsHideTheSwitch() {
+        let fixture = Fixture()
+        #expect(!fixture.viewModel.isAnalyticsAvailable)
+        #expect(!fixture.viewModel.sharesAnalytics)
+    }
+
+    @Test func theSwitchShowsTheRegionalDefaultAndSavesChanges() {
+        let optOut = Fixture(analyticsPolicy: AnalyticsPolicy(requiresExplicitConsent: false))
+        #expect(optOut.viewModel.isAnalyticsAvailable)
+        #expect(optOut.viewModel.sharesAnalytics)
+        optOut.viewModel.sharesAnalytics = false
+        #expect(optOut.env.store.load().analyticsConsent == .denied)
+        #expect(!optOut.viewModel.sharesAnalytics)
+
+        let optIn = Fixture(analyticsPolicy: AnalyticsPolicy(requiresExplicitConsent: true))
+        #expect(!optIn.viewModel.sharesAnalytics)
+        optIn.viewModel.sharesAnalytics = true
+        #expect(optIn.env.store.load().analyticsConsent == .granted)
     }
 
     @Test func launchAtLoginTogglesTheLoginItem() {

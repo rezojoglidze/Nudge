@@ -66,6 +66,8 @@ public final class SettingsViewModel {
 
     public var selectedPane: Pane = .general
     public let appInfo: AppInfo
+    /// `nil` in builds that can't send statistics, which then don't offer the switch.
+    private let analyticsPolicy: AnalyticsPolicy?
 
     /// Why the last shortcut change failed. Kept as a reason rather than text, so messages follow a
     /// language change.
@@ -97,7 +99,8 @@ public final class SettingsViewModel {
         shortcuts: any GlobalShortcutRegistering,
         permissions: any AccessibilityPermissionProviding,
         notifier: any SessionNotifying,
-        appInfo: AppInfo
+        appInfo: AppInfo,
+        analyticsPolicy: AnalyticsPolicy? = nil
     ) {
         self.preferences = preferences
         self.engine = engine
@@ -106,6 +109,7 @@ public final class SettingsViewModel {
         self.permissions = permissions
         self.notifier = notifier
         self.appInfo = appInfo
+        self.analyticsPolicy = analyticsPolicy
         launchAtLoginStatus = launchAtLogin.status
         isAccessibilityTrusted = permissions.isTrusted
     }
@@ -159,6 +163,14 @@ public final class SettingsViewModel {
                 Task { await notifier.requestAuthorizationIfNeeded() }
             }
         }
+    }
+
+    public var isAnalyticsAvailable: Bool { analyticsPolicy != nil }
+
+    /// Shows what actually happens: on by default unless the region needs consent first.
+    public var sharesAnalytics: Bool {
+        get { analyticsPolicy?.allowsCollection(current.analyticsConsent) ?? false }
+        set { preferences.update { $0.analyticsConsent = newValue ? .granted : .denied } }
     }
 
     public var remembersConfiguration: Bool {

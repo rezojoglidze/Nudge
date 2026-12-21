@@ -64,7 +64,8 @@ struct SnapshotRenderer {
         let viewModel = SettingsViewModel(
             preferences: env.preferences, engine: env.engine, launchAtLogin: MockLaunchAtLogin(), shortcuts: shortcuts,
             permissions: env.permissions, notifier: env.notifier,
-            appInfo: AppInfo(name: "Nudge", version: "1.0", build: "1", copyright: "© 2026 Rezo Joglidze")
+            appInfo: AppInfo(name: "Nudge", version: "1.0", build: "1", copyright: "© 2026 Rezo Joglidze"),
+            analyticsPolicy: AnalyticsPolicy(requiresExplicitConsent: false)
         )
         viewModel.selectedPane = pane
         setUp(env, viewModel)

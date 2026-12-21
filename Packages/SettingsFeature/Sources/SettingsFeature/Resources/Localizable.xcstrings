@@ -61,6 +61,16 @@
         }
       }
     },
+    "Anonymous usage goes to PostHog in the EU, as you choose in Settings → General. No accounts." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ანონიმური გამოყენების მონაცემები იგზავნება PostHog-ში, ევროკავშირში, როგორც აირჩევთ: პარამეტრები → ზოგადი. ანგარიშების გარეშე."
+          }
+        }
+      }
+    },
     "Another app may be using it. Try again, or record a different one." : {
       "localizations" : {
         "ka" : {
@@ -371,12 +381,22 @@
         }
       }
     },
-    "No accounts or network requests." : {
+    "Never what you type, where the pointer is, or which apps you use." : {
       "localizations" : {
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "არც ანგარიშები, არც ქსელური მოთხოვნები."
+            "value" : "არასდროს: რას კრეფთ, სად არის კურსორი ან რომელ აპებს იყენებთ."
+          }
+        }
+      }
+    },
+    "No personal data" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პირადი მონაცემების გარეშე"
           }
         }
       }
@@ -397,16 +417,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "მალსახმობი არ არის"
-          }
-        }
-      }
-    },
-    "No tracking" : {
-      "localizations" : {
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "თვალთვალის გარეშე"
           }
         }
       }
@@ -437,16 +447,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nudge-ს კურსორის ამოძრავება ჯერ არ შეუძლია"
-          }
-        }
-      }
-    },
-    "Nudge doesn’t collect analytics." : {
-      "localizations" : {
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nudge ანალიტიკას არ აგროვებს."
           }
         }
       }
@@ -731,6 +731,16 @@
         }
       }
     },
+    "Session length, mode and app version, sent to PostHog in the EU. Never what you type, where the pointer is, or which apps you use." : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სესიის ხანგრძლივობა, რეჟიმი და აპის ვერსია, იგზავნება PostHog-ში, ევროკავშირში. არასდროს: რას კრეფთ, სად არის კურსორი ან რომელ აპებს იყენებთ."
+          }
+        }
+      }
+    },
     "Session mode" : {
       "localizations" : {
         "ka" : {
@@ -777,6 +787,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "პარამეტრები ამ Mac-ზე რჩება."
+          }
+        }
+      }
+    },
+    "Share anonymous usage statistics" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ანონიმური სტატისტიკის გაზიარება"
           }
         }
       }
@@ -921,6 +941,16 @@
         }
       }
     },
+    "Usage statistics" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამოყენების სტატისტიკა"
+          }
+        }
+      }
+    },
     "Use last configuration" : {
       "localizations" : {
         "ka" : {
@@ -1037,16 +1067,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "მუშაობს ნებისმიერ აპში, დახურული პანელის დროსაც."
-          }
-        }
-      }
-    },
-    "Works offline" : {
-      "localizations" : {
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "მუშაობს ინტერნეტის გარეშე"
           }
         }
       }
