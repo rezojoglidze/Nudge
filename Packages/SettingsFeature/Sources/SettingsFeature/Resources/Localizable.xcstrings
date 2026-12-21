@@ -61,12 +61,12 @@
         }
       }
     },
-    "Anonymous usage goes to PostHog in the EU, as you choose in Settings → General. No accounts." : {
+    "Anonymous usage goes to Google Analytics for Firebase, as you choose in Settings → General. No accounts." : {
       "localizations" : {
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ანონიმური გამოყენების მონაცემები იგზავნება PostHog-ში, ევროკავშირში, როგორც აირჩევთ: პარამეტრები → ზოგადი. ანგარიშების გარეშე."
+            "value" : "ანონიმური გამოყენების მონაცემები იგზავნება Google Analytics for Firebase-ში, როგორც აირჩევთ: პარამეტრები → ზოგადი. ანგარიშების გარეშე."
           }
         }
       }
@@ -731,12 +731,12 @@
         }
       }
     },
-    "Session length, mode and app version, sent to PostHog in the EU. Never what you type, where the pointer is, or which apps you use." : {
+    "Session length, mode and app version, sent to Google Analytics for Firebase. Never what you type, where the pointer is, or which apps you use." : {
       "localizations" : {
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "სესიის ხანგრძლივობა, რეჟიმი და აპის ვერსია, იგზავნება PostHog-ში, ევროკავშირში. არასდროს: რას კრეფთ, სად არის კურსორი ან რომელ აპებს იყენებთ."
+            "value" : "სესიის ხანგრძლივობა, რეჟიმი და აპის ვერსია, იგზავნება Google Analytics for Firebase-ში. არასდროს: რას კრეფთ, სად არის კურსორი ან რომელ აპებს იყენებთ."
           }
         }
       }

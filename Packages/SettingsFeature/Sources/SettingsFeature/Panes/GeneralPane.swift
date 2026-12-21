@@ -44,7 +44,7 @@ struct GeneralPane: View {
                     Panel {
                         ToggleRow(
                             .localized("Share anonymous usage statistics"),
-                            detail: .localized("Session length, mode and app version, sent to PostHog in the EU. Never what you type, where the pointer is, or which apps you use."),
+                            detail: .localized("Session length, mode and app version, sent to Google Analytics for Firebase. Never what you type, where the pointer is, or which apps you use."),
                             minHeight: Metrics.settingsRowHeight,
                             isOn: $viewModel.sharesAnalytics
                         )
