@@ -12,6 +12,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
     public var hasCompletedOnboarding: Bool
     /// The one-time note that Nudge lives in the menu bar has been seen.
     public var hasSeenMenuBarTip: Bool
+    public var analyticsConsent: AnalyticsConsent
 
     public static let `default` = NudgePreferences(
         configuration: .default,
@@ -22,7 +23,8 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         shortcut: .default,
         rememberConfiguration: true,
         hasCompletedOnboarding: false,
-        hasSeenMenuBarTip: false
+        hasSeenMenuBarTip: false,
+        analyticsConsent: .undecided
     )
 
     public init(
@@ -34,7 +36,8 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         shortcut: GlobalShortcut?,
         rememberConfiguration: Bool,
         hasCompletedOnboarding: Bool,
-        hasSeenMenuBarTip: Bool
+        hasSeenMenuBarTip: Bool,
+        analyticsConsent: AnalyticsConsent
     ) {
         self.configuration = configuration
         self.keepAwake = keepAwake
@@ -45,6 +48,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         self.rememberConfiguration = rememberConfiguration
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.hasSeenMenuBarTip = hasSeenMenuBarTip
+        self.analyticsConsent = analyticsConsent
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -57,6 +61,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         case rememberConfiguration
         case hasCompletedOnboarding
         case hasSeenMenuBarTip
+        case analyticsConsent
     }
 
     public init(from decoder: any Decoder) throws {
@@ -74,6 +79,7 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         hasCompletedOnboarding = container.decode(forKey: .hasCompletedOnboarding, default: fallback.hasCompletedOnboarding)
         // People who finished onboarding before the tip existed already know where Nudge lives.
         hasSeenMenuBarTip = container.decode(forKey: .hasSeenMenuBarTip, default: hasCompletedOnboarding)
+        analyticsConsent = container.decode(forKey: .analyticsConsent, default: fallback.analyticsConsent)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -87,5 +93,6 @@ public struct NudgePreferences: Equatable, Sendable, Codable {
         try container.encode(rememberConfiguration, forKey: .rememberConfiguration)
         try container.encode(hasCompletedOnboarding, forKey: .hasCompletedOnboarding)
         try container.encode(hasSeenMenuBarTip, forKey: .hasSeenMenuBarTip)
+        try container.encode(analyticsConsent, forKey: .analyticsConsent)
     }
 }

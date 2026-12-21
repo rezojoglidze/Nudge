@@ -61,6 +61,17 @@ struct PreferencesCodingTests {
         seen.hasSeenMenuBarTip = true
         #expect(try roundTrip(seen).hasSeenMenuBarTip)
     }
+
+    @Test func analyticsConsentIsUndecidedUntilChosen() throws {
+        let older = try JSONDecoder().decode(NudgePreferences.self, from: Data(#"{ "hasCompletedOnboarding": true }"#.utf8))
+        #expect(older.analyticsConsent == .undecided)
+        let unknown = try JSONDecoder().decode(NudgePreferences.self, from: Data(#"{ "analyticsConsent": "maybe" }"#.utf8))
+        #expect(unknown.analyticsConsent == .undecided)
+
+        var granted = NudgePreferences.default
+        granted.analyticsConsent = .granted
+        #expect(try roundTrip(granted).analyticsConsent == .granted)
+    }
 }
 
 @Suite("Preferences controller")
