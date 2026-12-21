@@ -31,9 +31,20 @@ struct SessionLifecycleTests {
         env.engine.resume()
         env.engine.stop()
 
-        #expect(recorder.events.count == 2)
+        #expect(recorder.events.count == 4)
         #expect(recorder.events.first == .started(env.preferences.configuration, keepAwake: env.preferences.preferences.keepAwake))
+        #expect(recorder.events[1] == .paused(.user))
+        #expect(recorder.events[2] == .resumed(after: .user))
         #expect(reasons(recorder.events) == [.stopped])
+    }
+
+    @Test func automaticPausesReportTheirReason() {
+        let (env, recorder) = environment()
+        env.engine.start()
+        env.systemEvents.send(.screenLocked)
+        env.systemEvents.send(.screenUnlocked)
+
+        #expect(recorder.events.dropFirst().elementsEqual([.paused(.screenLocked), .resumed(after: .screenLocked)]))
     }
 
     @Test func completionReportsTheSummary() async {

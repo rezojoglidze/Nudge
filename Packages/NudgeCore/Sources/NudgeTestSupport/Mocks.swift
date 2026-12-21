@@ -194,3 +194,14 @@ public final class InMemoryUsageStateStore: UsageStateStoring {
     public func load() -> UsageReportState { stored }
     public func save(_ state: UsageReportState) { stored = state }
 }
+
+@MainActor
+public final class MockUsageRecorder: UsageRecording {
+    public private(set) var screens: [AnalyticsScreen] = []
+    public private(set) var settings: [(AnalyticsSetting, AnalyticsValue)] = []
+
+    public init() {}
+
+    public func screenViewed(_ screen: AnalyticsScreen) { screens.append(screen) }
+    public func settingChanged(_ setting: AnalyticsSetting, to value: AnalyticsValue) { settings.append((setting, value)) }
+}

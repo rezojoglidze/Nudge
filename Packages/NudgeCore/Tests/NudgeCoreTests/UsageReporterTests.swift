@@ -195,6 +195,79 @@ struct UsageReporterTests {
         #expect(fixture.analytics.eventNames.filter { $0 == "settings_snapshot" }.count == 2)
     }
 
+    @Test func pausesAndResumesAreOneEventEachWithTheirReason() throws {
+        let fixture = Fixture()
+        fixture.optIn()
+        fixture.reporter.handle(.paused(.screenLocked))
+        fixture.reporter.handle(.resumed(after: .screenLocked))
+
+        let paused = try #require(fixture.analytics.events.first { $0.name == "session_paused" })
+        let resumed = try #require(fixture.analytics.events.first { $0.name == "session_resumed" })
+        #expect(paused.properties["reason"] == .string("screen_locked"))
+        #expect(resumed.properties["after"] == .string("screen_locked"))
+    }
+
+    @Test func screenViewsUseFirebaseNames() throws {
+        let fixture = Fixture()
+        fixture.reporter.screenViewed(.settingsPower)
+        #expect(fixture.analytics.events.isEmpty)
+
+        fixture.optIn()
+        fixture.reporter.screenViewed(.settingsPower)
+        let event = try #require(fixture.analytics.events.last)
+        #expect(event.name == "screen_view")
+        #expect(event.properties["screen_name"] == .string("settings_power"))
+        #expect(event.properties["screen_class"] == .string("settings"))
+    }
+
+    @Test func aSettingIsReportedOnceItSettles() async {
+        let fixture = Fixture()
+        fixture.optIn()
+        var preferences = NudgePreferences.default
+        for points in [10, 20, 30, 40] {
+            let old = preferences
+            preferences.configuration.movement.distance = .clamped(points: points)
+            fixture.reporter.preferencesChanged(from: old, to: preferences)
+            fixture.clock.advance(by: .milliseconds(500))
+            await fixture.settle()
+        }
+        #expect(!fixture.analytics.eventNames.contains("setting_changed"))
+
+        fixture.clock.advance(by: UsageReporter.settingsSettleDelay)
+        await fixture.settle()
+        let changes = fixture.analytics.events.filter { $0.name == "setting_changed" }
+        #expect(changes.count == 1)
+        #expect(changes.first?.properties["setting"] == .string("distance"))
+        #expect(changes.first?.properties["value"] == .string("40"))
+    }
+
+    @Test func onlyChangedPreferencesAreReported() async {
+        let fixture = Fixture()
+        fixture.optIn()
+        var new = NudgePreferences.default
+        new.appearance.theme = .dark
+        new.automation.pauseOnBatteryPower = true
+        new.hasSeenMenuBarTip = true
+        fixture.reporter.preferencesChanged(from: .default, to: new)
+        fixture.reporter.settingChanged(.launchAtLogin, to: .bool(true))
+        fixture.clock.advance(by: UsageReporter.settingsSettleDelay)
+        await fixture.settle()
+
+        let settings = fixture.analytics.events.filter { $0.name == "setting_changed" }.compactMap { $0.properties["setting"] }
+        #expect(settings == [.string("launch_at_login"), .string("pause_on_battery_power"), .string("theme")])
+    }
+
+    @Test func pendingSettingsAreDroppedWhenStatisticsTurnOff() async {
+        let fixture = Fixture()
+        fixture.optIn()
+        fixture.reporter.settingChanged(.theme, to: .string("dark"))
+        fixture.reporter.apply(consent: .denied, remote: .defaults)
+        fixture.clock.advance(by: UsageReporter.settingsSettleDelay)
+        await fixture.settle()
+
+        #expect(!fixture.analytics.eventNames.contains("setting_changed"))
+    }
+
     @Test func onboardingIsReportedWithItsOutcome() throws {
         let fixture = Fixture()
         fixture.optIn()

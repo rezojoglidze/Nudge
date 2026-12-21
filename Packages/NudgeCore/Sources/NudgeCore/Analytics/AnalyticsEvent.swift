@@ -89,12 +89,7 @@ extension AnalyticsEvent {
     }
 
     static func settingsSnapshot(_ preferences: NudgePreferences, launchesAtLogin: Bool) -> AnalyticsEvent {
-        let shortcut = switch preferences.shortcut {
-        case nil: "none"
-        case .some(GlobalShortcut.default): "default"
-        default: "custom"
-        }
-        return AnalyticsEvent(name: "settings_snapshot", properties: [
+        AnalyticsEvent(name: "settings_snapshot", properties: [
             "language": .string(preferences.language.rawValue),
             "theme": .string(preferences.appearance.theme.rawValue),
             "menu_bar_icon": .string(preferences.appearance.menuBarIcon.rawValue),
@@ -102,7 +97,7 @@ extension AnalyticsEvent {
             "launches_at_login": .bool(launchesAtLogin),
             "notifies_on_completion": .bool(preferences.automation.notifyOnCompletion),
             "remembers_configuration": .bool(preferences.rememberConfiguration),
-            "shortcut": .string(shortcut),
+            "shortcut": .string(preferences.shortcut.analyticsLabel),
             "pause_when_locked": .bool(preferences.automation.pauseWhenScreenLocked),
             "pause_on_low_battery": .bool(preferences.automation.pauseOnLowBattery),
             "pause_on_battery_power": .bool(preferences.automation.pauseOnBatteryPower),
@@ -110,7 +105,55 @@ extension AnalyticsEvent {
     }
 }
 
-private extension SessionDuration {
+extension AnalyticsEvent {
+    /// Firebase's own screen event, logged by hand because macOS has no automatic screen reporting.
+    static func screenView(_ screen: AnalyticsScreen) -> AnalyticsEvent {
+        AnalyticsEvent(name: "screen_view", properties: [
+            "screen_name": .string(screen.rawValue),
+            "screen_class": .string(screen.screenClass),
+        ])
+    }
+
+    static func sessionPaused(_ reason: PauseReason) -> AnalyticsEvent {
+        AnalyticsEvent(name: "session_paused", properties: ["reason": .string(reason.analyticsLabel)])
+    }
+
+    /// `after` names what the session was paused for, which tells a manual resume from an automatic one.
+    static func sessionResumed(after reason: PauseReason) -> AnalyticsEvent {
+        AnalyticsEvent(name: "session_resumed", properties: ["after": .string(reason.analyticsLabel)])
+    }
+
+    static func settingChanged(_ setting: AnalyticsSetting, to value: AnalyticsValue) -> AnalyticsEvent {
+        AnalyticsEvent(name: "setting_changed", properties: [
+            "setting": .string(setting.rawValue),
+            "value": .string(value.description),
+        ])
+    }
+}
+
+extension Optional where Wrapped == GlobalShortcut {
+    var analyticsLabel: String {
+        switch self {
+        case nil: "none"
+        case .some(GlobalShortcut.default): "default"
+        default: "custom"
+        }
+    }
+}
+
+extension PauseReason {
+    var analyticsLabel: String {
+        switch self {
+        case .accessibilityRevoked: "accessibility_revoked"
+        case .screenLocked: "screen_locked"
+        case .lowBattery: "low_battery"
+        case .onBatteryPower: "on_battery_power"
+        case .user: "user"
+        }
+    }
+}
+
+extension SessionDuration {
     /// Presets by name; any custom length is just "custom", so exact values never identify anyone.
     var analyticsLabel: String {
         switch self {
@@ -121,7 +164,7 @@ private extension SessionDuration {
     }
 }
 
-private extension MovementInterval {
+extension MovementInterval {
     var analyticsLabel: String { isPreset ? "\(seconds)s" : "custom" }
 }
 
