@@ -108,8 +108,11 @@ final class AppEnvironment {
             shortcuts: shortcuts,
             onQuit: { NSApplication.shared.terminate(nil) },
             onOpenSettings: { [weak settingsViewModel] destination in
-                guard let settingsViewModel, let pane = Self.pane(for: destination) else { return }
-                settingsViewModel.selectedPane = pane
+                guard let settingsViewModel else { return }
+                if let pane = Self.pane(for: destination) {
+                    settingsViewModel.selectedPane = pane
+                }
+                settingsViewModel.bringToFront()
             }
         )
         statusItemModel = StatusItemModel(engine: engine, preferences: preferences, clock: clock)
