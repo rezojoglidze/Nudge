@@ -1,9 +1,17 @@
 import Foundation
 
-public enum AnalyticsValue: Equatable, Sendable {
+public enum AnalyticsValue: Equatable, Sendable, CustomStringConvertible {
     case string(String)
     case int(Int)
     case bool(Bool)
+
+    public var description: String {
+        switch self {
+        case .string(let value): value
+        case .int(let value): String(value)
+        case .bool(let value): String(value)
+        }
+    }
 }
 
 /// One usage event. Events are only built by the factories below, from enums, flags and rounded numbers,
