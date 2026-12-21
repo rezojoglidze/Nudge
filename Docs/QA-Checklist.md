@@ -40,6 +40,16 @@ separate from Nudge's, so it asks for access again.
 - [ ] Opening Nudge from Finder, Spotlight or Launchpad while it runs shows its panel; there is still one
       icon. With the welcome still open, it brings the welcome back instead.
 - [ ] Starting a second copy (`open -n`, or another build) leaves one copy, one icon, and shows the first copy's panel.
+- [ ] Debug build: Settings → General shows **Usage statistics**; Console (subsystem `com.joglika.nudge`, category
+      `Analytics`) logs `settings_snapshot` when it's on, then `session_started`, `active_day` and `session_ended`
+      for a session. Nothing reaches the network (check with Little Snitch or `nettop -p <pid>`).
+- [ ] With the Mac's region set to Germany, the switch starts off and nothing is logged until it's turned on. With
+      the United States, it starts on. Turning it off logs "Analytics off" and stops events at once; the choice
+      survives a relaunch.
+- [ ] Release build with `Configuration/Prod/PostHog-Info.plist`: events appear in the PostHog EU project. Without
+      the file the Usage statistics section is hidden.
+- [ ] With `GoogleService-Info.plist`, setting `analytics_enabled` to false in Remote Config stops events after the
+      next fetch (12 h in Nudge, every launch in Nudge Dev). Offline, the last fetched value still applies.
 - [ ] Nudge and Nudge Dev run side by side: two icons, separate preferences and Accessibility permission, and the
       second one doesn't hand over to the first. Only the one that started first owns the default shortcut.
 - [ ] Quit Nudge in the More menu and ⌘Q quit; assertions disappear from `pmset -g assertions`, the icon goes,
