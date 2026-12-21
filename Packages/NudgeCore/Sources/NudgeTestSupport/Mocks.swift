@@ -173,7 +173,6 @@ public final class MockAnalytics: AnalyticsTracking {
     public private(set) var events: [AnalyticsEvent] = []
     public private(set) var startCount = 0
     public private(set) var stopCount = 0
-    public private(set) var flushCount = 0
 
     public init() {}
 
@@ -182,7 +181,6 @@ public final class MockAnalytics: AnalyticsTracking {
     public func start() { startCount += 1 }
     public func stop() { stopCount += 1 }
     public func track(_ event: AnalyticsEvent) { events.append(event) }
-    public func flush() { flushCount += 1 }
 }
 
 @MainActor

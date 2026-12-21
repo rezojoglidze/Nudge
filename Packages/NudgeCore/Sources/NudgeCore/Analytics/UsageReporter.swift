@@ -12,6 +12,8 @@ public final class UsageReporter {
     private static let rolloverMargin: TimeInterval = 1
 
     public private(set) var isEnabled = false
+    /// The first decision always reaches the provider, even when it's "off".
+    private var hasApplied = false
 
     private let analytics: any AnalyticsTracking
     private let policy: AnalyticsPolicy
@@ -50,7 +52,8 @@ public final class UsageReporter {
     /// Turning statistics off stops them at once and forgets the anonymous identity.
     public func apply(consent: AnalyticsConsent, remote: RemoteSettings) {
         let enabled = policy.allowsCollection(consent) && remote.isAnalyticsEnabled
-        guard enabled != isEnabled else { return }
+        guard !hasApplied || enabled != isEnabled else { return }
+        hasApplied = true
         isEnabled = enabled
         enabled ? begin() : end()
     }
@@ -115,11 +118,9 @@ public final class UsageReporter {
         analytics.track(event.adding(context()))
     }
 
-    /// Events are rare, so each batch goes out at once instead of waiting on the SDK's own timer.
     private func commit() {
         guard isEnabled else { return }
         store.save(state)
-        analytics.flush()
     }
 
     private func recordActiveDay() {

@@ -11,7 +11,6 @@ public final class LoggingAnalyticsService: AnalyticsTracking {
 
     public func start() { logger.debug("Analytics on") }
     public func stop() { logger.debug("Analytics off") }
-    public func flush() {}
 
     public func track(_ event: AnalyticsEvent) {
         let properties = event.properties.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }

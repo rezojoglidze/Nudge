@@ -75,8 +75,17 @@ struct UsageReporterTests {
         fixture.reporter.onboardingCompleted(accessibilityGranted: true, finishedAllSteps: true)
 
         #expect(fixture.analytics.startCount == 0)
+        #expect(fixture.analytics.stopCount == 1)
         #expect(fixture.analytics.events.isEmpty)
         #expect(fixture.store.stored == .initial)
+    }
+
+    @Test func onlyTheFirstDecisionToStayOffReachesTheProvider() {
+        let fixture = Fixture()
+        fixture.reporter.apply(consent: .undecided, remote: .defaults)
+        fixture.reporter.apply(consent: .denied, remote: .defaults)
+        #expect(fixture.analytics.stopCount == 1)
+        #expect(fixture.analytics.startCount == 0)
     }
 
     @Test func theRemoteSwitchOverridesConsent() {
@@ -114,7 +123,6 @@ struct UsageReporterTests {
         #expect(snapshot.properties["launches_at_login"] == .bool(true))
         #expect(snapshot.properties["shortcut"] == .string("default"))
         #expect(snapshot.properties["app_language"] == .string("en"))
-        #expect(fixture.analytics.flushCount > 0)
     }
 
     @Test func aSessionReportsItsStartDayAndEnd() throws {
