@@ -5,9 +5,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let environment = AppEnvironment()
     private var isHandingOff = false
 
-    /// A second copy hands over to the one already running before it creates an icon or a shortcut.
+    /// A second copy hands over to the one already running before it creates an icon, a shortcut or any
+    /// connection to Firebase.
     func applicationWillFinishLaunching(_ notification: Notification) {
-        guard environment.isAnotherCopyRunning else { return }
+        guard environment.isAnotherCopyRunning else {
+            environment.configureServices()
+            return
+        }
         isHandingOff = true
         environment.showPanelInRunningCopy()
         Task { @MainActor in NSApplication.shared.terminate(nil) }
