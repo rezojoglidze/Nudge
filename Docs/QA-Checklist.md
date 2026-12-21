@@ -40,9 +40,11 @@ separate from Nudge's, so it asks for access again.
 - [ ] Opening Nudge from Finder, Spotlight or Launchpad while it runs shows its panel; there is still one
       icon. With the welcome still open, it brings the welcome back instead.
 - [ ] Starting a second copy (`open -n`, or another build) leaves one copy, one icon, and shows the first copy's panel.
-- [ ] Debug build: Settings → General shows **Usage statistics**; the Xcode console shows `[Analytics] settings_snapshot …`
-      when it's on, then `session_started`, `active_day` and `session_ended`
-      for a session. Nothing reaches the network (check with Little Snitch or `nettop -p <pid>`).
+- [ ] Nudge Dev from Xcode: the console shows `[Analytics] settings_snapshot …` when statistics are on, then
+      `screen_view` once per panel, Settings page or welcome step you actually see (not on re-renders),
+      `session_started`, `session_paused`/`session_resumed`, `active_day` and `session_ended`. Changing a setting
+      logs one `setting_changed` 2 seconds after the last change. The same events appear in Firebase DebugView.
+- [ ] Nudge (Debug) from Xcode logs the same events but sends nothing (check with Little Snitch or `nettop -p <pid>`).
 - [ ] With the Mac's region set to Germany, the switch starts off and nothing is logged until it's turned on. With
       the United States, it starts on. Turning it off logs "Analytics off" and stops events at once; the choice
       survives a relaunch.

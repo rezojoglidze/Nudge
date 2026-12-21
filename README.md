@@ -78,9 +78,22 @@ Screen Recording permission: it reads only the *time since* the last input, neve
 
 ## Analytics
 
-Release builds send six kinds of anonymous usage events to Google Analytics for Firebase: `active_day` (once a
-day while a session runs), `session_started`, `session_ended`, `permission_blocked` (once a day at most),
-`onboarding_completed`, and a weekly `settings_snapshot`. They carry presets rather than exact custom values, plus
+Nudge sends anonymous usage events to Google Analytics for Firebase, one name per kind of thing, with the
+specifics in parameters:
+
+| Event | Parameters |
+|---|---|
+| `screen_view` | `screen_name` (`panel_setup`, `panel_session`, `panel_completed`, `settings_general` … `settings_about`, `onboarding_welcome` … `onboarding_ready`), `screen_class` |
+| `session_started` | mode, duration and interval presets, style, idle rule, display setting, local hour and weekday |
+| `session_paused` · `session_resumed` | `reason` / `after`: `user`, `screen_locked`, `low_battery`, `on_battery_power`, `accessibility_revoked` |
+| `session_ended` | `end_reason` (`completed`, `stopped`, `failed`, `app_quit`, `interrupted`), active minutes, nudges |
+| `setting_changed` | `setting` and `value`, reported once a setting has stayed the same for 2 seconds |
+| `active_day` | once a day while a session runs |
+| `permission_blocked` | once a day at most |
+| `onboarding_completed` | whether access was granted and every step seen |
+| `settings_snapshot` | every setting, once a week |
+
+A screen counts only when its window is visible and it changes, never on a re-render. Events carry presets rather than exact custom values, plus
 Nudge's language, whether it's a laptop and the processor type. Firebase adds its own automatic data: an app
 instance ID, the app and macOS versions, the Mac model, the Mac's language, an approximate location from the IP
 address, and the `first_open`, `session_start`, `user_engagement`, `app_update` and `os_update` events. The
@@ -95,8 +108,10 @@ address, and the `first_open`, `session_start`, `user_engagement`, `app_update` 
 - **Never.** Keystrokes, pointer positions, app or window names, files, screenshots, names or emails. Advertising
   storage, ad personalization, the advertising ID, automatic screen reporting and app-delegate swizzling are off.
 - **The Xcode console** shows every event as `[Analytics] <name>` with one aligned property per line (debug level, subsystem
-  `com.joglika.nudge`, category `Analytics`, not stored on disk). Debug builds stop there and send nothing; release
-  builds also send it to Firebase.
+  `com.joglika.nudge`, category `Analytics`, not stored on disk).
+- **Which builds send.** Nudge Dev sends in every configuration, to its own Firebase app, and its scheme passes
+  `-FIRDebugEnabled` so events appear in Firebase DebugView within seconds. Release builds of Nudge send to the
+  release app. Debug builds of Nudge only log, and keep Firebase collection off.
 
 Firebase Remote Config's `analytics_enabled` (default `true`) can switch statistics off for everyone. Without a
 network Nudge uses the last fetched values or the defaults. Remote Config doesn't depend on Analytics. No other

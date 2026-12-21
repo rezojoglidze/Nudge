@@ -25,6 +25,9 @@ events to Google Analytics for Firebase.
 | `session_ended` | A session ends | why it ended, active minutes, number of nudges |
 | `permission_blocked` | Pointer access was missing, at most once a day | whether it happened at start or during a session |
 | `onboarding_completed` | You finish or close the welcome | whether Accessibility access was granted |
+| `screen_view` | You see a screen of the menu bar panel, Settings or the welcome | which screen, such as `settings_power` |
+| `session_paused` / `session_resumed` | A session pauses or resumes | why: you, screen lock, low battery, battery power or missing access |
+| `setting_changed` | You change a setting and leave it for 2 seconds | which setting and its new value, such as the theme or the interval preset |
 | `settings_snapshot` | At most once a week | your choices for language, theme, menu bar icon and countdown, launch at login, notifications, shortcut (default, custom or none) and automatic pauses |
 
 Every event also carries Nudge's language, whether the Mac is a laptop, and the processor type.
@@ -45,7 +48,7 @@ your Mac.
   understanding and improving Nudge, balanced by the minimal data and the switch.
 
 Which rule applies is decided from the region in your Mac's settings, not from the network. Until Nudge has
-decided, Firebase collects nothing. Debug builds never send usage statistics.
+decided, Firebase collects nothing. Developer builds send only to a separate test project, never to Nudge's own statistics.
 
 ## Remote configuration (Firebase Remote Config)
 
