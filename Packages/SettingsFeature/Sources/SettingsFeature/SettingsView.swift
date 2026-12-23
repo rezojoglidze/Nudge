@@ -22,7 +22,7 @@ public struct SettingsView: View {
             ZStack(alignment: .top) {
                 page
                     .id(viewModel.selectedPane)
-                    .transition(.page(reduceMotion: reduceMotion))
+                    .transition(.settingsPage(reduceMotion: reduceMotion))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .animation(Motion.respecting(reduceMotion: reduceMotion, Motion.page), value: viewModel.selectedPane)

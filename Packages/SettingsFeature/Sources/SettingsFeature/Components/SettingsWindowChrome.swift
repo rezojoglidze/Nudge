@@ -20,14 +20,24 @@ struct SettingsWindowChrome: NSViewRepresentable {
         var handledRequest = 0
         /// The first request arrives before SwiftUI has put the view in its window.
         private var isFrontPending = false
+        private var titleBarObservation: NSKeyValueObservation?
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
+            titleBarObservation = nil
             guard let window else { return }
             window.styleMask.insert(.fullSizeContentView)
-            window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
             window.toolbar = nil
+            // The Settings scene turns the title bar opaque again after this, which covers the top of the
+            // page title, so keep it transparent whenever it changes.
+            titleBarObservation = window.observe(\.titlebarAppearsTransparent, options: [.initial]) { window, _ in
+                MainActor.assumeIsolated {
+                    if !window.titlebarAppearsTransparent {
+                        window.titlebarAppearsTransparent = true
+                    }
+                }
+            }
             if isFrontPending {
                 bringWindowToFront()
             }

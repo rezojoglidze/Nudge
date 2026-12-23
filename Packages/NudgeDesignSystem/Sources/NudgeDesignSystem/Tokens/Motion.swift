@@ -40,4 +40,10 @@ extension AnyTransition {
             ? .opacity
             : .asymmetric(insertion: .opacity.combined(with: .offset(y: 3)), removal: .opacity)
     }
+
+    /// A Settings page replaces the previous one at once and then rises in. Pages share their title position
+    /// and have no background of their own, so fading the old one out would draw it over the new one.
+    public static func settingsPage(reduceMotion: Bool) -> AnyTransition {
+        .asymmetric(insertion: page(reduceMotion: reduceMotion), removal: .identity)
+    }
 }
