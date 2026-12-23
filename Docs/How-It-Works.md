@@ -20,6 +20,11 @@ No Input Monitoring or Screen Recording permission is needed: idle detection rea
 the last input event, and the global shortcut uses `RegisterEventHotKey`, which receives nothing but its
 own key combination.
 
+Nudge runs in the App Sandbox. Posting pointer events needs the PostEvent privilege, which the sandbox allows and
+System Settings lists under Accessibility. Access counts when either `CGPreflightPostEventAccess` or
+`AXIsProcessTrusted` reports it: the first keeps the answer it had at launch; the second follows System Settings
+live where macOS reports it to a sandboxed app.
+
 ## Movement
 
 Nudge posts `mouseMoved` events at the HID level, like a physical mouse, so apps that track presence see

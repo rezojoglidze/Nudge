@@ -631,6 +631,16 @@
         }
       }
     },
+    "Privacy Policy" : {
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კონფიდენციალურობის პოლიტიკა"
+          }
+        }
+      }
+    },
     "Private idle detection" : {
       "localizations" : {
         "ka" : {

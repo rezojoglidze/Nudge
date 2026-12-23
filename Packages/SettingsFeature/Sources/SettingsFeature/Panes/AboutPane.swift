@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AboutPane: View {
     let appInfo: AppInfo
+    private static let privacyPolicy = URL(string: "https://github.com/rezojoglidze/Nudge/blob/main/Docs/Privacy-Policy.md")
 
     private static var privacyPoints: [(symbol: String, title: String, detail: String)] {
         [
@@ -62,6 +63,11 @@ struct AboutPane: View {
                     }
                 }
                 .padding(.top, Spacing.xSmall)
+                if let privacyPolicy = Self.privacyPolicy {
+                    Link(String.localized("Privacy Policy"), destination: privacyPolicy)
+                        .buttonStyle(TextActionButtonStyle())
+                        .padding(.leading, -Spacing.small + 2)
+                }
             }
             if !appInfo.copyright.isEmpty {
                 Footnote(appInfo.copyright)

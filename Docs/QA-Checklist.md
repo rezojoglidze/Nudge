@@ -28,6 +28,17 @@ separate from Nudge's, so it asks for access again.
 - [ ] Revoke access during a running session: the next nudge pauses the session with **Needs access** in the
       header and **Access needed** on the dial; re-granting resumes it automatically.
 
+## App Sandbox
+
+Sandboxed preferences live in `~/Library/Containers/com.joglika.nudge` (`.dev` for Nudge Dev); remove it to start
+fresh. Run these on macOS 14 and the current macOS before submitting.
+
+- [ ] Allow Access adds Nudge to Accessibility, and the pointer moves once allowed. Note whether a relaunch is needed.
+- [ ] Locking the screen still pauses a session; the global shortcut, launch at login and Keep Awake still work.
+- [ ] Opening a second copy still shows the first copy's panel.
+- [ ] Usage statistics reach Firebase DebugView (Nudge Dev), with no keychain `-34018` error in the console.
+- [ ] Settings → About → Privacy Policy opens in the browser.
+
 ## Lifecycle
 
 - [ ] First launch: the icon appears in the menu bar and the welcome window opens. No Dock icon.

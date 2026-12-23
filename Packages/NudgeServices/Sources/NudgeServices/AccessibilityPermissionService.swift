@@ -9,10 +9,11 @@ public final class AccessibilityPermissionService: AccessibilityPermissionProvid
 
     public init() {}
 
-    /// Inside a running app, `CGPreflightPostEventAccess` keeps returning its first answer, so it
-    /// never notices the switch being turned on. `AXIsProcessTrusted` follows changes made in System
-    /// Settings, and the same switch is what allows posting pointer events.
-    public var isTrusted: Bool { AXIsProcessTrusted() }
+    /// Posting pointer events needs the PostEvent privilege, which the App Sandbox allows and System Settings
+    /// lists under Accessibility. Inside a running app `CGPreflightPostEventAccess` keeps returning its first
+    /// answer, so `AXIsProcessTrusted`, which follows changes made in System Settings, also counts wherever it
+    /// reports the switch being turned on while Nudge runs.
+    public var isTrusted: Bool { CGPreflightPostEventAccess() || AXIsProcessTrusted() }
 
     public func requestAccess() {
         _ = CGRequestPostEventAccess()

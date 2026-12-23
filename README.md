@@ -178,13 +178,13 @@ Behavior that needs a real Mac (pointer movement, sleep and wake, locking, batte
 
 ## Distribution
 
-Nudge is unsandboxed, because posting input events isn't allowed in the App Sandbox, so it can't ship on the
-Mac App Store. Distribute it with a Developer ID certificate and notarization. The Hardened Runtime is
-enabled. The only entitlement is a keychain access group for the app's own bundle identifier
-(`NudgeApp/Nudge.entitlements`): Firebase keeps its installation ID in the data-protection keychain, which on
-macOS fails with `-34018` without one. Because of it, each build needs a provisioning profile: Xcode's automatic
-signing creates development profiles, and a Developer ID release needs a Developer ID provisioning profile for
-`com.joglika.nudge`.
+Nudge is distributed on the Mac App Store, so it runs in the App Sandbox. Posting pointer events needs the
+PostEvent privilege, which the sandbox allows; System Settings lists it under Accessibility. The entitlements
+(`NudgeApp/Nudge.entitlements`, both targets) are the App Sandbox, outgoing network connections (Firebase), and a
+keychain access group for the app's own bundle identifier: Firebase keeps its installation ID in the
+data-protection keychain, which on macOS fails with `-34018` without one. Because of that group each build needs a
+provisioning profile, which Xcode's automatic signing creates. The Hardened Runtime is enabled. The store listing,
+App Store Connect steps and review notes are in [App Store](Docs/App-Store.md).
 
 ## Known limitations
 
@@ -195,6 +195,7 @@ signing creates development profiles, and a Developer ID release needs a Develop
   formally documented. Low-battery pausing checks the internal battery only.
 - The menu bar item can be hidden in System Settings → Menu Bar. If the icon is missing, check there;
   opening Nudge from Finder or Spotlight still shows the panel.
+- In the App Sandbox, whether Nudge notices Accessibility being granted without a relaunch depends on macOS.
 - The app icon is a classic asset-catalog icon. macOS 26's layered Liquid Glass icon needs an Icon Composer
   file that doesn't exist yet.
 - The name "Nudge" is also used by an unrelated open-source macOS tool. Check for conflicts before publishing.

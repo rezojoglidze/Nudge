@@ -99,7 +99,7 @@ A persistent sidebar (brand, six destinations, ⌘1–⌘6) and a page with a 24
 | Power | Session mode pills with what the mode does (locked while a session runs, with the reason). For Awake and Both: Keep Mac awake and Keep display on; one always stays on. Pause automatically: screen lock, battery power, low battery and its threshold (hidden when battery power already covers it). A live status callout. |
 | Appearance | Theme tiles with text-free miniatures over an Orbit wallpaper, a menu bar preview with the chosen icon and countdown, icon tiles, the countdown segment. Changes apply immediately. |
 | Shortcuts | The shortcut as tilted keycaps (a keyboard symbol when none), Change… / Record Shortcut…, Clear only when one is set, recording, invalid and conflict callouts, Restore default only when it differs, recording controls. |
-| About | Large icon, name, "Version · Build" from the bundle, tagline, four privacy points, copyright. |
+| About | Large icon, name, "Version · Build" from the bundle, tagline, four privacy points, a Privacy Policy link, copyright. |
 
 ## Defaults the UI assumes
 
