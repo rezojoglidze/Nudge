@@ -284,7 +284,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The service configuration is not in the public repository. Builds without it skip those services.\nsource=\"${SRCROOT}/Configuration/${NUDGE_CONFIGURATION}\"\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor file in GoogleService-Info.plist; do\n  if [ -f \"${source}/${file}\" ]; then\n    cp \"${source}/${file}\" \"${destination}/${file}\"\n  else\n    rm -f \"${destination}/${file}\"\n  fi\ndone\n";
+			shellScript = "# The service configuration is not in the public repository. Builds without it skip those services.\nsource=\"${SRCROOT}/Configuration/${NUDGE_CONFIGURATION}\"\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor file in GoogleService-Info.plist; do\n  if [ -f \"${source}/${file}\" ]; then\n    # Write only the contents. cp keeps com.apple.quarantine, which downloaded files carry and the App Store rejects.\n    rm -f \"${destination}/${file}\"\n    cat \"${source}/${file}\" > \"${destination}/${file}\"\n  else\n    rm -f \"${destination}/${file}\"\n  fi\ndone\n";
 		};
 		B7A100000000000000000035 /* Copy Service Configuration */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -303,7 +303,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The service configuration is not in the public repository. Builds without it skip those services.\nsource=\"${SRCROOT}/Configuration/${NUDGE_CONFIGURATION}\"\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor file in GoogleService-Info.plist; do\n  if [ -f \"${source}/${file}\" ]; then\n    cp \"${source}/${file}\" \"${destination}/${file}\"\n  else\n    rm -f \"${destination}/${file}\"\n  fi\ndone\n";
+			shellScript = "# The service configuration is not in the public repository. Builds without it skip those services.\nsource=\"${SRCROOT}/Configuration/${NUDGE_CONFIGURATION}\"\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor file in GoogleService-Info.plist; do\n  if [ -f \"${source}/${file}\" ]; then\n    # Write only the contents. cp keeps com.apple.quarantine, which downloaded files carry and the App Store rejects.\n    rm -f \"${destination}/${file}\"\n    cat \"${source}/${file}\" > \"${destination}/${file}\"\n  else\n    rm -f \"${destination}/${file}\"\n  fi\ndone\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -440,7 +440,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 0;
 				DEVELOPMENT_TEAM = YC9A76K73N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -455,7 +455,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.0;
 				NUDGE_CONFIGURATION = Prod;
 				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.nudge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -472,7 +472,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 0;
 				DEVELOPMENT_TEAM = YC9A76K73N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -487,7 +487,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.0;
 				NUDGE_CONFIGURATION = Prod;
 				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.nudge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -504,7 +504,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 0;
 				DEVELOPMENT_TEAM = YC9A76K73N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -519,7 +519,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.0;
 				NUDGE_CONFIGURATION = Dev;
 				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.nudge.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -537,7 +537,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 0;
 				DEVELOPMENT_TEAM = YC9A76K73N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -552,7 +552,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.0;
 				NUDGE_CONFIGURATION = Dev;
 				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.nudge.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
